@@ -34,12 +34,14 @@ extension HomeDependencySuite {
                     .init(
                         id: "id1",
                         message: "This is an important message",
-                        linkInfo: nil
+                        linkInfo: nil,
+                        severity: .info
                     ),
                     .init(
                         id: "id2",
                         message: "This is another important message with link",
-                        linkInfo: .init(link: linkUrl, text: "link")
+                        linkInfo: .init(link: linkUrl, text: "link"),
+                        severity: .error
                     ),
                 ]
 
@@ -468,7 +470,7 @@ extension HomeDependencySuite {
                     lastMessageTimeStamp: Date()
                 )
                 let importantMessages: [ImportantMessage] = [
-                    ImportantMessage(id: "id", message: "message", linkInfo: nil)
+                    ImportantMessage(id: "id", message: "message", linkInfo: nil, severity: .warning)
                 ]
                 let futureStatuses: [FutureStatus] = [
                     .none, .pendingNonswitchable, .pendingSwitchable, .activeInFuture(inceptionDate: ""),

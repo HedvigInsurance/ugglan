@@ -30,7 +30,9 @@ extension HomeDependencySuite {
         func fetchHomeDataAppliesEveryPartSuccess() async {
             do {
                 let mockService = MockData.createMockHomeService(
-                    fetchImportantMessages: { [.init(id: "message-1", message: "Important", linkInfo: nil)] },
+                    fetchImportantMessages: {
+                        [.init(id: "message-1", message: "Important", linkInfo: nil, severity: .warning)]
+                    },
                     fetchMemberState: { Self.makeMemberState(firstName: "Combined") },
                     fetchQuickActions: { [.editCoInsured] }
                 )

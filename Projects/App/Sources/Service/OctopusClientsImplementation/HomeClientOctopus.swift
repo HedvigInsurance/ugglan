@@ -106,7 +106,12 @@ extension OctopusGraphQL.HomeQuery.Data.CurrentMember {
                 }
                 return nil
             }()
-            return Home.ImportantMessage(id: data.id, message: data.message, linkInfo: link)
+            return Home.ImportantMessage(
+                id: data.id,
+                message: data.message,
+                linkInfo: link,
+                severity: .init(graphQLValue: data.severity.rawValue)
+            )
         }
         return messages
     }
