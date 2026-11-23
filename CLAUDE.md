@@ -22,6 +22,8 @@ scripts/codegen.sh --update-schema  # Pull the latest dev GraphQL schema — com
 - `Package.resolved` isn't committed: Swift packages resolve from the version rules in the Tuist manifests, so
   builds can pick up newer versions within those rules.
 - CI builds the committed files as is; the `Verify generated files` job fails if Tuist/SwiftGen output is stale.
+- The same job runs `scripts/check-claude-docs.py`, which fails if a CLAUDE.md, agent or rule references a file that
+  no longer exists. When you rename or delete a file, update the docs that mention it.
 - GraphQL: `scripts/codegen.sh` generates `Projects/hGraphQL/Sources/Derived/GraphQL/` (gitignored) from
   `Projects/hGraphQL/GraphQL/schema.graphqls` and the `.graphql` files, and skips the work when none of them
   changed. The schemes run it as a pre-action; the hGraphQL target's "Check GraphQL code" phase fails the build
@@ -33,10 +35,13 @@ scripts/codegen.sh --update-schema  # Pull the latest dev GraphQL schema — com
 
 ## Documentation
 
-- **[CLAUDE-architecture.md](CLAUDE-architecture.md)** — ViewModel pattern, AppStateContainer stores, navigation, service layer, DI, GraphQL
-- **[CLAUDE-testing.md](CLAUDE-testing.md)** — Swift Testing patterns, MockData, memory leak detection, test naming
-- **[CLAUDE-accessibility.md](CLAUDE-accessibility.md)** — VoiceOver, dynamic type, contrast, CI rules, auto-fix
-- Per-module docs at `Projects/<Module>/CLAUDE.md` — architecture, key files, dependencies, gotchas
+- **[CLAUDE-architecture.md](CLAUDE-architecture.md)** — ViewModel pattern, AppStateContainer stores, navigation,
+  service layer, DI, GraphQL
+- Per-module docs at `Projects/<Module>/CLAUDE.md` — architecture, entry points, dependencies, gotchas. They load
+  automatically when Claude works on files in that module.
+- Path-scoped rules in `.claude/rules/` load automatically for matching files:
+  - `testing.md` (test files) — Swift Testing patterns, MockData, memory leak detection, naming
+  - `design-system.md` and `accessibility.md` (view code) — hCoreUI components and tokens, accessibility CI rules
 
 ## Module Index
 
@@ -55,8 +60,7 @@ scripts/codegen.sh --update-schema  # Pull the latest dev GraphQL schema — com
 | ChangeTierUI | SwiftUI tier upgrade/downgrade flow, navigation and ViewModels (built on ChangeTierCore) |
 | ChatCore | Chat message/conversation models, `ChatStore`, services, client protocols and demo client (UI-free) |
 | ChatUI | Customer support messaging screens, inbox and ViewModels (built on ChatCore) |
-| ClaimsCore | Claim models, `ClaimsStore`, client protocols, service wrappers and demo clients (UI-free) |
-| ClaimsUI | Active-claim cards, claim detail, file upload and claim history screens (built on ClaimsCore) |
+| Claims | Claims list, status tracking, claim details |
 | Codegen | GraphQL code generation tooling |
 | ContractsCore | Contract models, `ContractStore`, client protocols, pet chip id service and demo clients (UI-free) |
 | ContractsUI | Insurance contract list, details and actions (built on ContractsCore) |
@@ -68,18 +72,15 @@ scripts/codegen.sh --update-schema  # Pull the latest dev GraphQL schema — com
 | hCore | Core utilities, DI container, state management, extensions |
 | hCoreUI | Design system: components, colors, spacing, typography |
 | hGraphQL | Apollo GraphQL client, queries, mutations, fragments |
-| HomeCore | Home models, `HomeStore`, Home and puppy-guide client protocols and demo clients (UI-free) |
-| HomeUI | Home dashboard, quick actions, Help Center and puppy guide screens and navigation (built on HomeCore) |
+| Home | Home screen dashboard, important messages |
 | InsuranceEvidence | Insurance evidence/certificate display |
 | Market | Market/country selection |
 | MoveFlowCore | Address change models, client protocol and inputs, demo client (UI-free) |
 | MoveFlowUI | Address change flow, navigation and ViewModels (built on MoveFlowCore) |
-| NotificationService | Push notification service extension (two targets built from the App project) |
-| Onboarding | Post-signup onboarding flow (welcome, connect payment, phone, theme, cross-sell, invite) |
-| PaymentCore | Payment models, `PaymentStore`, client protocol, service wrapper and demo client (UI-free) |
-| PaymentUI | Payments tab, pay-in/payout setup, payment details, history and overdue screens (built on PaymentCore) |
-| ProfileCore | Member details, `ProfileStore`, client protocol, service wrapper and demo client (UI-free) |
-| ProfileUI | Profile tab, my info, settings, EuroBonus, certificates and account deletion (built on ProfileCore) |
+| NotificationService | Push notification handling |
+| Onboarding | One-time post-login onboarding flow (phone, missing co-insured/pet chip ids, payment, cross-sell) |
+| Payment | Payment methods, payment history, direct debit |
+| Profile | User profile, settings, app info |
 | SubmitClaimChat | Claims submission flow (current, chat-based) |
 | TerminateContractsCore | Termination models, client protocol, service wrapper and demo client (UI-free) |
 | TerminateContractsUI | SwiftUI contract cancellation flow, navigation and ViewModels (built on TerminateContractsCore) |
@@ -90,7 +91,8 @@ scripts/codegen.sh --update-schema  # Pull the latest dev GraphQL schema — com
 
 ## Project Structure
 
-Typical feature module layout (varies by module — some use `Screens/` instead of `Views/`, not all directories are present):
+Typical feature module layout (varies by module — some use `Screens/` instead of `Views/`, not all directories are
+present):
 ```
 Projects/<Module>/Sources/
   Models/
@@ -101,7 +103,9 @@ Projects/<Module>/Sources/
   Navigation/                 # Route definitions
 ```
 
-OctopusImplementation (GraphQL API client implementations) lives in `Projects/App/Sources/Service/OctopusClientsImplementation/`. GraphQL `.graphql` query/mutation files live in `Projects/hGraphQL/GraphQL/Octopus/<Feature>/`.
+OctopusImplementation (GraphQL API client implementations) lives in
+`Projects/App/Sources/Service/OctopusClientsImplementation/`. GraphQL `.graphql` query/mutation files live in
+`Projects/hGraphQL/GraphQL/Octopus/<Feature>/`.
 
 Core modules: hCore (shared utilities), hCoreUI (design system), hGraphQL (API layer).
 
@@ -123,7 +127,7 @@ Always use the design system instead of raw SwiftUI equivalents:
 - **Spacing**: `.padding6`, `.padding8`, `.padding16`
 - **Corner radius**: `.cornerRadiusXS`
 
-See `Projects/hCoreUI/CLAUDE.md` for the full component reference.
+The full component catalog and tokens are in `.claude/rules/design-system.md`, which loads with view files.
 
 ## Localization
 
@@ -133,6 +137,10 @@ L10n.ClaimStatus.title
 L10n.General.errorBody
 ```
 
+Keys come from Lokalise: `scripts/translations.sh` (run by the weekday `UpdateLocalization` workflow) overwrites
+`Localizable.strings`, so a key added there by hand disappears on the next pull. Add new keys in Lokalise; on
+prototype branches use `"literal"  //L10n.key` until the key exists.
+
 ## Code Style
 
 - **Line length**: 120 characters
@@ -141,22 +149,31 @@ L10n.General.errorBody
 - SwiftLint scans `Projects/`, excludes `Projects/*/Sources/Derived`
 - swift-format configured in `.swift-format`
 
-## Agent Convention
+## Working Style
 
-After writing/modifying SwiftUI view files, invoke `@accessibility-agent` for accessibility review.
-After writing/modifying feature code, invoke `@test-agent` for test generation and validation.
+- When a step doesn't need input, keep going, and put status notes in the same message as the next action. Stop and
+  ask only when you can't continue without an answer (unclear requirements included — don't guess), or before anything
+  destructive or outside this repo: deleting data, force-pushing, changing shared config.
+- A PostToolUse hook (`.claude/hooks/accessibility-check.sh`) runs the accessibility CI checker on every edited file in
+  `Projects/*/Sources/` and reports findings back. Fix them, or explain why one doesn't apply.
+- After building or substantially changing a screen, invoke `@accessibility-agent` for the review the checker can't do
+  (labels, reading order, focus).
+- After writing or modifying feature code, invoke `@test-agent` for test generation and validation.
 
 ## Don'ts
 
-1. **Prefer ViewModels over stores for new features** — reach for an `AppStore` (in `AppStateContainer`) only when state genuinely needs to be shared across views and survive view lifecycles
-2. **Do NOT use `ObservableObject` / `@Published`** — nothing in the repo does. Use `@MainActor @Observable class`. To watch one from outside a view use `object.publisher(for: \.property)` (hCore) and hold the `AnyCancellable`
-3. **Do NOT use raw SwiftUI `NavigationStack` / `NavigationLink`** — use `hNavigationStack` with `NavigationRouter` (new) or `RouterHost` with `Router` (legacy)
+1. **Prefer ViewModels over stores for new features** — reach for an `AppStore` (in `AppStateContainer`) only when state
+   genuinely needs to be shared across views and survive view lifecycles
+2. **Do NOT use `ObservableObject` / `@Published`** — nothing in the repo does. Use `@MainActor @Observable class`. To
+   watch one from outside a view use `object.publisher(for: \.property)` (hCore) and hold the `AnyCancellable`
+3. **Do NOT use raw SwiftUI `NavigationStack` / `NavigationLink`** — use `hNavigationStack` with
+   `NavigationRouter` (the old `RouterHost` / `Router` no longer exists)
 4. **Do NOT use raw SwiftUI `Form`/`Section`/`Text`/`Button`** — use `hForm`/`hSection`/`hText`/`hButton`
 5. **Do NOT use TCA / ComposableArchitecture**
 6. **Do NOT omit `@MainActor`** on ViewModels, `AppStore` types, and service protocols
 7. **Do NOT hardcode user-facing strings** — use `L10n.X.Y.z`
-8. **Do NOT create services without the Protocol + DemoImplementation + OctopusImplementation triple** (OctopusImplementation goes in `Projects/App/Sources/Service/OctopusClientsImplementation/`)
+8. **Do NOT create services without the Protocol + DemoImplementation + OctopusImplementation triple**
+   (OctopusImplementation goes in `Projects/App/Sources/Service/OctopusClientsImplementation/`)
 9. **Do NOT skip `TrackingViewNameProtocol`** on navigation enums
-10. **When requirements are unclear, ask** — do not assume
-11. **Do NOT apply `.withDismissButton()` after `.embededInNavigation(...)`** — it must always come before it in the
+10. **Do NOT apply `.withDismissButton()` after `.embededInNavigation(...)`** — it must always come before it in the
     modifier chain, so the dismiss button is part of the content inside the navigation stack

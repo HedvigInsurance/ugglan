@@ -1,22 +1,20 @@
 # Codegen
 
-macOS command-line tool that generates Swift code from the committed GraphQL schema using Apollo Codegen, and with `--update-schema` first downloads the schema from the Octopus API. Targets macOS only. Run it through `scripts/codegen.sh`, which builds it into `build/codegen/` and skips the run when its inputs haven't changed.
-
-## Key Files
-- `Sources/Codegen/CustomCodegenScript.swift` — Main entry point (`@main`); with `--update-schema` downloads the schema via introspection into `Projects/hGraphQL/GraphQL/schema.graphqls`, cleans derived data, runs Apollo code generation
-- `Project.swift` — Tuist project config; declares a macOS app target with ApolloCodegenLib and ArgumentParser dependencies
+macOS command-line tool (`CustomCodegenScript`, `@main`) that generates Swift types with Apollo Codegen from the
+committed schema `Projects/hGraphQL/GraphQL/schema.graphqls`; with `--update-schema` it first downloads the Octopus
+schema via introspection into that file. Run it through `scripts/codegen.sh`, which builds it into `build/codegen/`
+and skips the run when its inputs haven't changed.
 
 ## Dependencies
 - ApolloCodegenLib, ArgumentParser (Swift packages; no internal module dependencies)
 
 ## Gotchas
-- This is a **macOS app** target, not an iOS framework; it will not appear in iOS builds
-- Schema endpoint is hardcoded to `https://apollo-router.dev.hedvigit.com/` (dev environment)
-- Generated code goes into `Projects/hGraphQL/Sources/Derived/GraphQL/`, which is gitignored; the scheme pre-actions
-  regenerate it via `scripts/codegen.sh` (see `Projects/hGraphQL/CLAUDE.md`)
-- `findAllGraphQLFolders` scans `Projects/*` for `Sources/Derived/GraphQL/` folders and deletes them before generating
-- Without `--update-schema` it never touches the network: the schema comes from the committed
-  `Projects/hGraphQL/GraphQL/schema.graphqls`
+- This is a **macOS app** target, not an iOS framework, with its own committed `Codegen.xcodeproj` outside the main
+  workspace; `scripts/codegen.sh` builds and runs it with `xcodebuild`.
+- The schema endpoint is hardcoded to `https://apollo-router.dev.hedvigit.com/` (dev environment). Without
+  `--update-schema` it never touches the network.
+- Input is `Projects/hGraphQL/GraphQL/Octopus/`; output goes to `Projects/hGraphQL/Sources/Derived/GraphQL/Octopus/`,
+  which is gitignored — the scheme pre-actions regenerate it (see `Projects/hGraphQL/CLAUDE.md`). Before generating,
+  it deletes `Sources/Derived/GraphQL/` in every module under `Projects/`.
 - Codegen failures throw, so the tool exits non-zero; `scripts/codegen.sh` then writes no stamp and the next build
-  retries
-- Has its own Xcode project (`Codegen.xcodeproj`) and workspace, separate from the main Tuist-managed workspace
+  retries.
