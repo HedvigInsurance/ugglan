@@ -3,7 +3,8 @@ import Foundation
 import Logger
 import hCore
 
-/// Holds Kotlin's log lines until `initialSetup` makes `log` the Datadog logger, so early lines are not lost.
+/// Writes Kotlin's log lines to `log` (or to the logger it is given). Lines that arrive before `initialSetup` makes
+/// `log` the Datadog logger are held, and `logIsReady()` writes them in order.
 final class AppLogSink: NSObject, IosLogSink, Sendable {
     static let shared = AppLogSink()
 
