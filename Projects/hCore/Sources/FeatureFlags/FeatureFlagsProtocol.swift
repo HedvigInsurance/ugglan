@@ -22,6 +22,7 @@ public struct FeatureData: Codable, Equatable, Sendable {
     public let isResumingOngoingShopSessionsEnabled: Bool
     public let isCancelInsuranceHiddenFromHomeScreen: Bool
     public let isChangeMileageEnabled: Bool
+    public let showYearInReview: Bool
 
     public init(
         isUpdateNecessary: Bool,
@@ -36,7 +37,8 @@ public struct FeatureData: Codable, Equatable, Sendable {
         isAnalyticsEnabled: Bool,
         isResumingOngoingShopSessionsEnabled: Bool,
         isCancelInsuranceHiddenFromHomeScreen: Bool,
-        isChangeMileageEnabled: Bool
+        isChangeMileageEnabled: Bool,
+        showYearInReview: Bool
     ) {
         self.isUpdateNecessary = isUpdateNecessary
         self.osVersionTooLow = osVersionTooLow
@@ -51,6 +53,7 @@ public struct FeatureData: Codable, Equatable, Sendable {
         self.isResumingOngoingShopSessionsEnabled = isResumingOngoingShopSessionsEnabled
         self.isCancelInsuranceHiddenFromHomeScreen = isCancelInsuranceHiddenFromHomeScreen
         self.isChangeMileageEnabled = isChangeMileageEnabled
+        self.showYearInReview = showYearInReview
     }
 }
 

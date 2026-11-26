@@ -23,7 +23,8 @@ public class FeatureFlagsDemo: @unchecked Sendable, FeatureFlagsClient {
             isAnalyticsEnabled: false,
             isResumingOngoingShopSessionsEnabled: false,
             isCancelInsuranceHiddenFromHomeScreen: false,
-            isChangeMileageEnabled: false
+            isChangeMileageEnabled: false,
+            showYearInReview: false
         )
         featureDataPublisher.send(data)
     }
@@ -42,7 +43,8 @@ public class FeatureFlagsDemo: @unchecked Sendable, FeatureFlagsClient {
             isAnalyticsEnabled: false,
             isResumingOngoingShopSessionsEnabled: false,
             isCancelInsuranceHiddenFromHomeScreen: false,
-            isChangeMileageEnabled: false
+            isChangeMileageEnabled: false,
+            showYearInReview: false
         )
         featureDataPublisher.send(data)
     }
