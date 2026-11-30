@@ -22,13 +22,10 @@ extension PublicImportantMessage {
         case .error: severity = .error
         default: severity = .warning
         }
-        // The link opens in a SafariView, which only takes http and https.
-        let link: Link? = {
-            guard let urlString = item.linkUrl, let text = item.linkButtonText, let url = URL(string: urlString),
-                let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https"
-            else { return nil }
-            return Link(url: url, text: text)
-        }()
+        // The shared Kotlin read only passes http and https links, which is all a SafariView takes.
+        let link = item.link.flatMap { link in
+            URL(string: link.url).map { Link(url: $0, text: link.buttonText) }
+        }
         self.init(id: item.id, message: item.message, severity: severity, link: link)
     }
 }
