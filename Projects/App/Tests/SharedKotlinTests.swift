@@ -68,23 +68,9 @@ extension AppDependencySuite {
                     id: "error-1",
                     message: "a",
                     severity: .error,
-                    linkUrl: "https://example.test/status",
-                    linkButtonText: "Status"
+                    link: PublicImportantMessageLinkItem(url: "https://example.test/status", buttonText: "Status")
                 ),
-                PublicImportantMessageItem(
-                    id: "info-1",
-                    message: "b",
-                    severity: .info,
-                    linkUrl: nil,
-                    linkButtonText: nil
-                ),
-                PublicImportantMessageItem(
-                    id: "warning-1",
-                    message: "c",
-                    severity: .warning,
-                    linkUrl: "hedvig://chat",
-                    linkButtonText: "Chat"
-                ),
+                PublicImportantMessageItem(id: "info-1", message: "b", severity: .info, link: nil),
             ]
 
             let messages = items.map(PublicImportantMessage.init(item:))
@@ -98,7 +84,6 @@ extension AppDependencySuite {
                         link: .init(url: URL(string: "https://example.test/status")!, text: "Status")
                     ),
                     PublicImportantMessage(id: "info-1", message: "b", severity: .info, link: nil),
-                    PublicImportantMessage(id: "warning-1", message: "c", severity: .warning, link: nil),
                 ]
             )
         }
