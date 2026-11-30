@@ -151,9 +151,7 @@ struct NotLoggedInView: View {
     }
 }
 
-/// Hides the logo `MainNavigation` draws over the middle of the logged-out screen when that screen needs the whole
-/// height (landscape, accessibility text sizes, cards and buttons too tall for the bottom half), once the launch
-/// animation has finished. The logo is decorative.
+/// Hides the logo `MainNavigation` draws over the logged-out screen when the screen needs the whole height.
 struct HiddenLogoWhenLoggedOutNeedsTheHeight: ViewModifier {
     let isLaunching: Bool
     let contentFitsTheBottomHalf: Bool
