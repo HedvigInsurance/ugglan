@@ -37,12 +37,6 @@ struct MainNavigation: App {
                 {
                     LaunchScreen()
                         .foregroundColor(logoColor)
-                        .modifier(
-                            HiddenLogoWhenLoggedOutNeedsTheHeight(
-                                isLaunching: vm.showLaunchScreen,
-                                contentFitsTheBottomHalf: vm.loggedOutContentFitsTheBottomHalf
-                            )
-                        )
                         .zIndex(2)
                 }
             }
@@ -108,9 +102,7 @@ class MainNavigationViewModel {
     var showLaunchScreen = true
     // Observed, so swapping in the fresh store after logout re-renders MainNavigation against it
     var featureFlags = Dependencies.featureFlags()
-    @ObservationIgnored lazy var notLoggedInVm = makeNotLoggedInVm()
-    /// Kept here, not on `notLoggedInVm`, so drawing the logo never creates the logged-out view model.
-    var loggedOutContentFitsTheBottomHalf = true
+    @ObservationIgnored lazy var notLoggedInVm = NotLoggedViewModel()
     @ObservationIgnored var loggedInVm = LoggedInNavigationViewModel()
     @ObservationIgnored private var pushNotificationCancellable: AnyCancellable?
     @ObservationIgnored private var deepLinkCancellable: AnyCancellable?
@@ -141,8 +133,7 @@ class MainNavigationViewModel {
                     }
                 case .notLoggedIn:
                     await ApplicationContext.shared.setValue(to: false)
-                    loggedOutContentFitsTheBottomHalf = true
-                    notLoggedInVm = makeNotLoggedInVm()
+                    notLoggedInVm = .init()
                     analyticsService.clearUserId()
                     analyticsService = AnalyticsService()
                     // Recreate loggedInVm only AFTER clearData() has reset the
@@ -168,15 +159,6 @@ class MainNavigationViewModel {
                 }
             }
         }
-    }
-
-    private func makeNotLoggedInVm() -> NotLoggedViewModel {
-        let notLoggedInVm = NotLoggedViewModel()
-        notLoggedInVm.onContentFitsTheBottomHalf = { [weak self] fits in
-            guard let self, loggedOutContentFitsTheBottomHalf != fits else { return }
-            loggedOutContentFitsTheBottomHalf = fits
-        }
-        return notLoggedInVm
     }
 
     @MainActor

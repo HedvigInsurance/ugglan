@@ -7,49 +7,42 @@ struct PublicImportantMessagesView: View {
     let messages: [PublicImportantMessage]
     @State private var showSafariView = false
     @State private var urlLink: URL?
+    @State private var scrollVm = InfoCardScrollViewModel(spacing: .padding16)
 
     var body: some View {
-        ViewThatFits(in: .vertical) {
-            cards
-            ScrollView {
-                cards
+        cards
+            .padding(.vertical, messages.isEmpty ? 0 : .padding8)
+            .animation(.easeInOut, value: messages)
+            .sheet(isPresented: $showSafariView) {
+                SafariView(url: $urlLink)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollIndicators(.visible)
-            .scrollIndicatorsFlash(onAppear: true)
-        }
-        .animation(.easeInOut, value: messages)
-        .sheet(isPresented: $showSafariView) {
-            SafariView(url: $urlLink)
-        }
     }
 
-    private var cards: some View {
-        VStack(spacing: .padding8) {
-            ForEach(messages) { message in
-                card(message)
-                    .transition(.opacity)
-            }
-        }
-        .padding(.vertical, messages.isEmpty ? 0 : .padding8)
-    }
-
+    /// Several messages page sideways, as the important messages do on the home tab.
     @ViewBuilder
-    private func card(_ message: PublicImportantMessage) -> some View {
-        let label = message.severity.accessibilityPrefix + "\n" + message.message
-        if let link = message.link {
-            InfoCard(text: message.message, type: message.severity.notificationType)
-                .buttons([.init(buttonTitle: link.text, buttonAction: { open(link) })])
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(label)
-                .accessibilityHint(link.text)
-                .accessibilityAddTraits(.isLink)
-                .accessibilityAction { open(link) }
-        } else {
-            InfoCard(text: message.message, type: message.severity.notificationType)
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(label)
+    private var cards: some View {
+        if messages.count > 1 {
+            InfoCardScrollView(items: .constant(messages), vm: scrollVm) { message in
+                card(message)
+            }
+            .transition(.opacity)
+        } else if let message = messages.first {
+            card(message)
+                .transition(.opacity)
         }
+    }
+
+    /// One VoiceOver element; a card with a link opens it when activated, as its button does.
+    private func card(_ message: PublicImportantMessage) -> some View {
+        InfoCard(text: message.message, type: message.severity.notificationType)
+            .buttons(message.link.map { link in [.init(buttonTitle: link.text, buttonAction: { open(link) })] } ?? [])
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(message.severity.accessibilityPrefix + "\n" + message.message)
+            .accessibilityHint(message.link?.text ?? "")
+            .accessibilityAddTraits(message.link == nil ? [] : .isLink)
+            .accessibilityAction {
+                if let link = message.link { open(link) }
+            }
     }
 
     private func open(_ link: PublicImportantMessage.Link) {

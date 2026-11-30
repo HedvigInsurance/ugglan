@@ -6,8 +6,8 @@ import hCore
 
 @testable import Ugglan
 
-/// The view decides when to load (appearing, becoming active, a language change) through `.task(id:)`; these cover
-/// what a load does. Each test passes its own client, so the suite touches no global.
+/// The view decides when to load (appearing, a return from the background, a language change) through `.task(id:)`;
+/// these cover what a load does. Each test passes its own client, so the suite touches no global.
 @MainActor
 final class NotLoggedViewModelTests {
     private weak var vm: NotLoggedViewModel?
@@ -54,7 +54,9 @@ final class NotLoggedViewModelTests {
     @Test
     func reloadReplacesTheList() async {
         do {
-            let client = MockPublicImportantMessagesClient(responses: [{ [self.warning] }, { [self.error, self.info] }])
+            let client = MockPublicImportantMessagesClient(responses: [
+                { [self.warning] }, { [self.error, self.info] },
+            ])
             let sut = makeViewModel(client)
 
             await sut.loadImportantMessages()

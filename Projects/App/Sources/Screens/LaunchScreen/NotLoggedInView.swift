@@ -2,7 +2,6 @@ import AuthenticationCore
 import AuthenticationUI
 import Combine
 import Environment
-import Foundation
 import Market
 import SwiftUI
 import hCore
@@ -10,34 +9,29 @@ import hCoreUI
 
 struct NotLoggedInView: View {
     let vm: NotLoggedViewModel
-    @SwiftUI.Environment(\.verticalSizeClass) private var verticalSizeClass
-    @SwiftUI.Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @SwiftUI.Environment(\.scenePhase) private var scenePhase
     @State private var locale = Localization.Locale.currentLocale.value
+    @State private var returnsFromBackground = 0
 
-    init(
-        vm: NotLoggedViewModel
-    ) {
-        self.vm = vm
+    private struct MessagesLoad: Equatable {
+        let locale: Localization.Locale
+        let returnsFromBackground: Int
     }
 
     var body: some View {
         ZStack {
             LoginVideoView().ignoresSafeArea()
-            hSection {
-                VStack {
-                    contentView
-                }
+            contentView
                 .environment(\.colorScheme, .light)
-                .opacity(vm.viewState == .loading ? 0 : 1)
-            }
-            .sectionContainerStyle(.transparent)
         }
         .modifier(BankIDSandboxToggle())
         .onReceive(Localization.Locale.currentLocale) { locale = $0 }
-        // Nil while the app is not active, so the app becoming active reloads once, at launch too.
-        .task(id: scenePhase == .active ? locale : nil) {
-            guard scenePhase == .active else { return }
+        // Only leaving the background counts, not a brief interruption such as the BankID app or Control Center.
+        .onChange(of: scenePhase) { oldPhase, newPhase in
+            if oldPhase == .background && newPhase != .background { returnsFromBackground += 1 }
+        }
+        // Loads on appearing, then again for a new language or a return from the background.
+        .task(id: MessagesLoad(locale: locale, returnsFromBackground: returnsFromBackground)) {
             await vm.loadImportantMessages()
         }
     }
@@ -48,63 +42,31 @@ struct NotLoggedInView: View {
         case .loading:
             EmptyView()
         case .language:
-            languageView
+            loadedContent
         }
     }
 
-    static func needsTheWholeHeight(
-        verticalSizeClass: UserInterfaceSizeClass?,
-        dynamicTypeSize: DynamicTypeSize,
-        contentFitsTheBottomHalf: Bool
-    ) -> Bool {
-        verticalSizeClass == .compact || dynamicTypeSize.isAccessibilitySize || !contentFitsTheBottomHalf
-    }
-
-    var languageView: some View {
+    /// Leaves the top half to the logo `MainNavigation` draws over the middle of the screen; the messages and buttons
+    /// scroll below it when they do not fit.
+    private var loadedContent: some View {
         GeometryReader { proxy in
-            if verticalSizeClass == .compact {
-                VStack(spacing: 0) {
-                    languageButton
-                    HStack(alignment: .bottom, spacing: .padding16) {
-                        messages
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                        ViewThatFits(in: .vertical) {
-                            buttons
-                            ScrollView {
-                                buttons
-                            }
-                            .scrollIndicators(.visible)
-                            .scrollIndicatorsFlash(onAppear: true)
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                    }
-                }
-            } else {
-                ViewThatFits(in: .vertical) {
-                    if !dynamicTypeSize.isAccessibilitySize {
-                        // Leaves the top half to the logo `MainNavigation` draws over the middle of the screen.
-                        cardsAndButtons
-                            .padding(.top, proxy.size.height / 2 + .padding16)
-                            .overlay(alignment: .top) { languageButton }
-                            .onAppear { vm.onContentFitsTheBottomHalf(true) }
-                    }
-                    VStack(spacing: 0) {
-                        languageButton
-                        cardsAndButtons
-                    }
-                    .onAppear { vm.onContentFitsTheBottomHalf(false) }
-                    VStack(spacing: 0) {
-                        languageButton
-                        VStack {
-                            messages
-                            buttons
-                        }
-                        .frame(maxHeight: .infinity, alignment: .bottom)
-                    }
-                    .onAppear { vm.onContentFitsTheBottomHalf(false) }
-                }
+            hForm {
+                hSection { messages }
+            }
+            .hFormContentPosition(.bottom)
+            .hFormBottomBackgroundColor(.transparent)
+            .hFormIgnoreBottomPadding
+            // When the content scrolls the login buttons can start below the fold: show that the screen scrolls.
+            .scrollIndicatorsFlash(trigger: vm.importantMessages)
+            .hFormAttachToBottom {
+                hSection { buttons }
+            }
+            .padding(.top, proxy.size.height / 2 + .padding16)
+            .overlay(alignment: .top) {
+                hSection { languageButton }
             }
         }
+        .sectionContainerStyle(.transparent)
     }
 
     private var languageButton: some View {
@@ -118,16 +80,6 @@ struct NotLoggedInView: View {
                     .accessibilityLabel(L10n.voiceoverSelectLanguage)
             }
         }
-    }
-
-    /// At their natural height, so `ViewThatFits` picks the scrolling layout rather than scroll the cards here.
-    private var cardsAndButtons: some View {
-        VStack {
-            messages
-            buttons
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxHeight: .infinity, alignment: .bottom)
     }
 
     private var messages: some View {
@@ -148,27 +100,6 @@ struct NotLoggedInView: View {
             ) { vm.onOnBoardPressed() }
             .accessibilityAddTraits(.isLink)
         }
-    }
-}
-
-/// Hides the logo `MainNavigation` draws over the logged-out screen when the screen needs the whole height.
-struct HiddenLogoWhenLoggedOutNeedsTheHeight: ViewModifier {
-    let isLaunching: Bool
-    let contentFitsTheBottomHalf: Bool
-    @SwiftUI.Environment(\.verticalSizeClass) private var verticalSizeClass
-    @SwiftUI.Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    func body(content: Content) -> some View {
-        let isHidden =
-            !isLaunching
-            && NotLoggedInView.needsTheWholeHeight(
-                verticalSizeClass: verticalSizeClass,
-                dynamicTypeSize: dynamicTypeSize,
-                contentFitsTheBottomHalf: contentFitsTheBottomHalf
-            )
-        content
-            .opacity(isHidden ? 0 : 1)
-            .animation(.easeInOut, value: isHidden)
     }
 }
 
@@ -210,8 +141,6 @@ class NotLoggedViewModel {
     var showLogin = false
     /// There is no error state before login: a failed first load shows nothing.
     var importantMessages: [PublicImportantMessage] = []
-    /// Tells the owner, which draws the logo, whether the cards and buttons fit below it.
-    @ObservationIgnored var onContentFitsTheBottomHalf: (Bool) -> Void = { _ in }
     let router = NavigationRouter()
     @ObservationIgnored var cancellables = Set<AnyCancellable>()
     @ObservationIgnored private let publicImportantMessagesClient: PublicImportantMessagesClient
