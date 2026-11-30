@@ -191,8 +191,9 @@ let project = Project(
             bundleId: "com.hedvig.AppTests",
             deploymentTargets: .iOS("17.0"),
             infoPlist: nil,
-            sources: .sourceFilesList(globs: [.glob("Tests/**", excluding: ["Tests/UITests/**"])]),
             resources: [],
+            // A folder, so a new test file needs no regeneration; UITests belongs to AppUITests
+            buildableFolders: [.folder("Tests", exceptions: [.exception(excluded: ["UITests"])])],
             scripts: [],
             dependencies: [
                 [

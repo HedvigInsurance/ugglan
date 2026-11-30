@@ -531,23 +531,27 @@
               ],
             },
           ],
-        }, {
-          "kind": "group",
+        },
+        { "path": "Tests/UITests/AccessibilityTests.swift", "target-membership": [ "AppUITests/compile-sources" ] },
+        { "kind": "folder", "path": "Sources", "target-membership": [ "Hedvig", "Ugglan" ] },
+        {
+          "kind": "folder",
           "path": "Tests",
-          "children": [
+          "opaque-folders": [
+            "UITests",
+          ],
+          "target-membership": [
+            "AppTests",
+          ],
+          "membership-exceptions": [
             {
-              "kind": "group",
-              "path": "UITests",
-              "children": [
-                { "path": "AccessibilityTests.swift", "target-membership": [ "AppUITests/compile-sources" ] },
+              "target": "AppTests",
+              "exclusions": [
+                "UITests",
               ],
             },
-            { "path": "AppDependencySuite.swift", "target-membership": [ "AppTests/compile-sources" ] },
-            { "path": "RecordingLogger.swift", "target-membership": [ "AppTests/compile-sources" ] },
-            { "path": "SharedKotlinTests.swift", "target-membership": [ "AppTests/compile-sources" ] },
           ],
         },
-        { "kind": "folder", "path": "Sources", "target-membership": [ "Hedvig", "Ugglan" ] },
       ],
     }, {
       "kind": "group",
@@ -602,6 +606,11 @@
       "build-settings": {
         "BUNDLE_LOADER": "$(TEST_HOST)",
         "CODE_SIGN_IDENTITY": "iPhone Developer",
+        "EXCLUDED_SOURCE_FILE_NAMES": [
+          "$(inherited)",
+          ".gitkeep",
+          ".DS_Store",
+        ],
         "GENERATE_INFOPLIST_FILE": "YES",
         "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
         "LD_RUNPATH_SEARCH_PATHS": [
