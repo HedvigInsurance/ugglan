@@ -1,6 +1,5 @@
 import Apollo
 import AppStateContainer
-import AuthenticationCore
 import DatadogCore
 import DatadogCrashReporting
 import DatadogLogs
@@ -85,14 +84,6 @@ extension AppDelegate {
         }
         logStopView = { key in
             RUMViewTracker.shared.stopView(key: key)
-        }
-
-        AuthenticationService.logAuthResourceStart = { key, url in
-            RUMMonitor.shared().startResource(resourceKey: key, url: url, attributes: [:])
-        }
-
-        AuthenticationService.logAuthResourceStop = { key, url in
-            RUMMonitor.shared().stopResource(resourceKey: key, response: url, size: 0, attributes: [:])
         }
 
         // `setupSession()` can run more than once (e.g. on the impersonation deep-link path),

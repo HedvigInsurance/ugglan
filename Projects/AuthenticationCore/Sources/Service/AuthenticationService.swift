@@ -44,7 +44,4 @@ public class AuthenticationService {
     public func exchange(refreshToken: String) async throws {
         try await client.exchange(refreshToken: refreshToken)
     }
-
-    public static var logAuthResourceStart: ((_ key: String, _ URL: URL) -> Void) = { _, _ in }
-    public static var logAuthResourceStop: ((_ key: String, _ response: URLResponse) -> Void) = { _, _ in }
 }
