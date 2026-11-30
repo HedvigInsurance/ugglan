@@ -1,3 +1,4 @@
+import AuthenticationCore
 import Environment
 import Foundation
 @preconcurrency import HedvigShared
@@ -58,6 +59,33 @@ extension AppDependencySuite {
             await #expect(throws: CancellationError.self) {
                 let _: String = try await kotlinRead { Self.cancelled() }
             }
+        }
+
+        @Test
+        func publicImportantMessagesMapToTheSwiftModel() {
+            let items = [
+                PublicImportantMessageItem(
+                    id: "error-1",
+                    message: "a",
+                    severity: .error,
+                    link: PublicImportantMessageLinkItem(url: "https://example.test/status", buttonText: "Status")
+                ),
+                PublicImportantMessageItem(id: "info-1", message: "b", severity: .info, link: nil),
+            ]
+
+            let messages = items.map(PublicImportantMessage.init(item:))
+
+            #expect(
+                messages == [
+                    PublicImportantMessage(
+                        id: "error-1",
+                        message: "a",
+                        severity: .error,
+                        link: .init(url: URL(string: "https://example.test/status")!, text: "Status")
+                    ),
+                    PublicImportantMessage(id: "info-1", message: "b", severity: .info, link: nil),
+                ]
+            )
         }
 
         @Test
