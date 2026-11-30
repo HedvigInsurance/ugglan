@@ -24,7 +24,10 @@ The foundational GraphQL networking layer for the app. Contains the Apollo clien
 - Feature directories include: Addons, Campaign, ChangeTier, Chat, Claims, Contracts, CrossSell, EditStakeholders, Forever, Home, InsuranceEvidence, MoveFlow, Payments, Profile, SharedFragments, SubmitClaimChat, TerminiateContracts, TravelCertificate, Ugglan
 - SharedFragments: `GraphQL/Octopus/SharedFragments/` contains reusable fragments (MoneyFragment, IconFragment, ProductVariantFragment, etc.)
 - Generated Swift types: `Sources/Derived/GraphQL/Octopus/` -- organized into `Fragments/`, `Operations/Queries/`, `Operations/Mutations/`, and `Schema/`
-- Codegen output is committed to the repository under `Sources/Derived/`
+- The schema is committed at `GraphQL/schema.graphqls` (refresh with `scripts/codegen.sh --update-schema`)
+- Codegen output is NOT committed (gitignored): the Ugglan/Hedvig/Ugglan-Workspace schemes generate it in a
+  pre-action via `scripts/codegen.sh`, and the target's "Check GraphQL code" build phase fails if it's missing or
+  stale
 
 ## Dependencies
 - Imports: Apollo, ApolloWebSocket, ApolloAPI, Environment, Logger

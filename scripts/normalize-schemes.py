@@ -8,6 +8,9 @@ diff in the committed schemes. This undoes the two known differences:
    it before them.
 2. For UI test bundles Xcode leaves out parallelizable = "NO" (it's the default there); Tuist writes it.
 
+It also adds the "Generate GraphQL code" pre-action (see Tuist/ProjectDescriptionHelpers/GraphQLCodegen.swift)
+to the auto-generated Ugglan-Workspace scheme, which Tuist can't configure.
+
 Run from the repo root after `tuist generate` (scripts/generate.sh does both).
 """
 
@@ -65,6 +68,44 @@ def drop_ui_test_parallelizable(content, ui_ids):
     return TESTABLE_REFERENCE.sub(fix, content)
 
 
+WORKSPACE_SCHEME = "Ugglan.xcworkspace/xcshareddata/xcschemes/Ugglan-Workspace.xcscheme"
+BUILD_ACTION_OPEN = re.compile(r"<BuildAction\b[^>]*>\n")
+HGRAPHQL_REFERENCE = re.compile(
+    r'( *)<BuildableReference\n(?:(?!</BuildableReference>).)*?BlueprintName = "hGraphQL"\n.*?</BuildableReference>', re.S
+)
+# Kept identical to what Tuist writes for the Ugglan and Hedvig schemes
+GRAPHQL_PRE_ACTION = """\
+      <PreActions>
+         <ExecutionAction
+            ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
+            <ActionContent
+               title = "Generate GraphQL code"
+               scriptText = "cd &quot;$SRCROOT/../..&quot; &amp;&amp; mkdir -p build/codegen &amp;&amp; \
+scripts/codegen.sh &gt; build/codegen/codegen.log 2&gt;&amp;1">
+               <EnvironmentBuildable>
+{reference}
+               </EnvironmentBuildable>
+            </ActionContent>
+         </ExecutionAction>
+      </PreActions>
+"""
+
+
+def add_graphql_pre_action(content):
+    if "<PreActions>" in content.split("<BuildActionEntries>")[0]:
+        return content
+    reference = HGRAPHQL_REFERENCE.search(content)
+    build_action = BUILD_ACTION_OPEN.search(content)
+    if not reference or not build_action:
+        raise SystemExit(f"{WORKSPACE_SCHEME}: couldn't find the BuildAction or hGraphQL to add the pre-action")
+    # Re-indent the hGraphQL reference from its BuildActionEntry depth to the EnvironmentBuildable depth
+    lines = reference.group(0).split("\n")
+    indent = len(reference.group(1))
+    reindented = "\n".join(" " * 18 + line[indent:] for line in lines)
+    pre_action = GRAPHQL_PRE_ACTION.format(reference=reindented)
+    return content[: build_action.end()] + pre_action + content[build_action.end() :]
+
+
 def main():
     ui_ids = ui_test_target_ids()
     for pattern in SCHEME_GLOBS:
@@ -73,6 +114,8 @@ def main():
                 original = f.read()
             content = TEST_ACTION.sub(lambda m: move_testables_last(m.group(1)), original)
             content = drop_ui_test_parallelizable(content, ui_ids)
+            if path == WORKSPACE_SCHEME:
+                content = add_graphql_pre_action(content)
             if content != original:
                 with open(path, "w") as f:
                     f.write(content)

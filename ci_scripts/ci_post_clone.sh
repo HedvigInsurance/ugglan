@@ -2,7 +2,8 @@
 set -e
 set -x
 
-# The generated projects and codegen output are committed, so Xcode Cloud builds the checkout as is.
+# The generated projects and SwiftGen output are committed, so Xcode Cloud builds the checkout as is; the
+# scheme's pre-action generates the GraphQL code.
 
 # Package.resolved isn't committed, and Xcode Cloud disables automatic package resolution by default
 # ("a resolved file is required when automatic dependency resolution is disabled"). Let xcodebuild

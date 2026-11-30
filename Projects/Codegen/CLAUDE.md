@@ -1,9 +1,9 @@
 # Codegen
 
-macOS command-line tool that downloads the GraphQL schema from the Octopus API and generates Swift code using Apollo Codegen. Targets macOS only.
+macOS command-line tool that generates Swift code from the committed GraphQL schema using Apollo Codegen, and with `--update-schema` first downloads the schema from the Octopus API. Targets macOS only. Run it through `scripts/codegen.sh`, which builds it into `build/codegen/` and skips the run when its inputs haven't changed.
 
 ## Key Files
-- `Sources/Codegen/CustomCodegenScript.swift` — Main entry point (`@main`); downloads schema via introspection, cleans derived data, runs Apollo code generation
+- `Sources/Codegen/CustomCodegenScript.swift` — Main entry point (`@main`); with `--update-schema` downloads the schema via introspection into `Projects/hGraphQL/GraphQL/schema.graphqls`, cleans derived data, runs Apollo code generation
 - `Project.swift` — Tuist project config; declares a macOS app target with ApolloCodegenLib and ArgumentParser dependencies
 
 ## Dependencies

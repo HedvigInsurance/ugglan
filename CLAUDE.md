@@ -4,14 +4,16 @@ Tuist-managed iOS monorepo. Latest Swift, targeting iOS 17+.
 
 ## Build & Run
 
-Generated Xcode projects (`project.xcproj`, JSON format, Xcode 27.2+) and codegen output (`Derived/`) are
-committed — a fresh clone opens and builds directly. Tuist manifests remain the source of truth: never hand-edit
+Generated Xcode projects (`project.xcproj`, JSON format, Xcode 27.2+) and SwiftGen output (`Derived/`) are
+committed — a fresh clone opens and builds directly. Generated GraphQL code isn't committed: building the Ugglan,
+Hedvig or Ugglan-Workspace scheme generates it in a pre-action from the committed schema (see GraphQL below). Tuist manifests remain the source of truth: never hand-edit
 `project.xcproj`; change `Project.swift` / `Tuist/` and regenerate, then commit the generated diff.
 
 ```bash
 scripts/install-tuist.sh   # One-time: installs mise + tuist (mise is required by swiftgen.sh)
 scripts/post-checkout.sh   # Regenerate everything (workspace, swiftgen, GraphQL codegen) — commit the result
 scripts/generate.sh         # Regenerate Xcode workspace after module changes — commit the result
+scripts/codegen.sh --update-schema  # Pull the latest dev GraphQL schema — commit schema.graphqls
 ```
 
 - Use `scripts/generate.sh`, not a bare `tuist generate`: it also rewrites the schemes into the form Xcode saves
@@ -19,8 +21,11 @@ scripts/generate.sh         # Regenerate Xcode workspace after module changes �
 - Don't commit a generation made in local-umbrella mode or with `TUIST_ENABLE_REVEAL=1`.
 - `Package.resolved` isn't committed: Swift packages resolve from the version rules in the Tuist manifests, so
   builds can pick up newer versions within those rules.
-- CI builds the committed files as is; the `Verify generated files` job fails if Tuist/SwiftGen output is stale
-  (GraphQL isn't checked — it depends on the live dev schema).
+- CI builds the committed files as is; the `Verify generated files` job fails if Tuist/SwiftGen output is stale.
+- GraphQL: `scripts/codegen.sh` generates `Projects/hGraphQL/Sources/Derived/GraphQL/` (gitignored) from
+  `Projects/hGraphQL/GraphQL/schema.graphqls` and the `.graphql` files, and skips the work when none of them
+  changed. The schemes run it as a pre-action; the hGraphQL target's "Check GraphQL code" phase fails the build
+  if it's missing or stale (Xcode ignores pre-action failures — the log is `build/codegen/codegen.log`).
 
 - **"Ugglan"** scheme for dev builds, **"Hedvig"** for production.
 
