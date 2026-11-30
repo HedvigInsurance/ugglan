@@ -35,48 +35,28 @@ extension AppDependencySuite {
             #expect(await isGraphQLError(afterFailureOf: .other) == true)
         }
 
+        /// Nil when the read throws no `GraphQLError`, which `#expect(throws:)` has already recorded.
         private func isGraphQLError(afterFailureOf kind: ReadFailureKind) async -> Bool? {
-            let kotlinError = NSError(
-                domain: "KotlinException",
-                code: 0,
-                userInfo: ["KotlinException": ReadFailure(kind: kind, cause: nil, memberFacingMessage: nil)]
-            )
-            do {
-                let _: String = try await kotlinRead { Self.failing(kotlinError) }
-                return nil
-            } catch let error as GraphQLError {
-                if case .graphQLError = error { return true }
-                return false
-            } catch {
-                return nil
+            let error = await #expect(throws: GraphQLError.self) {
+                let _: String = try await kotlinRead { Self.failing(Self.readFailure(kind)) }
             }
+            return error.map { if case .graphQLError = $0 { true } else { false } }
         }
 
         @Test
         func aFailureWithAMemberFacingMessageThrowsThatMessageAsItsDescription() async {
-            let kotlinError = NSError(
-                domain: "KotlinException",
-                code: 0,
-                userInfo: [
-                    "KotlinException": ReadFailure(kind: .other, cause: nil, memberFacingMessage: "Your pet is too old")
-                ]
-            )
-            do {
-                let _: String = try await kotlinRead { Self.failing(kotlinError) }
-                Issue.record("expected the read to throw")
-            } catch {
-                #expect(error is MemberFacingError)
-                #expect(error.localizedDescription == "Your pet is too old")
+            let error = await #expect(throws: MemberFacingError.self) {
+                let _: String = try await kotlinRead {
+                    Self.failing(Self.readFailure(.other, memberFacingMessage: "Your pet is too old"))
+                }
             }
+            #expect(error?.localizedDescription == "Your pet is too old")
         }
 
         @Test
         func aCancelledReadThrowsCancellationError() async {
-            do {
+            await #expect(throws: CancellationError.self) {
                 let _: String = try await kotlinRead { Self.cancelled() }
-                Issue.record("expected the read to throw")
-            } catch {
-                #expect(error is CancellationError)
             }
         }
 
@@ -151,6 +131,12 @@ extension AppDependencySuite {
             #expect(try await loggedOut.fetch() == nil)
             await #expect(throws: AuthError.refreshFailed) { try await refreshFailed.fetch() }
             await #expect(throws: AuthError.networkIssue) { try await keychainFailed.fetch() }
+        }
+
+        /// The error Kotlin hands Swift when a read fails with a `ReadFailure`.
+        private static func readFailure(_ kind: ReadFailureKind, memberFacingMessage: String? = nil) -> NSError {
+            let failure = ReadFailure(kind: kind, cause: nil, memberFacingMessage: memberFacingMessage)
+            return NSError(domain: "KotlinException", code: 0, userInfo: ["KotlinException": failure])
         }
 
         private static func succeeding<T>(_ value: T) -> NativeSuspend<T, Error, KotlinUnit> {
