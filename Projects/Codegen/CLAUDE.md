@@ -12,6 +12,11 @@ macOS command-line tool that generates Swift code from the committed GraphQL sch
 ## Gotchas
 - This is a **macOS app** target, not an iOS framework; it will not appear in iOS builds
 - Schema endpoint is hardcoded to `https://apollo-router.dev.hedvigit.com/` (dev environment)
-- Generated code goes into each module's `Sources/Derived/GraphQL/` directory
-- `findAllGraphQLFolders` scans the repo root to locate all GraphQL output directories
+- Generated code goes into `Projects/hGraphQL/Sources/Derived/GraphQL/`, which is gitignored; the scheme pre-actions
+  regenerate it via `scripts/codegen.sh` (see `Projects/hGraphQL/CLAUDE.md`)
+- `findAllGraphQLFolders` scans `Projects/*` for `Sources/Derived/GraphQL/` folders and deletes them before generating
+- Without `--update-schema` it never touches the network: the schema comes from the committed
+  `Projects/hGraphQL/GraphQL/schema.graphqls`
+- Codegen failures throw, so the tool exits non-zero; `scripts/codegen.sh` then writes no stamp and the next build
+  retries
 - Has its own Xcode project (`Codegen.xcodeproj`) and workspace, separate from the main Tuist-managed workspace
