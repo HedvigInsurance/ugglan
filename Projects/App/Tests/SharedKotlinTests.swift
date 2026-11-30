@@ -1,3 +1,4 @@
+import AuthenticationCore
 import Environment
 import Foundation
 @preconcurrency import HedvigShared
@@ -57,9 +58,6 @@ extension AppDependencySuite {
         func aCancelledReadThrowsCancellationError() async {
             await #expect(throws: CancellationError.self) {
                 let _: String = try await kotlinRead { Self.cancelled() }
-                Issue.record("expected the read to throw")
-            } catch {
-                #expect(error is CancellationError)
             }
         }
 

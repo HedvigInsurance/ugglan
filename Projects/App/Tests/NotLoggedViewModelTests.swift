@@ -1,13 +1,8 @@
 import AuthenticationCore
 import Foundation
-@preconcurrency import HedvigShared
-import KMPNativeCoroutinesAsync
-import KMPNativeCoroutinesCore
-import Logger
 import TestDependencies
 import Testing
 import hCore
-import hGraphQL
 
 @testable import Ugglan
 

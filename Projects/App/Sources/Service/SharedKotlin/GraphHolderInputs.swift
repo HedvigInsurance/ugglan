@@ -5,12 +5,8 @@ import Foundation
 import hCore
 import hGraphQL
 
-/// The member's access token from the Keychain, refreshed first through `TokenRefresher`, the app's one refresh path.
-/// Kotlin calls it before each member request, from any thread.
-///
-/// Behaves like `HeadersInterceptor`: nil only when the Keychain holds no token (logged out). When a token is stored but
-/// cannot be produced now (the Keychain read or the refresh failed), it throws, so Kotlin does not send the request and
-/// reports a network failure, which surfaces like an Octopus request that could not be sent.
+/// Behaves like `HeadersInterceptor`: nil only when logged out, and throws when a stored token cannot be produced, so
+/// Kotlin does not send the request.
 final class KeychainAccessTokenFetcher: NSObject, AccessTokenFetcher, Sendable {
     private let retrieveToken: @Sendable () async throws -> OAuthorizationToken?
     private let refreshIfNeeded: @Sendable () async throws -> Void
@@ -34,14 +30,13 @@ final class KeychainAccessTokenFetcher: NSObject, AccessTokenFetcher, Sendable {
     }
 }
 
-/// The device id Octopus requests send, kept in `UserDefaults`.
 final class UserDefaultsDeviceIdFetcher: NSObject, DeviceIdFetcher, Sendable {
     func fetch() async throws -> String? {
         await ApolloClient.getDeviceIdentifier()
     }
 }
 
-/// The app's current locale. Kotlin calls it from any thread; the subject's value is safe to read off the main thread.
+/// Kotlin calls it from any thread; the subject's value is safe to read off the main thread.
 final class CurrentLocaleLanguageSource: NSObject, IosLanguageSource, Sendable {
     func currentLanguage() -> Language {
         switch Localization.Locale.currentLocale.value {
