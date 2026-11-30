@@ -60,6 +60,8 @@ public struct hForm<Content: View>: View, KeyboardReadable {
                                 .scaledToFill()
                                 .allowsHitTesting(false)
                                 .accessibilityHidden(true)
+                        case .transparent:
+                            Color.clear
                         case .default:
                             if #available(iOS 26.0, *), contentPosition == .compact {
                                 Color.clear
@@ -102,6 +104,8 @@ public struct hForm<Content: View>: View, KeyboardReadable {
                                     if #available(iOS 26.0, *), contentPosition == .compact {
                                         Color.clear
                                     } else if case .aiPoweredGradient = bottomBackgroundStyle {
+                                        Color.clear
+                                    } else if case .transparent = bottomBackgroundStyle {
                                         Color.clear
                                     } else {
                                         hBackgroundColor.primary
@@ -347,6 +351,8 @@ public enum hFormBottomBackgroundStyle {
     case `default`
     case gradient(from: any hColor, to: any hColor)
     case aiPoweredGradient
+    /// Draws nothing, for a form shown over its own backdrop.
+    case transparent
 }
 
 public enum HFormTitleSpacingType {
