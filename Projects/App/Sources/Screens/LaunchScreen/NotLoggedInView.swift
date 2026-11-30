@@ -151,7 +151,7 @@ private struct BankIDSandboxToggle: ViewModifier {
     func body(content: Content) -> some View {
         if BankIDSandboxState.isAvailable {
             content.onTapGesture(count: 3) { toggle() }
-            .accessibilityAddTraits(.isButton)
+                .accessibilityAddTraits(.isButton)
         } else {
             content
         }
@@ -185,16 +185,13 @@ class NotLoggedViewModel {
     /// There is no error state before login: a failed first load shows nothing.
     var importantMessages: [PublicImportantMessage] = []
     let router = NavigationRouter()
-    @ObservationIgnored var onLoad: () -> Void = {}
     @ObservationIgnored var cancellables = Set<AnyCancellable>()
     @ObservationIgnored private let publicImportantMessagesClient: PublicImportantMessagesClient
 
     init(publicImportantMessagesClient: PublicImportantMessagesClient = Dependencies.shared.resolve()) {
         self.publicImportantMessagesClient = publicImportantMessagesClient
-        // Deferred one main-actor turn so the owner can set `onLoad` after init.
         Task { @MainActor [weak self] in
             self?.viewState = .language
-            self?.onLoad()
         }
 
         NotificationCenter.default.addObserver(
