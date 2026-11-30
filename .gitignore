@@ -1,5 +1,8 @@
-# Generated Xcode projects and codegen output (Derived/) are committed: regenerate with
-# scripts/post-checkout.sh after changing manifests, assets, strings or GraphQL, and commit the result.
+# Generated Xcode projects and SwiftGen output (Derived/) are committed: regenerate with
+# scripts/post-checkout.sh after changing manifests, assets or strings, and commit the result.
+
+## GraphQL codegen output: generated from the committed schema by a scheme pre-action (scripts/codegen.sh)
+Projects/hGraphQL/Sources/Derived/GraphQL/
 
 ## Build output
 build/

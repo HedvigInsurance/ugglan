@@ -16,7 +16,8 @@ done
 
 SWIFT_FORMAT_PATH=$(find . -type f -name swift-format | grep -v '.dSYM')
 
-# Derived/ is committed generator output (swiftgen, Apollo); formatting it would make every regeneration a diff
+# Derived/ is generator output (SwiftGen, committed; Apollo, gitignored); formatting it would make every
+# regeneration a diff
 for file_path in $(git diff --name-only --cached --diff-filter=AMRCT | grep ".swift$" | grep -v "/Derived/"); do
     if [ "$(basename "$file_path")" = "Package.swift" ]; then
         continue

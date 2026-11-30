@@ -11,10 +11,23 @@ Hedvig is a new approach to insurance currently available in Sweden, we belive i
 
 2. Open `Ugglan.xcworkspace` and build
 
-   The generated Xcode projects (JSON `project.xcproj` format) and codegen output are committed, so a fresh clone
-   builds without any setup.
+   The generated Xcode projects (JSON `project.xcproj` format) and SwiftGen output are committed, so a fresh clone
+   builds without any setup. The GraphQL code isn't committed: the first build generates it from the committed
+   schema (`Projects/hGraphQL/GraphQL/schema.graphqls`), which takes about a minute, and later builds only
+   regenerate it when a `.graphql` file or the schema changed.
 
-### Changing modules, assets, strings or GraphQL
+### GraphQL
+
+1. Add or edit `.graphql` files under `Projects/hGraphQL/GraphQL/Octopus/<Feature>/` and build: the Ugglan, Hedvig
+   and Ugglan-Workspace schemes regenerate the code in a pre-action (`scripts/codegen.sh`). If generation fails,
+   the build fails with the error; the full log is in `build/codegen/codegen.log`.
+
+2. To pick up backend changes before the automated weekday schema PR (`UpdateGraphQLSchema` workflow), pull the
+   latest dev schema and commit `schema.graphqls`
+
+   `scripts/codegen.sh --update-schema`
+
+### Changing modules, assets or strings
 
 Tuist manifests (`Project.swift`, `Tuist/`) are still the source of truth for the projects.
 
@@ -22,7 +35,7 @@ Tuist manifests (`Project.swift`, `Tuist/`) are still the source of truth for th
 
    `scripts/install-tuist.sh`
 
-2. Edit the manifests / assets / strings / `.graphql` files, then regenerate and commit the result
+2. Edit the manifests / assets / strings, then regenerate and commit the result
 
    `scripts/post-checkout.sh`
    
