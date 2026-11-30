@@ -1,0 +1,57 @@
+name: UpdateGraphQLSchema
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekdays only (Mon-Fri) at 06:00 UTC
+    - cron: '0 6 * * 1-5'
+
+jobs:
+  update-schema:
+    runs-on: xcode-27
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # The Codegen tool's project.xcproj (JSON) format needs Xcode 27.2+. The xcode-27 image ships 27.2 as a
+      # Release Candidate, which setup-xcode's SemVer matching isn't documented to pick, so select it by path.
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+
+      # Downloads the dev schema into Projects/hGraphQL/GraphQL/schema.graphqls, then generates the code from it.
+      # Generating also checks the .graphql operations against the new schema: if the backend removed or changed
+      # something the app uses, this step fails instead of opening a PR that breaks the build.
+      - name: Update schema
+        run: scripts/codegen.sh --update-schema
+
+      - name: Check for changes
+        id: changes
+        run: |
+          if [[ -n $(git status --porcelain) ]]; then
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+          fi
+          echo "timestamp=$(date +'%Y-%m-%d-%H%M%S')" >> $GITHUB_OUTPUT
+
+      - name: Create Pull Request
+        if: steps.changes.outputs.has_changes == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: Updated GraphQL schema ${{ steps.changes.outputs.timestamp }}"
+          committer: hedvig-ops-bot <infra@hedvig.com>
+          author: hedvig-ops-bot <infra@hedvig.com>
+          # Only the schema is committed; the generated code is gitignored
+          add-paths: Projects/hGraphQL/GraphQL/schema.graphqls
+          # Fixed branch name: the first run opens the PR, later runs reset this
+          # branch to base + one commit and force-push, updating that same PR
+          # instead of opening a new one. A manual commit pushed here is lost on
+          # the next run.
+          branch: "chore/update-graphql-schema"
+          # Clean up once the PR is merged or closed, so the next run starts fresh.
+          delete-branch: true
+          title: "chore: Update GraphQL schema"
+          body: "Automated GraphQL schema update from the dev endpoint (`scripts/codegen.sh --update-schema`)"
