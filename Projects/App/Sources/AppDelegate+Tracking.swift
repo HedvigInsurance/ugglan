@@ -39,6 +39,8 @@ extension AppDelegate {
                 uiKitViewsPredicate: HedvigUIKitRUMViewsPredicate(),
                 uiKitActionsPredicate: DefaultUIKitRUMActionsPredicate(),
                 urlSessionTracking: RUM.Configuration.URLSessionTracking(
+                    // These hosts, and the ones in `Trace.enable` below, also apply to the shared Kotlin (Ktor)
+                    // client: the SDK hooks `URLSessionTask.resume()` for every session in the process.
                     firstPartyHostsTracing: .trace(
                         hosts: [
                             Environment.current.octopusEndpointURL.host ?? "",
