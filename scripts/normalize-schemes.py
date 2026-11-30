@@ -70,9 +70,8 @@ def drop_ui_test_parallelizable(content, ui_ids):
 
 WORKSPACE_SCHEME = "Ugglan.xcworkspace/xcshareddata/xcschemes/Ugglan-Workspace.xcscheme"
 BUILD_ACTION_OPEN = re.compile(r"<BuildAction\b[^>]*>\n")
-HGRAPHQL_REFERENCE = re.compile(
-    r'( *)<BuildableReference\n(?:(?!</BuildableReference>).)*?BlueprintName = "hGraphQL"\n.*?</BuildableReference>', re.S
-)
+# A BuildableReference's attributes contain no "<", so [^<]* stays within one block
+HGRAPHQL_REFERENCE = re.compile(r'( *)<BuildableReference\n[^<]*BlueprintName = "hGraphQL"\n[^<]*</BuildableReference>')
 # Kept identical to what Tuist writes for the Ugglan and Hedvig schemes
 GRAPHQL_PRE_ACTION = """\
       <PreActions>

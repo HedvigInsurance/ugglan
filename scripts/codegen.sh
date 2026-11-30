@@ -43,12 +43,12 @@ if [[ "$MODE" == check ]]; then
         # Surface why the pre-action's run failed, since Xcode doesn't show pre-action output
         failure=$(grep -v '^\[DEBUG' "$LOG" 2>/dev/null | grep -m1 -iE 'error' || true)
         if [[ -n "$failure" ]]; then
-            echo "error: GraphQL codegen failed: $failure"
-            echo "error: Fix the .graphql files (or schema.graphqls) and build again. Full log: $PWD/$LOG"
+            echo "error: GraphQL codegen failed: $failure" >&2
+            echo "error: Fix the .graphql files (or schema.graphqls) and build again. Full log: $PWD/$LOG" >&2
         else
             echo "error: The generated GraphQL code is missing or out of date. Build the Ugglan, Hedvig or" \
                 "Ugglan-Workspace scheme (they generate it in a pre-action) or run scripts/codegen.sh." \
-                "Log of the last run: $PWD/$LOG"
+                "Log of the last run: $PWD/$LOG" >&2
         fi
         exit 1
     fi
