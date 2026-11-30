@@ -26,6 +26,7 @@ scripts/codegen.sh --update-schema  # Pull the latest dev GraphQL schema — com
   `Projects/hGraphQL/GraphQL/schema.graphqls` and the `.graphql` files, and skips the work when none of them
   changed. The schemes run it as a pre-action; the hGraphQL target's "Check GraphQL code" phase fails the build
   if it's missing or stale (Xcode ignores pre-action failures — the log is `build/codegen/codegen.log`).
+  The `UpdateGraphQLSchema` workflow refreshes the schema every weekday and opens a PR when it changed.
 
 - **"Ugglan"** scheme for dev builds, **"Hedvig"** for production.
 
