@@ -44,6 +44,7 @@ extension AppDelegate {
                         hosts: [
                             Environment.current.octopusEndpointURL.host ?? "",
                             Environment.current.claimsApiURL.host ?? "",
+                            Environment.current.authUrl.host ?? "",
                         ],
                         sampleRate: 100
                     )
@@ -67,6 +68,7 @@ extension AppDelegate {
                         hostsWithHeaders: [
                             Environment.current.octopusEndpointURL.host ?? "": [TracingHeaderType.datadog],
                             Environment.current.claimsApiURL.host ?? "": [TracingHeaderType.datadog],
+                            Environment.current.authUrl.host ?? "": [TracingHeaderType.datadog],
                         ],
                         traceControlInjection: .all
                     )
