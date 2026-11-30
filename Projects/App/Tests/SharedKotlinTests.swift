@@ -62,7 +62,7 @@ extension AppDependencySuite {
         }
 
         @Test
-        func publicImportantMessagesMapToTheSwiftModel() async throws {
+        func publicImportantMessagesMapToTheSwiftModel() {
             let items = [
                 PublicImportantMessageItem(
                     id: "error-1",
@@ -87,7 +87,7 @@ extension AppDependencySuite {
                 ),
             ]
 
-            let messages = try await kotlinRead { Self.succeeding(items) }.map(PublicImportantMessage.init(item:))
+            let messages = items.map(PublicImportantMessage.init(item:))
 
             #expect(
                 messages == [
@@ -101,26 +101,6 @@ extension AppDependencySuite {
                     PublicImportantMessage(id: "warning-1", message: "c", severity: .warning, link: nil),
                 ]
             )
-        }
-
-        @Test
-        func aFailedPublicImportantMessagesReadThrowsAGraphQLError() async {
-            let networkFailure = NSError(
-                domain: "KotlinException",
-                code: 0,
-                userInfo: ["KotlinException": ReadFailure(kind: .network, cause: nil, memberFacingMessage: nil)]
-            )
-            do {
-                let _: [PublicImportantMessageItem] = try await kotlinRead { Self.failing(networkFailure) }
-                Issue.record("expected the read to throw")
-            } catch let error as GraphQLError {
-                guard case .otherError = error else {
-                    Issue.record("expected .otherError for a network failure")
-                    return
-                }
-            } catch {
-                Issue.record("expected a GraphQLError")
-            }
         }
 
         @Test

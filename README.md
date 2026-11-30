@@ -135,8 +135,7 @@ Steps for an iOS engineer consuming a shared read, such as `PublicImportantMessa
       }
   }
   ```
-  `DI.initNetworkClients` registers the one `IosGraphHolder` per process. A new file needs `scripts/generate.sh`. A
-  failure is thrown as the `GraphQLError` an Octopus client would throw (`.otherError` when no answer arrived,
+  `DI.initNetworkClients` registers the one `IosGraphHolder` per process. A failure is thrown as the `GraphQLError` an Octopus client would throw (`.otherError` when no answer arrived,
   `.graphQLError` otherwise), a failure Kotlin raised with text the backend wrote for the member as a
   `MemberFacingError` whose `localizedDescription` is that text, and a cancelled read as `CancellationError`. Views
   show `error.localizedDescription` either way. A feature with its own error type maps the member's text into it, as in
@@ -149,8 +148,7 @@ Steps for an iOS engineer consuming a shared read, such as `PublicImportantMessa
   `android/`, then `android/app/umbrella/build/bin/iosSimulatorArm64/debugFramework/HedvigShared.framework/Headers/HedvigShared.h`.
   The copy under `build/xcode-frameworks/<Configuration>/<sdk>/` is rewritten only when an Xcode build runs the
   pre-build phase for that configuration and SDK, so it can be older than the Kotlin you are reading.
-- **Test it in `Projects/App/Tests`**, which runs hosted by the app against the real framework. The test file list is
-  generated, so a new test file needs `scripts/generate.sh`.
+- **Test it in `Projects/App/Tests`**, which runs hosted by the app against the real framework.
 
 Two tooling traps:
 
