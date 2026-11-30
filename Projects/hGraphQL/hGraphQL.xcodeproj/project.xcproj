@@ -78,6 +78,14 @@
         { "name": "Release", "file": "Project/Configurations/iOS/iOS-Framework-Release.xcconfig" },
       ],
       "build-phases": [
+        {
+          "kind": "script",
+          "name": "Check GraphQL code",
+          "log-environment-variables": true,
+          "run-on-every-build": true,
+          "shell": "/bin/sh",
+          "script": "\"$SRCROOT\"/../../scripts/codegen.sh --check",
+        },
         "compile-sources",
         "resources",
         "frameworks",

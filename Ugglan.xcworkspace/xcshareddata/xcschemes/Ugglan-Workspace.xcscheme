@@ -5,6 +5,24 @@
    <BuildAction
       parallelizeBuildables = "YES"
       buildImplicitDependencies = "YES">
+      <PreActions>
+         <ExecutionAction
+            ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
+            <ActionContent
+               title = "Generate GraphQL code"
+               scriptText = "cd &quot;$SRCROOT/../..&quot; &amp;&amp; mkdir -p build/codegen &amp;&amp; scripts/codegen.sh &gt; build/codegen/codegen.log 2&gt;&amp;1">
+               <EnvironmentBuildable>
+                  <BuildableReference
+                     BuildableIdentifier = "primary"
+                     BlueprintIdentifier = "253EC0F2BA728DE1D68305EB"
+                     BuildableName = "hGraphQL.framework"
+                     BlueprintName = "hGraphQL"
+                     ReferencedContainer = "container:Projects/hGraphQL/hGraphQL.xcodeproj">
+                  </BuildableReference>
+               </EnvironmentBuildable>
+            </ActionContent>
+         </ExecutionAction>
+      </PreActions>
       <BuildActionEntries>
          <BuildActionEntry
             buildForTesting = "YES"

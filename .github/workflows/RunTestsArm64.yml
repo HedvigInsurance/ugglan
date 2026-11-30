@@ -53,8 +53,12 @@ jobs:
           restore-keys: xcode-cache-deriveddata-${{ github.workflow }}-
           swiftpm-package-resolved-file: Ugglan.xcworkspace/xcshareddata/swiftpm/Package.resolved
 
-      # No generation step: the projects and codegen output are committed and built as is.
-      # The verify-generated job checks they are up to date.
+      # The projects and SwiftGen output are committed and built as is (the verify-generated job checks they are
+      # up to date). The GraphQL code isn't: the scheme's pre-action would generate it, but its output is hidden
+      # and Xcode ignores its failures, so generate it here first, where errors show up and stop the job. The
+      # pre-action then finds it up to date.
+      - name: Generate GraphQL code
+        run: scripts/codegen.sh
 
       # Same scheme + workspace as the Xcode Cloud "Tests" action. The xcode-27 image has no iPhone 16e
       # simulator, so this uses iPhone 17e; snapshot baselines were recorded on the iPhone 16 geometry
@@ -101,7 +105,7 @@ jobs:
           retention-days: 14
 
   # Fails if the committed Tuist projects or SwiftGen output don't match their sources (manifests, assets,
-  # strings). GraphQL codegen is not checked: it introspects the live dev schema, which changes on its own.
+  # strings). GraphQL codegen output isn't committed, so there's nothing to check.
   verify-generated:
     name: Verify generated files
     runs-on: xcode-27

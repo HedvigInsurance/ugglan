@@ -5,10 +5,13 @@ import Foundation
 let sourceRootURL: URL? = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
     .deletingLastPathComponent().deletingLastPathComponent()
 
-let cliFolderURL = FileManager.default.urls(for: .cachesDirectory, in: .allDomainsMask).first!
-    .appendingPathComponent("Codegen").appendingPathComponent("ApolloCLI")
-
 let endpoint = (name: "octopus", url: URL(string: "https://apollo-router.dev.hedvigit.com/")!)
+
+/// The committed schema the code is generated from; refreshed from the dev endpoint with `--update-schema`
+let schemaURL = sourceRootURL!
+    .appendingPathComponent("hGraphQL")
+    .appendingPathComponent("GraphQL")
+    .appendingPathComponent("schema.graphqls")
 
 func findAllGraphQLFolders(basePath: String = sourceRootURL?.path ?? "") -> [URL] {
     guard let dirs = try? FileManager.default.contentsOfDirectory(atPath: basePath) else { return [] }
@@ -23,30 +26,29 @@ func findAllGraphQLFolders(basePath: String = sourceRootURL?.path ?? "") -> [URL
 
 @main
 struct CustomCodegenScript: AsyncParsableCommand {
+    @Flag(help: "Download the latest schema from the dev endpoint before generating")
+    var updateSchema = false
+
     func run() async throws {
-        try await downloadSchema()
+        if updateSchema {
+            try await downloadSchema()
+        }
         await cleanDerivedData()
         let url = sourceRootURL!
             .appendingPathComponent("hGraphQL")
             .appendingPathComponent("GraphQL")
             .appendingPathComponent(endpoint.name.capitalized)
-        await buildSchema(sourceUrl: url)
+        try await buildSchema(sourceUrl: url)
     }
 
     func downloadSchema() async throws {
-        try FileManager.default.createDirectory(at: cliFolderURL, withIntermediateDirectories: true, attributes: nil)
-
         let downloadConfiguration = ApolloSchemaDownloadConfiguration(
             using: .introspection(endpointURL: endpoint.url),
-            outputPath: cliFolderURL.path + "/schema.graphqls"
+            outputPath: schemaURL.path
         )
 
-        do {
-            try await ApolloSchemaDownloader.fetch(configuration: downloadConfiguration)
-            print("suceeded to download schema")
-        } catch {
-            print("Failed to download schema ", error)
-        }
+        try await ApolloSchemaDownloader.fetch(configuration: downloadConfiguration)
+        print("succeeded to download schema")
     }
 
     func cleanDerivedData() async {
@@ -56,7 +58,7 @@ struct CustomCodegenScript: AsyncParsableCommand {
         }
     }
 
-    func buildSchema(sourceUrl: URL) async {
+    func buildSchema(sourceUrl: URL) async throws {
         let baseFolderUrl =
             sourceUrl
             .appendingPathComponent("../")
@@ -69,12 +71,12 @@ struct CustomCodegenScript: AsyncParsableCommand {
             baseFolderUrl
             .appendingPathComponent(endpoint.name.capitalized)
 
-        try! await ApolloFileManager.default.deleteDirectory(atPath: folderUrl.path)
-        try! await ApolloFileManager.default.createDirectoryIfNeeded(atPath: baseFolderUrl.path)
-        try! await ApolloFileManager.default.createDirectoryIfNeeded(atPath: folderUrl.path)
+        try await ApolloFileManager.default.deleteDirectory(atPath: folderUrl.path)
+        try await ApolloFileManager.default.createDirectoryIfNeeded(atPath: baseFolderUrl.path)
+        try await ApolloFileManager.default.createDirectoryIfNeeded(atPath: folderUrl.path)
 
         var operationSearchPaths = [String]()
-        let content = try! FileManager.default.contentsOfDirectory(at: sourceUrl, includingPropertiesForKeys: nil)
+        let content = try FileManager.default.contentsOfDirectory(at: sourceUrl, includingPropertiesForKeys: nil)
         operationSearchPaths.append(sourceUrl.appendingPathComponent("*.graphql").path)
         for item in content {
             if await ApolloFileManager.default.doesDirectoryExist(atPath: item.path) {
@@ -88,19 +90,15 @@ struct CustomCodegenScript: AsyncParsableCommand {
         let codegenOptions = ApolloCodegenConfiguration(
             schemaNamespace: "\(endpoint.name.capitalized)GraphQL",
             input: ApolloCodegenConfiguration.FileInput(
-                schemaPath: cliFolderURL.appendingPathComponent("schema.graphqls").path,
+                schemaPath: schemaURL.path,
                 operationSearchPaths: operationSearchPaths
             ),
             output: ApolloCodegenConfiguration.FileOutput(
                 schemaTypes: .init(path: folderUrl.path, moduleType: moduleType)
             )
         )
-        do {
-            try await ApolloCodegen.build(with: codegenOptions)
-            print("succeeded to build schema ")
-        } catch {
-            print("Failed to build schema ", error)
-        }
+        try await ApolloCodegen.build(with: codegenOptions)
+        print("succeeded to build schema")
     }
 }
 

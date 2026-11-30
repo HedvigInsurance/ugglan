@@ -103,6 +103,7 @@ extension Project {
                 infoPlist: nil,
                 resources: targets.contains(.frameworkResources) ? ["Resources/**"] : [],
                 buildableFolders: ["Sources"],
+                scripts: name == "hGraphQL" ? [.checkGraphQLCodegen] : [],
                 dependencies: targetDependencies,
                 settings: .settings(base: .generatedInfoPlist, configurations: frameworkConfigurations)
             )
