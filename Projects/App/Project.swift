@@ -284,7 +284,8 @@ let project = Project(
             name: "Ugglan",
             shared: true,
             buildAction: BuildAction.buildAction(
-                targets: ["Ugglan"]
+                targets: ["Ugglan"],
+                preActions: [.graphQLCodegen(target: "Ugglan")]
             ),
             testAction: .targets(
                 [
@@ -312,7 +313,8 @@ let project = Project(
             name: "Hedvig",
             shared: true,
             buildAction: BuildAction.buildAction(
-                targets: ["Hedvig"]
+                targets: ["Hedvig"],
+                preActions: [.graphQLCodegen(target: "Hedvig")]
             ),
             runAction: .runAction(executable: "Hedvig")
         ),

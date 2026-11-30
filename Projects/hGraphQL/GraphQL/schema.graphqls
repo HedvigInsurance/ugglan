@@ -1,0 +1,6586 @@
+directive @defer(label: String, if: Boolean! = true) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+"""
+A directive used by the Apollo iOS client to annotate operations or fragments that should be used exclusively for generating local cache mutations instead of as standard operations.
+"""
+directive @apollo_client_ios_localCacheMutation on QUERY | MUTATION | SUBSCRIPTION | FRAGMENT_DEFINITION
+
+"""
+A directive used by the Apollo iOS code generation engine to generate custom import statements in operation or fragment definition files. An import statement to import a module with the name provided in the `module` argument will be added to the generated definition file.
+"""
+directive @import(
+  """The name of the module to import."""
+  module: String!
+) repeatable on QUERY | MUTATION | SUBSCRIPTION | FRAGMENT_DEFINITION
+
+"""Attach extra information to a given type."""
+directive @typePolicy(
+  """
+  A selection set containing fields used to compute the cache key of an object. Referenced fields must have non-nullable scalar types. Order is important.
+  """
+  keyFields: String!
+) on OBJECT | INTERFACE
+
+"""
+A directive used by Apollo iOS to map query input data to cache keys of objects.
+"""
+directive @fieldPolicy(
+  """The field you are setting the @fieldPolicy for."""
+  forField: String!
+
+  """Set of fields used to compute the cache key."""
+  keyArgs: String!
+) repeatable on OBJECT | INTERFACE
+
+type ActiveAddon {
+  id: ID!
+
+  """Cost of the existing addon."""
+  cost: ItemCost!
+
+  """
+  Used for displaying current coverage.
+  eg Travel Insurance Plus (45 days)
+  """
+  displayTitle: String!
+
+  """
+  Used for displaying current coverage.
+  eg Risk description
+  """
+  displayDescription: String
+}
+
+"""
+An addon is an additional insurance that can be added to a contract. It is usually a separate insurance.
+"""
+type Addon {
+  """
+  The AddonVariant of the agreement, which is the umbrella container for a lot of data related to the addon,
+  such as names, legal documents, perils etc.
+  """
+  addonVariant: AddonVariant!
+
+  """Premium of the addon."""
+  premium: Money!
+}
+
+"""Output type for AddonActivate mutation."""
+type AddonActivationOutput {
+  """If any error occurred."""
+  userError: UserError
+}
+
+"""
+Output type for AddonBanner query.
+Returns info to show in the banner.
+"""
+type AddonBanner {
+  """
+  List of member contracts that is eligible.
+  One of these ids are required later when calling AddonOffer to get addon prices.
+  """
+  contractIds: [ID!]!
+
+  """Title to show in banner page."""
+  displayTitleName: String!
+
+  """Description to show in banner page."""
+  descriptionDisplayName: String!
+
+  """Texts to show as badges in banner page. Empty if no banner to show."""
+  badges: [String!]!
+
+  """Flow type"""
+  flow: AddonFlow!
+}
+
+"""Root of coverage comparison result"""
+type AddonComparison {
+  """Addon details"""
+  addonVariant: AddonVariant!
+
+  """Rows represent Peril-specific coverage"""
+  rows: [AddonComparisonRow!]!
+}
+
+type AddonComparisonCell {
+  """If peril is covered"""
+  isCovered: Boolean!
+
+  """Coverage limit if known and configured, presented as formatted text"""
+  coverageText: String
+}
+
+type AddonComparisonRow {
+  """Peril title"""
+  title: String!
+
+  """Peril description"""
+  description: String!
+
+  """Coverage per tier"""
+  cells: [AddonComparisonCell!]!
+}
+
+"""Returns price for an Addon offer."""
+type AddonContractQuote {
+  """Id of the quote."""
+  quoteId: ID!
+
+  """Display title of the addon group. eg Travel plus or Car Plus"""
+  displayTitle: String!
+
+  """
+  Display description of the addon group.
+  eg For those who travel often: luggage protection and 24/7 assistance worldwide
+  """
+  displayDescription: String!
+
+  """The date the addon will be activated."""
+  activationDate: Date!
+
+  """Addon Content"""
+  addonOffer: AddonOfferContent!
+
+  """List of member current addons"""
+  activeAddons: [ActiveAddon!]!
+
+  """Base insurance cost"""
+  baseQuoteCost: ItemCost!
+
+  """Product variant"""
+  productVariant: ProductVariant!
+}
+
+enum AddonDeflectType {
+  UPGRADE_TIER
+}
+
+type AddonDisplayItem {
+  displayTitle: String!
+  displayValue: String!
+}
+
+"""Type of flow."""
+enum AddonFlow {
+  APP_TRAVEL_PLUS_SELL_ONLY
+  APP_TRAVEL_PLUS_SELL_OR_UPGRADE
+  APP_CAR_PLUS
+}
+
+type AddonOffer {
+  """
+  Title to show in offer page.
+  eg "Extend your coverage"
+  """
+  pageTitle: String!
+
+  """
+  Description to show in offer page.
+  eg "Get extra coverage when you travel abroad"
+  """
+  pageDescription: String!
+
+  """Optional info message to show on the summary page."""
+  infoMessage: String
+
+  """New quote"""
+  quote: AddonContractQuote!
+
+  """Agreement total cost"""
+  currentTotalCost: ItemCost!
+
+  """
+  Title to show in what's included page.
+  eg "What is Travel Insurance Plus?"
+  """
+  whatsIncludedPageTitle: String!
+
+  """
+  Description to show in what's included page.
+  eg "Travel Insurance Plus is extended coverage for those..."
+  """
+  whatsIncludedPageDescription: String!
+}
+
+"""
+AddonOfferSelectable is used when we have multiple variants for the same quote
+AddonOfferToggleable is used when we have only one variant
+"""
+union AddonOfferContent = AddonOfferSelectable | AddonOfferToggleable
+
+type AddonOfferDeflect {
+  """
+  Title to show in the page.
+  eg "You have to upgrade your tier"
+  """
+  pageTitle: String!
+
+  """Description to show in the page."""
+  pageDescription: String!
+
+  """Deflect type for clients so clients know which action to take"""
+  type: AddonDeflectType
+}
+
+"""
+Output type for AddonOffer mutation.
+Returns offer with quote and addons with prices etc to show in the offer page.
+"""
+union AddonOfferOutput = UserError | AddonOffer | AddonOfferDeflect
+
+type AddonOfferQuote {
+  """Id of the addon."""
+  id: ID!
+
+  """
+  Display value of the addon. Will be shown in the select days dropdown. eg 45 days 60 days
+  """
+  displayTitle: String!
+
+  """Display description we want to show that explains addon"""
+  displayDescription: String!
+
+  """
+  Display items of the addon.
+  eg 'Coverage' with a value of '45 days'
+  """
+  displayItems: [AddonDisplayItem!]!
+
+  """Cost of the addon"""
+  cost: ItemCost!
+
+  """Addon variant"""
+  addonVariant: AddonVariant!
+
+  """ Addon subtype """
+  subtype: String
+}
+
+type AddonOfferSelectable {
+  """
+  Display title for variants
+  eg "Maximum travel limit"
+  """
+  fieldTitle: String!
+
+  """
+  Info title when selecting from variants
+  eg "Choose your maximum travel limit"
+  """
+  selectionTitle: String!
+
+  """
+  Info description when selecting from variants
+  eg "Days covered when travelling"
+  """
+  selectionDescription: String!
+
+  """Quotes for addons"""
+  quotes: [AddonOfferQuote!]!
+}
+
+type AddonOfferToggleable {
+  """Quotes for addon"""
+  quotes: [AddonOfferQuote!]!
+}
+
+type AddonPeril {
+  """Short display title"""
+  title: String!
+
+  """Optional description"""
+  description: String
+
+  """Optional coverage detail, ex. covered amount"""
+  coverageText: String
+
+  """Color code"""
+  colorCode: String
+}
+
+type AddonRemoveOffer {
+  """Title to show in removal page."""
+  pageTitle: String!
+
+  """Description to show in removal page."""
+  pageDescription: String!
+
+  """Current agreement total cost."""
+  currentTotalCost: ItemCost!
+
+  """Base insurance cost after removal of removable addons."""
+  baseCost: ItemCost!
+
+  """Product variant."""
+  productVariant: ProductVariant!
+
+  """The date the removal will take effect."""
+  activationDate: Date!
+
+  """Addons available for removal."""
+  removableAddons: [ActiveAddon!]!
+}
+
+"""Output type for addonRemoveStart mutation."""
+union AddonRemoveOutput = UserError | AddonRemoveOffer
+
+type AddonVariant {
+  """
+  A `AddonVariant` is identified by its terms version, which is the more technical
+  name for a unique incarnation of our addons at a point in time.
+  """
+  termsVersion: ID!
+  product: String!
+  perils: [Peril!]! @deprecated(reason: "Scheduled for removal, use addonPerils")
+  addonPerils: [AddonPeril!]!
+  insurableLimits: [InsurableLimit!]! @deprecated(reason: "Scheduled for removal, no longer used")
+  documents: [InsuranceDocument!]!
+  displayName: String!
+}
+
+"""
+The agreement is the actual, immutable reincarnation of an insurance that is active on a certain date date.
+It carries the actual relevant information about the insurance, such as the form/do dates, premium, insurance
+certificates as well as the ProductVariant.
+"""
+type Agreement {
+  id: ID!
+
+  """
+  The cost details of this agreement on today's date or the date it starts
+  """
+  cost: ItemCost! @deprecated(reason: "Use itemCost instead")
+
+  """
+  The cost details of this agreement on today's date or the date it starts
+  """
+  itemCost: ItemCost
+
+  """The date this agreement took effect."""
+  activeFrom: Date!
+
+  """The last date this is in effect."""
+  activeTo: Date!
+
+  """The monthly premium of this agreement with addons."""
+  premium: Money!
+
+  """The monthly premium of this agreement."""
+  basePremium: Money!
+
+  """The deductible of the agreement."""
+  deductible: Deductible
+
+  """The URL of the insurance certificate."""
+  certificateUrl: Url
+
+  """
+  The ProductVariant of the agreement, which is the umbrella container for a lot of data related to the insurance,
+  such as names, legal documents, perils etc.
+  """
+  productVariant: ProductVariant!
+
+  """
+  The reason this agreement was created, useful to distinguish between renewals and other creations for instance.
+  """
+  creationCause: AgreementCreationCause!
+
+  """
+  A localized list of key/value pairs the define the properties of this insurance.
+  """
+  displayItems(options: DisplayItemOptions = null): [AgreementDisplayItem!]!
+
+  """Number co insured on the agreement. Null if not supported."""
+  numberCoInsured: Int
+
+  """List of addons on the agreement."""
+  addons: [Addon!]!
+}
+
+enum AgreementCreationCause {
+  """
+  No creation cause is known - this is due to the agreement being older than when we started tracking
+  creation cause.
+  """
+  UNKNOWN
+
+  """
+  This agreement was created as part of a contract creation. This means it's the first agreement of said contract.
+  """
+  NEW_CONTRACT
+
+  """
+  This agreement was created as part of the automatic renewal process of insurances. Usually yearly.
+  """
+  RENEWAL
+
+  """
+  This agreement was created by some kind of intervening change to the insurance, such as a move, co-insured change
+  or similar.
+  """
+  MIDTERM_CHANGE
+}
+
+"""
+A localized container of title/value/subtitle tuples to display in a table.
+"""
+type AgreementDisplayItem {
+  displayTitle: String!
+  displaySubtitle: String
+  displayValue: String!
+}
+
+input AnswersInput {
+  relationship: String
+  isPregnant: Boolean
+  hasKids: Boolean
+  hasCat: Boolean
+  hasDog: Boolean
+  yourAge: String
+  partnerAge: String
+  isStudent: Boolean
+  housingType: String
+  houseAge: String
+  isRental: Boolean
+  hasCar: Boolean
+  carAge: String
+  wantsAllRisk: Boolean
+}
+
+enum AppPlatform {
+  IOS
+  ANDROID
+}
+
+"""An addon available for purchase."""
+type AvailableAddon {
+  """Display name of the addon."""
+  displayName: String!
+
+  """Description of the addon."""
+  description: String!
+}
+
+"""Yearly savings from bundle discount"""
+type BundleYearlySavings {
+  """Total yearly savings amount from bundle discount"""
+  savings: Money!
+
+  """
+  Whether the bundle discount covers the full period (true) or has pending/future items (false)
+  """
+  bundleDiscountCoversFullPeriod: Boolean!
+}
+
+"""
+SHA-256-hashed user data for Facebook Conversions API (CAPI).
+All non-null field values are hex-encoded SHA-256 hashes of the normalized plaintext.
+Normalization follows https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/customer-information-parameters
+"""
+type CapiUserData {
+  """Hashed email (em)"""
+  em: String!
+
+  """Hashed Gmail-normalized email, only present for Gmail addresses (gem)"""
+  gem: String
+
+  """Hashed first name (fn)"""
+  fn: String!
+
+  """Hashed last name (ln)"""
+  ln: String!
+
+  """Hashed postal/zip code, null if unavailable (zp)"""
+  zp: String
+
+  """Hashed city, null if unavailable (ct)"""
+  ct: String
+
+  """Hashed country code, e.g. 'se' (co)"""
+  co: String!
+}
+
+type CarItemNotification {
+  message: String!
+}
+
+type Cart {
+  id: UUID!
+
+  """
+  The items is the list of `CartItem` that have been placed in the cart, and thus are
+  marked for being part of a potential checkout.
+  """
+  items: [CartItem!]!
+
+  """
+  The total cost values of this cart, in terms of monthly recurring payments.
+  """
+  cost: CartCost!
+
+  """Bundle discount information for this cart"""
+  bundleDiscount: CartBundleDiscountInfo!
+
+  """If false, campaigns cannot be added to this cart."""
+  campaignsEnabled: Boolean!
+
+  """
+  Currently redeemed campaign, if any
+  
+  It's possible that campaignsEnabled is set to false, this means campaign is read-only and cannot be removed
+  """
+  redeemedCampaignV2: RedeemedCampaignV2
+}
+
+"""Bundle discount information for a cart"""
+type CartBundleDiscountInfo {
+  """Whether the cart currently has bundle discount active"""
+  hasBundleDiscount: Boolean!
+
+  """Number of products in cart that are eligible for bundle discount"""
+  eligibleProductCount: Int
+
+  """Yearly savings from bundle discount"""
+  yearlySavings: BundleYearlySavings!
+}
+
+type CartCost {
+  """How much price was reduced."""
+  discount: Money!
+
+  """Original price."""
+  gross: Money!
+
+  """Price you will pay after discount."""
+  net: Money!
+
+  """Whether the cart has bundle discount."""
+  hasBundleDiscount: Boolean!
+}
+
+type CartItem {
+  """The offer that a particular cart item represents."""
+  productOffer: ProductOffer!
+
+  """A list of notifications that are relevant to this cart item."""
+  notifications: [CarItemNotification!]!
+}
+
+enum CarTrialProduct {
+  HEDVIG_60_DAYS
+  HEDVIG_14_DAYS
+}
+
+"""Returns changed price for an addon."""
+type ChangeTierDeductibleAddonQuote {
+  """ Id of the addon """
+  addonId: ID! @deprecated(reason: "Will be removed")
+
+  """ Display name for the addon. """
+  displayName: String! @deprecated(reason: "Will be removed")
+
+  """ The addon details to show on summary page. """
+  displayItems: [ChangeTierDeductibleDisplayItem!]! @deprecated(reason: "Will be removed")
+
+  """ Previous price for the addon. """
+  previousPremium: Money! @deprecated(reason: "Will be removed")
+
+  """ Price for the addon. """
+  premium: Money! @deprecated(reason: "Use cost instead")
+
+  """The terms"""
+  addonVariant: AddonVariant!
+}
+
+input ChangeTierDeductibleCommitIntentInput {
+  """The quote to activate."""
+  quoteId: ID!
+}
+
+type ChangeTierDeductibleCommitIntentOutput {
+  """ Fail case """
+  userError: UserError
+}
+
+input ChangeTierDeductibleCreateIntentInput {
+  """The contract to change."""
+  contractId: ID!
+
+  """The source for changing tier/deductible."""
+  source: ChangeTierDeductibleSource!
+}
+
+""" Only one field can be present """
+type ChangeTierDeductibleCreateIntentOutput {
+  """ Success case """
+  intent: ChangeTierDeductibleIntent
+
+  """ Fail case """
+  userError: UserError
+
+  """ Deflect output """
+  deflectOutput: ChangeTierDeflectOutput
+}
+
+type ChangeTierDeductibleDisplayItem {
+  displayTitle: String!
+  displaySubtitle: String
+  displayValue: String!
+}
+
+type ChangeTierDeductibleFromAgreement {
+  """ Premium """
+  premium: Money!
+
+  """ Base Premium """
+  basePremium: Money!
+
+  """ The deductible if any """
+  deductible: Deductible
+
+  """ The tier name """
+  tierName: String
+
+  """ The tier level """
+  tierLevel: Int
+
+  """
+  Optional tier description, if set use that rather than productVariant->tierDescription.
+  An empty string means the description should deliberately be left blank.
+  """
+  tierDescription: String
+
+  """ List of display items for the quote """
+  displayItems: [ChangeTierDeductibleDisplayItem!]!
+
+  """ The terms """
+  productVariant: ProductVariant!
+}
+
+type ChangeTierDeductibleIntent {
+  """ When change is becoming active """
+  activationDate: Date!
+
+  """ The agreement to change tier/deductible on """
+  agreementToChange: ChangeTierDeductibleFromAgreement!
+
+  """ A sorted list of quotes in tier level. """
+  quotes: [ChangeTierDeductibleQuote!]!
+}
+
+type ChangeTierDeductibleQuote {
+  """ The quote id to activate when committing intent"""
+  id: ID!
+
+  """ The tier name, eg BASIC, STANDARD, MAX. Use this enum to group quotes to get the different deductibles for the tiers. 
+  """
+  tierName: String
+
+  """ The tier level, a smaller number means lower coverage. Use this to sort the tier list. 
+  """
+  tierLevel: Int
+
+  """
+  Optional tier description, if set use that rather than productVariant->tierDescription.
+  An empty string means the description should deliberately be left blank.
+  """
+  tierDescription: String
+
+  """ The deductible if any """
+  deductible: Deductible
+
+  """ Premium """
+  premium: Money! @deprecated(reason: "Use cost instead")
+
+  """ Previous total cost including addons """
+  currentTotalCost: TotalCost!
+
+  """ New total cost including addons """
+  newTotalCost: TotalCost!
+
+  """ List of display items for the quote """
+  displayItems: [ChangeTierDeductibleDisplayItem!]!
+
+  """ The terms """
+  productVariant: ProductVariant!
+
+  """ Changed prices for existing addons """
+  addons: [ChangeTierDeductibleAddonQuote!]!
+
+  """
+  The new price breakdown:
+  insurance base premium, addons premiums, campaigns and bundle discounts
+  """
+  costBreakdown: [ChangeTierPriceDetailItem!]!
+
+  """Info message we want to show for selected quote"""
+  info: String
+}
+
+enum ChangeTierDeductibleSource {
+  SELF_SERVICE
+  TERMINATION_BETTER_PRICE
+  TERMINATION_BETTER_COVERAGE
+}
+
+type ChangeTierDeflectOutput {
+  title: String!
+  message: String!
+}
+
+type ChangeTierPriceDetailItem {
+  displayName: String!
+  displayValue: String!
+  isCrossed: Boolean!
+}
+
+interface ChatMessage {
+  id: ID!
+  sender: ChatMessageSender!
+  sentAt: Instant!
+
+  """
+  An optional attachment to display with the message, which can provide
+  additional relevant context to the message itself.
+  """
+  disclaimer: ChatMessageDisclaimer
+}
+
+"""@deprecated Use ChatMessageText with actions field instead"""
+type ChatMessageAction implements ChatMessage {
+  id: ID!
+  sender: ChatMessageSender!
+  sentAt: Instant!
+  text: String
+  actionUrl: Url!
+  actionTitle: String!
+  disclaimer: ChatMessageDisclaimer
+}
+
+type ChatMessageDisclaimer {
+  type: ChatMessageDisclaimerType!
+  title: String
+  description: String
+
+  """The title that goes with `detailsDescription`."""
+  detailsTitle: String
+
+  """
+  The longer form of the description that's typically hidden behind a 'Read more' button.
+  """
+  detailsDescription: String
+}
+
+enum ChatMessageDisclaimerType {
+  """Simple information"""
+  INFORMATION
+
+  """A notice that the conversation has been escalated."""
+  ESCALATION
+}
+
+type ChatMessageFile implements ChatMessage {
+  id: ID!
+  sender: ChatMessageSender!
+  sentAt: Instant!
+  signedUrl: Url!
+  mimeType: String!
+  fileName: String
+  disclaimer: ChatMessageDisclaimer
+}
+
+type ChatMessageMutationOutput {
+  message: ChatMessage
+  userError: UserError
+}
+
+type ChatMessagePage {
+  messages: [ChatMessage!]!
+  olderToken: String
+  newerToken: String
+}
+
+enum ChatMessageSender {
+  MEMBER
+  HEDVIG
+  AUTOMATION
+}
+
+type ChatMessageText implements ChatMessage {
+  id: ID!
+  sender: ChatMessageSender!
+  sentAt: Instant!
+  text: String!
+  disclaimer: ChatMessageDisclaimer
+  actions: ChatMessageTextAction
+}
+
+type ChatMessageTextAction {
+  url: Url!
+  title: String!
+}
+
+type CioMessageContent {
+  """The rendered message body."""
+  content: String!
+
+  """Media type of `content`, such as `text/html`."""
+  contentType: String!
+
+  """
+  Email "preview text". Null for non-email messages, and for messages cached before we stored it.
+  """
+  preheader: String
+  messageType: CioMessageType
+}
+
+"""
+A Customer.io delivery. Only the fields worth showing are exposed; we store more than this.
+"""
+type CioMessageDetails {
+  """Our own id for this row."""
+  id: ID!
+
+  """The Customer.io delivery id. Pass this to `Member.cioMessageContent`."""
+  externalMessageId: String!
+
+  """
+  The channel the message was sent over. Null for types we don't surface, such as push.
+  """
+  messageType: CioMessageType
+  subject: String
+
+  """
+  Email "preview text". Only emails have one, and only when the template sets it.
+  """
+  preheader: String
+
+  """The address the message was sent from."""
+  sender: String
+
+  """ISO-8601 instant for when Customer.io created the delivery."""
+  timestamp: String!
+}
+
+input CioMessageFilter {
+  """Only return messages sent over this channel."""
+  messageType: CioMessageType
+
+  """
+  Oldest day to return messages from. Inclusive, read in Europe/Stockholm.
+  """
+  from: Date
+
+  """
+  Newest day to return messages from. Inclusive, so the whole day counts.
+  """
+  to: Date
+}
+
+enum CioMessageType {
+  EMAIL
+  SMS
+  KIVRA
+}
+
+type Claim {
+  id: ID!
+
+  """
+  Return the relevant conversation for this claim.
+  
+  These conversations can be one of two kinds:
+  - either it will be a dedicated conversation for this specific claim
+  - or it will be the "legacy conversation", containing the entire old chat history
+  
+  The first one will be given for claims that are newer, created after the release of conversations.
+  The second one for all other (older) claims.
+  """
+  conversation: Conversation!
+  outcome: ClaimOutcome
+  status: ClaimStatus
+  submittedAt: DateTime!
+  payoutAmount: Money
+  associatedTypeOfContract: String
+  closedAt: DateTime @deprecated(reason: "Not used anymore, will be removed")
+  audioUrl: String
+  memberFreeText: String
+  claimType: String
+  incidentDate: Date @deprecated(reason: "Use displayItems instead")
+  showClaimClosedFlow: Boolean!
+
+  """
+  True once the member has submitted a rating for this claim. Dismissals do not count.
+  """
+  hasSubmittedRating: Boolean!
+  appealInstructionsUrl: String
+  isUploadingFilesEnabled: Boolean!
+  infoText: String
+  displayItems: [ClaimDisplayItem!]!
+  contractId: String
+
+  """
+  Follow-ups sent for this claim, oldest first. Drafts and withdrawn ones are never listed.
+  """
+  followups: [ClaimFollowup!]!
+
+  """
+  Terms & conditions for the claim found using claims contractId and dateOfOccurrence, otherwise null.
+  """
+  productVariant: ProductVariant
+
+  """
+  Use this relative path as the target for file uploads.
+  
+  This needs to be placed on top of the base URL of the API (usually `https://gateway.hedvig.com`
+  or the staging equivalent) like so: "<baseUrl><targetFileUploadUri>".
+  
+  This target accepts multipart file uploads, and will automatically attach the uploaded files to the given claim.
+  Therefore, the same claim can be refreshed in GraphQL and it should be visible in the `Claim.files` field.
+  """
+  targetFileUploadUri: String!
+
+  """A list of all the member-visible, uploaded files for this claim."""
+  files: [ClaimFile!]!
+}
+
+type ClaimDisplayItem {
+  displayTitle: String!
+  displayValue: String!
+}
+
+type ClaimFile {
+  id: ID!
+
+  """
+  The name of the file - usually what the person who uploaded named the file originally.
+  """
+  name: String!
+
+  """
+  The mime/media type of the file. See: https://en.wikipedia.org/wiki/Media_type
+  """
+  mimeType: String!
+
+  """
+  The URL where the file can be read from.
+  
+  Note that these, for security reasons, are signed and somewhat short lived - which means that the the URL might
+  become invalid for fetching. This can be fixed by simply re-loading the claim.
+  """
+  url: Url!
+
+  """
+  A URL that contains a smaller, thumbnail version, of the file. Only applicable if the file is an image.
+  
+  It is no guarantee that the thumbnail has been generated successfully, so clients should either fallback to
+  the real URL or a placeholder.
+  """
+  thumbnailUrl: Url
+}
+
+type ClaimFollowup {
+  id: ID!
+  claimId: ID!
+  status: ClaimFollowupStatus!
+
+  """When the member sent the answers; null until COMPLETED."""
+  completedAt: DateTime
+  questions: [ClaimFollowupQuestion!]!
+}
+
+type ClaimFollowupBinary {
+  """"true" or "false"."""
+  currentValue: String
+}
+
+type ClaimFollowupDate {
+  """yyyy-MM-dd."""
+  currentValue: String
+
+  """
+  Advisory earliest date as yyyy-MM-dd: the app warns before it, the server accepts any date.
+  """
+  min: String
+
+  """
+  Advisory latest date as yyyy-MM-dd: the app warns after it, the server accepts any date.
+  """
+  max: String
+}
+
+type ClaimFollowupFile {
+  id: ID!
+  url: Url!
+  contentType: String!
+  fileName: String!
+  relevance: ClaimFollowupFileRelevance!
+}
+
+"""
+UNKNOWN: not checked (not an image, not a file question, or the check failed).
+"""
+enum ClaimFollowupFileRelevance {
+  MATCH
+  MISMATCH
+  UNKNOWN
+}
+
+type ClaimFollowupFileUpload {
+  uploadUri: String!
+  currentFiles: [ClaimFollowupFile!]!
+}
+
+type ClaimFollowupFreeText {
+  """Where to upload a recording."""
+  uploadUri: String!
+  minLength: Int!
+  maxLength: Int!
+  currentValue: String
+
+  """A spoken answer; set instead of currentValue."""
+  currentAudio: ClaimFollowupFile
+}
+
+type ClaimFollowupNumber {
+  """A whole number."""
+  currentValue: String
+
+  """
+  Advisory lower bound: the app warns below it, the server accepts any whole number.
+  """
+  min: Int
+
+  """
+  Advisory upper bound: the app warns above it, the server accepts any whole number.
+  """
+  max: Int
+}
+
+type ClaimFollowupOutput {
+  followup: ClaimFollowup
+  userError: UserError
+}
+
+type ClaimFollowupPhoneNumber {
+  currentValue: String
+}
+
+type ClaimFollowupQuestion {
+  id: ID!
+  text: String!
+
+  """
+  An optional line shown under the question, such as which forms of a document are fine.
+  """
+  hint: String
+
+  """
+  A short label for this question's own pass button, such as "I don't have a receipt". Null means the app shows its generic one.
+  """
+  cantAnswerLabel: String
+  state: ClaimFollowupQuestionState!
+
+  """
+  What the member wrote when passing on the question; null unless state is CANT_ANSWER, and optional even then.
+  """
+  cantAnswerComment: String
+
+  """
+  The input for this question, carrying the current answer when there is one.
+  """
+  content: ClaimFollowupQuestionContent!
+}
+
+union ClaimFollowupQuestionContent = ClaimFollowupBinary | ClaimFollowupFreeText | ClaimFollowupDate | ClaimFollowupNumber | ClaimFollowupPhoneNumber | ClaimFollowupFileUpload
+
+"""
+TODO: untouched. ANSWERED: has an answer. CANT_ANSWER: the member passed on it.
+"""
+enum ClaimFollowupQuestionState {
+  TODO
+  ANSWERED
+  CANT_ANSWER
+}
+
+enum ClaimFollowupStatus {
+  SUBMITTED
+  COMPLETED
+}
+
+"""
+Root type expressing the entire flow for members trying to report a new claim.
+"""
+type ClaimIntent {
+  id: ID!
+
+  """The time this was started."""
+  createdAt: DateTime!
+
+  """
+  All steps that have been taken before the current step. These typically include "current value" data.
+  
+  WARNING: Only query these once when resuming an old intent, as they can be quite expensive to compute.
+  They effectively need to perform all the work of rendering every previous step all at once, which we should
+  generally avoid when going through the flow normally.
+  """
+  previousSteps: [ClaimIntentStep!]!
+
+  """The current step."""
+  currentStep: ClaimIntentStep
+
+  """
+  A value between 0.0 and 1.0 that indicates roughly how far along the submission
+  flow the user has progressed.
+  """
+  progress: Float
+
+  """
+  A short summary of the contents of this flow. Null when the flow is completely new (typically pre triage).
+  """
+  displayName: String
+
+  """
+  Whether this draft is resumable by the member. A draft that has been deleted (see `claimIntentDeleteDraft`)
+  is no longer resumable.
+  """
+  resumable: Boolean!
+
+  """
+  The created claim of this intent.
+  
+  Once this value is returned, the intent is effectively over, and no steps
+  can be produced or interacted with.
+  """
+  createdClaim: Claim
+}
+
+input ClaimIntentFormFieldSearchInput {
+  stepId: ID!
+  fieldId: ID!
+  query: String!
+}
+
+type ClaimIntentFormFieldSearchOutput {
+  options: [ClaimIntentStepContentFormFieldOption!]!
+
+  """
+  If present, this suggests a different query to use.
+  Typically when there are no options, this could contain a fix for a possible query typo.
+  """
+  suggestedQuery: String
+}
+
+input ClaimIntentFormSubmitInputField {
+  fieldId: ID!
+
+  """
+  For most field types, send a single value here.
+  
+  If `ClaimIntentStepContentFormField.isRequired == false`, this can be left empty for "no value".
+  """
+  values: [ClaimIntentStepContentFormFieldValue!]!
+}
+
+type ClaimIntentMutationOutput {
+  intent: ClaimIntent
+  userError: UserError
+}
+
+type ClaimIntentSourceMessage {
+  id: ID!
+  text: String!
+}
+
+input ClaimIntentStartInput
+
+"""
+Represents a single step in the claim submission flow.
+
+Steps have some universally shared properties, as well as variable `content` which comes in many different
+shapes (see the `ClaimIntentStepContent` union).
+"""
+type ClaimIntentStep {
+  id: ID!
+  text: String
+  hint: String
+  content: ClaimIntentStepContent!
+  isRegrettable: Boolean!
+}
+
+"""A union of all the different kinds of "step content"."""
+union ClaimIntentStepContent = ClaimIntentStepContentForm | ClaimIntentStepContentSelect | ClaimIntentStepContentTask | ClaimIntentStepContentAudioRecording | ClaimIntentStepContentFileUpload | ClaimIntentStepContentSummary | ClaimIntentStepContentDeflection | ClaimIntentStepContentDeflectionMessage | ClaimIntentStepContentInformation
+
+"""
+An audio recording step is one where the user is meant to record some audio.
+
+Submitted using `Mutation.claimIntentSubmitAudio`.
+"""
+type ClaimIntentStepContentAudioRecording {
+  """The relative URI towards where one should upload the audio recording."""
+  uploadUri: String!
+  freeTextMinLength: Int!
+  freeTextMaxLength: Int!
+
+  """URL of the audio uploaded by the user."""
+  currentAudioUrl: Url
+
+  """Free text submitted by the user."""
+  currentFreeText: String
+  isSkippable: Boolean!
+}
+
+"""
+A read-only step which contains a 'deflection' - i.e. a suggestion that the user takes their claim elsewhere,
+to one of our claims partners.
+
+This is a terminal step - and cannot be submitted.
+"""
+type ClaimIntentStepContentDeflection {
+  title: String
+  infoText: String
+  warningText: String
+  partners: [ClaimIntentStepContentDeflectionPartner!]!
+  partnersInfo: ClaimIntentStepContentDeflectionInfoBlock
+  content: ClaimIntentStepContentDeflectionInfoBlock!
+  faq: [ClaimIntentStepContentDeflectionInfoBlock!]!
+  buttonTitle: String!
+  simplePartners: [ClaimIntentStepContentDeflectionSimplePartner!]!
+}
+
+type ClaimIntentStepContentDeflectionInfoBlock {
+  title: String!
+  description: String!
+}
+
+"""
+A minimal variant of a deflection step which only carries a text message - no button.
+
+This is a terminal step - and cannot be submitted.
+"""
+type ClaimIntentStepContentDeflectionMessage {
+  message: String!
+}
+
+type ClaimIntentStepContentDeflectionPartner {
+  id: ID!
+  imageUrl: Url
+  phoneNumber: String
+  title: String
+  description: String
+  info: String
+  url: Url
+  urlButtonTitle: String
+}
+
+type ClaimIntentStepContentDeflectionSimplePartner {
+  url: Url!
+  urlButtonTitle: String!
+}
+
+"""
+A file upload can be used to prompt the user to upload several files.
+
+Submitted using `Mutation.claimIntentSubmitFileUpload`.
+"""
+type ClaimIntentStepContentFileUpload {
+  """The relative URI towards where one should upload the files."""
+  uploadUri: String!
+
+  """Current files uploaded by the user."""
+  currentFiles: [ClaimIntentStepContentFileUploadFile!]
+  isSkippable: Boolean!
+}
+
+type ClaimIntentStepContentFileUploadFile {
+  id: ID!
+  url: Url!
+  contentType: String!
+  fileName: String!
+}
+
+"""
+A form step is one that contains a form in the shape of a list of "fields".
+
+Submitted using `Mutation.claimIntentSubmitForm`.
+"""
+type ClaimIntentStepContentForm {
+  fields: [ClaimIntentStepContentFormField!]!
+  isSkippable: Boolean!
+}
+
+"""A single field to render in the form."""
+type ClaimIntentStepContentFormField {
+  """Use the ID when submitting a value for this field."""
+  id: ID!
+
+  """
+  Indicates what kind of form field this is. Specific form fields can be either present or null depending on this
+  type - such as `options` existing if type is SINGLE_SELECT.
+  """
+  type: ClaimIntentStepContentFormFieldType!
+
+  """Localized display title of this field."""
+  title: String!
+
+  """
+  Optional printed context on the side of the field. Typical value would be a currency like 'SEK'.
+  """
+  suffix: String
+
+  """If true, must contain a value when submitted."""
+  isRequired: Boolean!
+
+  """A list of selectable options for field types such as SINGLE_SELECT."""
+  options: [ClaimIntentStepContentFormFieldOption!]
+
+  """
+  If there are default values, they will show up in this array. Empty means no default value.
+  """
+  defaultValues: [ClaimIntentStepContentFormFieldValue!]!
+
+  """These are the values that the user has submitted for this field."""
+  currentValues: [ClaimIntentStepContentFormFieldValue!]!
+
+  """If type is SEARCH, then this will be present."""
+  searchData: ClaimIntentStepContentFormFieldSearchData
+
+  """If present - the minimal value this field can hold."""
+  minValue: ClaimIntentStepContentFormFieldValue
+
+  """If present - the maximal value this field can hold."""
+  maxValue: ClaimIntentStepContentFormFieldValue
+}
+
+type ClaimIntentStepContentFormFieldOption {
+  title: String!
+  subtitle: String
+
+  """
+  Outside the picker, where the picked option stands alone, display this instead of `title`.
+  """
+  selectedTitle: String
+  imageUrl: String
+  isCustomSearchEntry: Boolean!
+  value: ClaimIntentStepContentFormFieldValue!
+}
+
+type ClaimIntentStepContentFormFieldSearchData {
+  """Can be auto-inserted into the search bar."""
+  suggestedQuery: String
+
+  """Title of the search modal."""
+  modalTitle: String!
+
+  """Subtitle of the search modal."""
+  modalSubtitle: String!
+}
+
+enum ClaimIntentStepContentFormFieldType {
+  TEXT
+  DATE
+  NUMBER
+  PHONE_NUMBER
+  SINGLE_SELECT
+  MULTI_SELECT
+  BINARY
+  SEARCH
+}
+
+"""
+A scalar representing client-server agreed upon submittable form values.
+
+This typically will be backed by a String - but other formats could appear.
+"""
+scalar ClaimIntentStepContentFormFieldValue
+
+"""
+A read and acknowledge notice if the member needs to be shown some urgent information (if water is still leaking -> turn off the pipe). Not terminal
+
+Submitted using `Mutation.claimIntentSubmitInformation`.
+"""
+type ClaimIntentStepContentInformation {
+  notice: String!
+
+  """So we can show a white/red border if info/critical respectively."""
+  severity: ClaimIntentStepContentInformationSeverity!
+  buttonTitle: String!
+}
+
+enum ClaimIntentStepContentInformationSeverity {
+  INFO
+  CRITICAL
+}
+
+"""
+A select step is one that contains a choice to select one of several alternatives.
+
+It can be seen as a special-case form with nicer rendering.
+
+Submitted using `Mutation.claimIntentSubmitSelect`.
+"""
+type ClaimIntentStepContentSelect {
+  """Selectable options."""
+  options: [ClaimIntentStepContentSelectOption!]!
+
+  """Visual style of this selection."""
+  style: ClaimIntentStepContentSelectStyle!
+
+  """Currently selected value by the user."""
+  currentSelectedId: ID
+
+  """Pre-filled default value."""
+  defaultSelectedId: ID
+  isSkippable: Boolean!
+}
+
+"""A single choice in a "select" step."""
+type ClaimIntentStepContentSelectOption {
+  """The ID for this option. Used when submitting the choice"""
+  id: ID!
+
+  """Rendered title of the choice"""
+  title: String!
+}
+
+"""
+Decides the rendering style of the select step.
+
+If this is `BINARY` - then clients can assume that `ClaimIntentStepContentSelect.options` have two values.
+"""
+enum ClaimIntentStepContentSelectStyle {
+  PILL
+  BINARY
+}
+
+"""
+A read-only step where the entire claim intent information is displayed before submitting.
+
+Submitted using `Mutation.claimIntentSubmitSummary`.
+"""
+type ClaimIntentStepContentSummary {
+  items: [ClaimIntentStepContentSummaryItem!]!
+  audioRecordings: [ClaimIntentStepContentSummaryAudioRecording!]!
+  freeTexts: [String!]!
+  fileUploads: [ClaimIntentStepContentSummaryFileUpload!]!
+
+  """Key facts for the collapsed "Claim details" card."""
+  keyDetails: [ClaimIntentStepContentSummaryItem!]!
+
+  """
+  All question/answer pairs in the order they were asked.
+  Rendered behind "Show all answers".
+  """
+  answers: [ClaimIntentStepContentSummaryAnswer!]!
+}
+
+type ClaimIntentStepContentSummaryAnswer {
+  """The question as it was asked to the member."""
+  title: String!
+  value: ClaimIntentStepContentSummaryAnswerValue!
+}
+
+type ClaimIntentStepContentSummaryAnswerAudio {
+  url: Url!
+
+  """Transcript of the recording, when available."""
+  transcript: String
+}
+
+type ClaimIntentStepContentSummaryAnswerFiles {
+  files: [ClaimIntentStepContentSummaryFileUpload!]!
+}
+
+type ClaimIntentStepContentSummaryAnswerText {
+  text: String!
+}
+
+union ClaimIntentStepContentSummaryAnswerValue = ClaimIntentStepContentSummaryAnswerText | ClaimIntentStepContentSummaryAnswerAudio | ClaimIntentStepContentSummaryAnswerFiles
+
+type ClaimIntentStepContentSummaryAudioRecording {
+  url: Url!
+}
+
+type ClaimIntentStepContentSummaryFileUpload {
+  url: Url!
+  contentType: String!
+  fileName: String!
+}
+
+type ClaimIntentStepContentSummaryItem {
+  title: String!
+  value: String!
+}
+
+"""
+A task step is one that eventually completes itself.
+
+This is meant to be polled until `isCompleted` is true, and then concluded using `Mutation.claimIntentSubmitTask`.
+"""
+type ClaimIntentStepContentTask {
+  description: String!
+  isCompleted: Boolean!
+}
+
+input ClaimIntentSubmitAudioInput {
+  stepId: ID!
+  audioFileId: ID
+  freeText: String
+}
+
+input ClaimIntentSubmitFileUploadInput {
+  stepId: ID!
+  fileIds: [ID!]!
+}
+
+input ClaimIntentSubmitFormInput {
+  stepId: ID!
+  fields: [ClaimIntentFormSubmitInputField!]!
+}
+
+input ClaimIntentSubmitInformationInput {
+  stepId: ID!
+}
+
+input ClaimIntentSubmitSelectInput {
+  stepId: ID!
+  selectedId: ID!
+}
+
+input ClaimIntentSubmitSummaryInput {
+  stepId: ID!
+}
+
+input ClaimIntentSubmitTaskInput {
+  stepId: ID!
+}
+
+type ClaimMutationOutput {
+  claim: Claim
+  userError: UserError
+}
+
+enum ClaimOutcome {
+  PAID
+  NOT_COMPENSATED
+  NOT_COVERED
+  UNRESPONSIVE
+}
+
+enum ClaimStatus {
+  CREATED
+  IN_PROGRESS
+  CLOSED
+  REOPENED
+}
+
+input CoInsuredInput {
+  firstName: String
+  lastName: String
+  ssn: String
+  birthdate: Date
+}
+
+"""
+This is a type that describes a common claim scenario. This is meant as user-presentable content,
+and does not resemble any one particular claim.
+"""
+type CommonClaimDescription {
+  id: ID!
+  icon: Icon!
+  title: String!
+  layout: CommonClaimLayout!
+}
+
+union CommonClaimLayout = CommonClaimLayoutTitleAndBulletPoints | CommonClaimLayoutEmergency
+
+type CommonClaimLayoutBulletPoint {
+  icon: Icon!
+  title: String!
+  description: String!
+}
+
+type CommonClaimLayoutEmergency {
+  color: HedvigColor!
+  title: String!
+
+  """Phone Number on E.164-format"""
+  emergencyNumber: String!
+}
+
+type CommonClaimLayoutTitleAndBulletPoints {
+  color: HedvigColor!
+  title: String!
+  buttonTitle: String!
+  bulletPoints: [CommonClaimLayoutBulletPoint!]!
+}
+
+"""
+A contract is a container for a specific insurance, and contains a history of the versions of that insurance,
+called Agreements.
+"""
+type Contract {
+  id: UUID!
+  discountsDetails: ContractDiscountDetails!
+
+  """
+  The first date this insurance became active - i.e. the "from date" of the first agreement.
+  """
+  masterInceptionDate: Date!
+
+  """The last date this insurance will be active, if there is one."""
+  terminationDate: Date
+
+  """
+  The upcoming date this contract renews, i.e. when the next contract year starts.
+  Null if there is no upcoming renewal, e.g. if the contract terminates before it.
+  """
+  renewalDate: Date
+
+  """
+  Whether or not this contract has termination status because of missed payments
+  """
+  terminationDueToMissedPayments: Boolean!
+
+  """
+  The display name of the "exposure" of this insurance - i.e. the 'object' being insured. This could be
+  the address of an apartment + number of co insured,
+  or the person having accident insurance,
+  or the dog being insured + breed
+  or car registration number + model etc.
+  """
+  exposureDisplayName: String!
+
+  """
+  The display name of the "exposure" of this insurance - i.e. the 'object' being insured. This could be
+  the address of an apartment
+  or the person having accident insurance,
+  or the dog being insured
+  or car registration number etc
+  """
+  exposureDisplayNameShort: String!
+
+  """The currently active/relevant agreement for this contract."""
+  currentAgreement: Agreement!
+
+  """
+  A possible upcoming change of agreement. If there are multiple upcoming changes, this one will return
+  the first.
+  """
+  upcomingChangedAgreement: Agreement
+
+  """
+  Whether or not this contract can be changes through the 'MoveIntent' API.
+  """
+  supportsMoving: Boolean!
+
+  """
+  Whether or not this co-insured for contract can be changed through the 'MidtermChange' API.
+  """
+  supportsCoInsured: Boolean!
+
+  """
+  Whether or not this co-insured for contract can be changed through the 'MidtermChange' API.
+  """
+  supportsCoOwners: Boolean!
+
+  """Whether or not travel certificate can be created for the contract"""
+  supportsTravelCertificate: Boolean!
+
+  """
+  Whether or not this contract can be changed through the 'ChangeTier' API.
+  """
+  supportsChangeTier: Boolean!
+
+  """
+  Whether or not this contract can still be withdrawn from (cancelled with right of withdrawal): it was created
+  within the last 14 days, the member can terminate it, it hasn't ended yet and it wasn't already withdrawn.
+  """
+  supportsWithdrawal: Boolean!
+
+  """Whether or not this contract can be terminated by user"""
+  supportsTermination: Boolean!
+
+  """
+  Current state of co-insured including upcoming changes.
+  If current agreement doesn't support co-insured, this is null
+  """
+  coInsured: [ContractCoInsured!]
+
+  """
+  Current state of co-owners including upcoming changes.
+  If current agreement doesn't support co-owners, this is null
+  Reuses ContractCoInsured type, for now.
+  """
+  coOwners: [ContractCoOwner!]
+
+  """Checks if petId is missing on the current or upcoming agreement."""
+  isMissingPetId: Boolean!
+
+  """User messages to show due to self change is blocked."""
+  selfChangeBlockers: ContractSelfChangeBlockers
+
+  """List of available addons for the contract."""
+  existingAddons: [ContractAddon!]!
+
+  """List of available addons for the contract."""
+  availableAddons: [AvailableAddon!]!
+}
+
+"""
+Represents an existing addon variant on a Contract level, on current or upcoming agreement.
+"""
+type ContractAddon {
+  """
+  The AddonVariant of the agreement, which is the umbrella container for a lot of data related to the addon,
+  such as names, legal documents, perils etc.
+  """
+  addonVariant: AddonVariant!
+
+  """Display name of the addon."""
+  displayName: String!
+
+  """Description of the addon."""
+  description: String!
+
+  """If the addon is currently removable."""
+  isRemovable: Boolean!
+
+  """If the addon is currently upgradeable."""
+  isUpgradable: Boolean!
+
+  """Start date, null if pending"""
+  startDate: Date
+
+  """End date, null if open-ended"""
+  endDate: Date
+}
+
+"""A co-insured on contract."""
+type ContractCoInsured {
+  """firstName + lastName + birthDate if all are present, otherwise null"""
+  id: ID
+
+  """First name."""
+  firstName: String
+
+  """Last name."""
+  lastName: String
+
+  """National identification number if any."""
+  ssn: String
+
+  """Co-insured birthdate."""
+  birthdate: Date
+
+  """The date this co-insured will be removed."""
+  terminatesOn: Date
+
+  """The date this co-insured will be added."""
+  activatesOn: Date
+
+  """
+  Whether or not any of firstName, lastName, ssn or birthdate is missing and needs to be added.
+  """
+  hasMissingInfo: Boolean!
+}
+
+"""A co-insured on contract."""
+type ContractCoOwner {
+  """firstName + lastName + birthDate if all are present, otherwise null"""
+  id: ID
+
+  """First name."""
+  firstName: String
+
+  """Last name."""
+  lastName: String
+
+  """National identification number if any."""
+  ssn: String
+
+  """Co-insured birthdate."""
+  birthdate: Date
+
+  """The date this co-insured will be removed."""
+  terminatesOn: Date
+
+  """The date this co-insured will be added."""
+  activatesOn: Date
+
+  """
+  Whether or not any of firstName, lastName, ssn or birthdate is missing and needs to be added.
+  """
+  hasMissingInfo: Boolean!
+}
+
+type ContractDiscountDetails {
+  """ A text to show if an extra explanation is needed, e.g. Your bundle discount will activate when you have two active insurances.
+  """
+  discountsInfo: String
+
+  """ Contract level discounts."""
+  discounts: [ContractDiscountItem!]!
+}
+
+type ContractDiscountItem {
+  """ Campaign code or some hardcoded descriptor of discount, ex. BUNDLE / FURRY / etc
+  """
+  campaignCode: String!
+
+  """ Longer explanation for the discount, ex. "50% discount for 6 months" or "15% bundle discount
+  """
+  description: String!
+
+  """
+   Status of the discount itself: active, terminated or pending (an active contract can have a pending bundle discount,
+  for example).
+  """
+  discountStatus: ContractDiscountStatus!
+
+  """ Describes discount status with date if needed: Expired 31 aug 2025 or Active or Pending or Valid until 31 mars 2026
+  """
+  statusDescription: String!
+}
+
+enum ContractDiscountStatus {
+  ACTIVE
+  PENDING
+  TERMINATED
+}
+
+type ContractSelfChangeBlocker {
+  reason: String!
+}
+
+type ContractSelfChangeBlockers {
+  """
+  Message to show if self change of co-insured is currently blocked. This will usually be sat if
+  contract is in a renewal period or there exists future changes on the contract.
+  """
+  coInsured: ContractSelfChangeBlocker
+}
+
+type ContractWithdrawal {
+  """ Translated text describing the state of the contract: active (with its start date), active in the future, or pending. 
+  """
+  statusText: String!
+
+  """
+  Same action types as the termination survey. An active contract gets TerminationFlowActionTerminateWithDate
+  with minDate = maxDate = today, the date it ends. A contract that has not
+  started yet gets TerminationFlowActionDeleteInsurance.
+  """
+  action: TerminationFlowAction!
+}
+
+type Conversation {
+  id: UUID!
+  createdAt: DateTime!
+  isOpen: Boolean!
+  isLegacy: Boolean!
+  unreadMessageCount: Int!
+  newestMessage: ChatMessage
+  messagePage(olderToken: String, newerToken: String): ChatMessagePage!
+  statusMessage: String
+  responseIsBeingGenerated: Boolean!
+
+  """
+  Whether to surface cross sales to the member in this conversation.
+  
+  Show the prompt while this is `true`, and call `Mutation.conversationHideCrossSales`
+  when the member dismisses it.
+  """
+  showCrossSales: Boolean!
+
+  """
+  Return the claim for this conversation, if it has one.
+  
+  Conversations auto-created when a claim is opened will have this, others will not.
+  The `legacyConversation` will not have any associated claim.
+  """
+  claim: Claim
+}
+
+input ConversationSendMessageInput {
+  """The conversation ID the message should be sent to"""
+  id: UUID!
+
+  """Optional client-generated ID for the message"""
+  messageId: UUID
+  text: String
+  fileUploadToken: String
+}
+
+input ConversationStartInput {
+  """
+  The to-be `Conversation.id` of the returned Conversation. Should be a UUID v4.
+  """
+  id: UUID!
+}
+
+input CoOwnersInput {
+  firstName: String
+  lastName: String
+  ssn: String
+  birthdate: Date
+}
+
+enum CountryCode {
+  """Sweden"""
+  SE
+
+  """Denmark"""
+  DK
+
+  """Norway"""
+  NO
+}
+
+type CrossSell {
+  id: ID!
+  title: String!
+  description: String!
+  buttonTitle: String!
+
+  """Product page URL for completing the purchase"""
+  storeUrl: String!
+  pillowImageSmall: StoryblokImageAsset!
+  pillowImageLarge: StoryblokImageAsset!
+}
+
+"""A/B testing experiment (name and variant must be SCREAMING_SNAKE_CASE)"""
+input CrossSellExperimentInput {
+  name: String!
+  variant: String!
+}
+
+input CrossSellInput {
+  userFlow: UserFlow!
+
+  """
+  REQUIRED for SMART_X_SELL, must be NULL for HOME_X_SELL, INSURANCES, ONBOARDING and HOME
+  """
+  flowSource: FlowSource
+
+  """
+  A/B test experiments for attribution tracking. ACCIDENT_DISCOUNT with variant NO_DISCOUNT withholds the accident
+  cross-sell's discount.
+  """
+  experiments: [CrossSellExperimentInput!]!
+
+  """
+  The contract that was changed in the flow. When set, enables addon recommendations for that contract.
+  """
+  contractId: ID
+
+  """
+  The claim this flow relates to. Only allowed when flowSource is CLOSED_CLAIM.
+  """
+  claimId: UUID
+}
+
+enum CrossSellSource {
+  HOME
+  CLOSED_CLAIM
+  CHANGE_TIER
+  ADDON
+  EDIT_COINSURED
+  MOVING_FLOW
+}
+
+type CrossSellV2 {
+  """Prioritized recommendation (null for INSURANCES)"""
+  recommendedCrossSell: RecommendedCrossSell
+
+  """
+  Addon recommendation for the contract in input.contractId (null when not applicable)
+  """
+  recommendedAddon: RecommendedAddonCrossSell
+
+  """Other available cross-sells (behavior varies by userFlow)"""
+  otherCrossSells: [CrossSell!]!
+
+  """
+  Always false. No flow presents cross-sells as promoted offers; every listed cross-sell uses the plain
+  price button. Discount copy still appears in each cross-sell's description, independently of this field.
+  """
+  discountAvailable: Boolean! @deprecated(reason: "Always false. Read the description for discount copy. Android 14.4.7 and iOS 14.0.4 are the last releases that select this field; removable once both are below the supported version floor.")
+}
+
+enum CurrencyCode {
+  """Swedish Kronor (SEK)."""
+  SEK
+
+  """Danish Kroner (DKK)."""
+  DKK
+
+  """Norwegian Kroner (NOK)."""
+  NOK
+}
+
+"""An ISO-8601 calendar date, such as `2026-01-15`."""
+scalar Date
+
+scalar DateTime
+
+type Deductible {
+  """ The fixed deductible amount if any """
+  amount: Money!
+
+  """ The deductible percentage if any """
+  percentage: Int!
+
+  """ The deductible display sub title """
+  displayText: String!
+}
+
+type DirectDebitResponse2 {
+  url: String!
+  orderId: String!
+}
+
+input DisplayItemOptions {
+  hidePrice: Boolean! = false
+  hideAddons: Boolean! = false
+}
+
+"""
+Employment type for Payment Protection, mirroring underwriter's `SwedishPaymentProtection.EmploymentType`.
+`UNEMPLOYED` is ineligible and rejected by underwriter.
+"""
+enum EmploymentType {
+  PERMANENT_EMPLOYED_FULLTIME
+  PERMANENT_EMPLOYED_PARTTIME
+  CONTRACT_EMPLOYED
+  SELF_EMPLOYED
+  UNEMPLOYED
+}
+
+type Entrypoint {
+  id: ID!
+  displayName: String!
+  options: [EntrypointOption!]
+}
+
+type EntrypointGroup {
+  id: ID!
+  displayName: String!
+  iconUrl: Url! @deprecated(reason: "Should not be used")
+  entrypoints: [Entrypoint!]!
+}
+
+type EntrypointOption {
+  id: ID!
+  displayName: String!
+}
+
+input EntrypointSearchInput {
+  entrypointGroupId: ID
+  searchString: String
+  limit: Int
+  type: EntrypointType!
+}
+
+enum EntrypointType {
+  CLAIM
+}
+
+"""Input for `Mutation.sendEvent`"""
+input EventInput {
+  """The id of the event."""
+  id: ID!
+
+  """The session the event belongs to."""
+  sessionId: ID!
+
+  """The client timestamp."""
+  clientTimestamp: DateTime!
+
+  """The event type."""
+  type: String!
+
+  """The event data."""
+  data: JSON!
+}
+
+type ExplanationItem {
+  title: String
+  text: String!
+}
+
+"""
+Single discount line that represents a distinct discount source affecting the item.
+
+Could represent contract campaign or bundle discount. Referral bonuses apply to member as a whole and will never be
+returned as ExtendedItemDiscount
+"""
+type ExtendedItemDiscount {
+  """General discount information"""
+  itemDiscount: ItemDiscount!
+
+  """Monthly reduction applied by the discount. It's a negative number"""
+  amount: Money!
+
+  """Whether discount is on a pending state or not"""
+  isPending: Boolean!
+}
+
+type ExternalInsuranceCancellation {
+  """Determines if and how we can help the user with cancellation."""
+  option: ExternalInsuranceCancellationOption!
+
+  """True if cancellation has been requested."""
+  requested: Boolean!
+
+  """The currently set external insurer."""
+  externalInsurer: ExternalInsurer
+}
+
+enum ExternalInsuranceCancellationOption {
+  """We cannot offer cancellation."""
+  NONE
+
+  """We can offer cancellation based on internal IEX work at Hedvig."""
+  IEX
+}
+
+type ExternalInsurer {
+  id: ID!
+  displayName: String!
+  insurelyId: String
+}
+
+type FetchedExternalInsurance {
+  displayName: String!
+  subtitle: String
+  insurer: ExternalInsurer!
+}
+
+type FirstVetAction {
+  sections: [FirstVetSection!]!
+}
+
+type FirstVetSection {
+  title: String
+  description: String
+  buttonTitle: String
+  url: String
+}
+
+type Flow {
+  id: ID!
+  currentStep: FlowStep!
+  progress: FlowProgress
+  context: FlowContext!
+}
+
+type FlowClaimAudioContent {
+  """ The url to get audio data from S3 """
+  signedUrl: Url!
+
+  """ The stored url to be used in the next step input """
+  audioUrl: Url!
+}
+
+input FlowClaimAudioRecordingInput {
+  audioUrl: Url
+  freeText: String
+}
+
+type FlowClaimAudioRecordingStep implements FlowStep {
+  id: ID!
+  questions: [String!]!
+  audioContent: FlowClaimAudioContent
+  freeTextAvailable: Boolean!
+  freeTextQuestions: [String!]!
+  freeText: String
+}
+
+type FlowClaimAutomaticAutogiroPayout implements FlowClaimCheckoutMethod {
+  id: ID!
+  displayName: String!
+  amount: Money!
+}
+
+input FlowClaimAutomaticAutogiroPayoutInput {
+  amount: Float!
+}
+
+interface FlowClaimCheckoutMethod {
+  id: ID!
+}
+
+input FlowClaimConfirmEmergencyInput {
+  confirmEmergency: Boolean!
+}
+
+type FlowClaimConfirmEmergencyOption {
+  displayName: String!
+  value: Boolean!
+}
+
+type FlowClaimConfirmEmergencyStep implements FlowStep {
+  id: ID!
+  text: String!
+  confirmEmergency: Boolean
+  options: [FlowClaimConfirmEmergencyOption!]!
+}
+
+type FlowClaimContractOption {
+  id: ID!
+  displayName: String! @deprecated(reason: "Use displayTitle instead")
+  displayTitle: String!
+  displaySubtitle: String
+}
+
+input FlowClaimContractSelectInput {
+  contractId: UUID
+}
+
+type FlowClaimContractSelectStep implements FlowStep {
+  id: ID!
+  selectedOptionId: ID
+  options: [FlowClaimContractOption!]!
+}
+
+input FlowClaimDateOfOccurrenceInput {
+  dateOfOccurrence: Date
+}
+
+input FlowClaimDateOfOccurrencePlusLocationInput {
+  dateOfOccurrence: Date
+  location: ID
+  subLocation: String
+}
+
+type FlowClaimDateOfOccurrencePlusLocationStep implements FlowStep {
+  id: ID!
+  dateOfOccurrenceStep: FlowClaimDateOfOccurrenceStep!
+  locationStep: FlowClaimLocationStep!
+}
+
+type FlowClaimDateOfOccurrenceStep implements FlowStep {
+  id: ID!
+  dateOfOccurrence: Date
+  maxDate: Date!
+}
+
+type FlowClaimDeflectChatStep implements FlowStep {
+  id: ID!
+}
+
+type FlowClaimDeflectEirStep implements FlowStep {
+  id: ID!
+  partners: [FlowClaimDeflectPartner!]!
+}
+
+type FlowClaimDeflectEmergencyStep implements FlowStep {
+  id: ID!
+  partners: [FlowClaimDeflectPartner!]!
+}
+
+type FlowClaimDeflectGlassDamageStep implements FlowStep {
+  id: ID!
+  partners: [FlowClaimDeflectPartner!]!
+}
+
+type FlowClaimDeflectIDProtectionStep implements FlowStep {
+  id: ID!
+  title: String!
+  description: String
+  partners: [FlowClaimIDProtectionPartner!]!
+}
+
+type FlowClaimDeflectPartner {
+  id: ID!
+  imageUrl: Url
+  url: Url
+  phoneNumber: String
+  preferredImageHeight: Int
+}
+
+type FlowClaimDeflectPestsStep implements FlowStep {
+  id: ID!
+  partners: [FlowClaimDeflectPartner!]!
+}
+
+type FlowClaimDeflectTowingStep implements FlowStep {
+  id: ID!
+  partners: [FlowClaimDeflectPartner!]!
+}
+
+type FlowClaimFailedStep implements FlowStep {
+  id: ID!
+}
+
+type FlowClaimFileUpload {
+  """ The url to get file data from S3 """
+  signedUrl: Url!
+
+  """ The stored reference to be used in the next step input """
+  fileId: ID!
+
+  """ The mime/media type of the file. See: https://en.wikipedia.org/wiki/Media_type 
+  """
+  mimeType: String!
+
+  """ The file name """
+  name: String!
+}
+
+input FlowClaimFileUploadInput {
+  fileIds: [ID!]!
+}
+
+type FlowClaimFileUploadStep implements FlowStep {
+  id: ID!
+  title: String!
+  targetUploadUrl: String!
+  uploads: [FlowClaimFileUpload!]!
+}
+
+type FlowClaimIDProtectionPartner {
+  deflectPartner: FlowClaimDeflectPartner!
+  title: String
+  description: String
+  info: String
+  urlButtonTitle: String
+}
+
+interface FlowClaimInfo {
+  id: ID!
+  value: ValueType
+  requires: [FlowClaimInfoRequiresValue!]
+}
+
+type FlowClaimInfoDate implements FlowClaimInfo {
+  id: ID!
+  label: String!
+  requires: [FlowClaimInfoRequiresValue!]
+  value: ValueDate
+  max: Date
+  min: Date
+}
+
+type FlowClaimInfoInteger implements FlowClaimInfo {
+  id: ID!
+  label: String!
+  requires: [FlowClaimInfoRequiresValue!]
+  value: ValueInteger
+  max: Int!
+  min: Int!
+  isSelectable: Boolean!
+}
+
+type FlowClaimInfoRequiresValue {
+  id: ID!
+  value: ValueType!
+  operator: ID!
+}
+
+type FlowClaimInfoSelect implements FlowClaimInfo {
+  id: ID!
+  label: String!
+  requires: [FlowClaimInfoRequiresValue!]
+  value: ValueArray
+  options: [FlowClaimInfoSelectOption!]!
+  isMulti: Boolean!
+}
+
+type FlowClaimInfoSelectOption {
+  displayName: String!
+  value: String!
+}
+
+type FlowClaimInfoStep implements FlowStep {
+  id: ID!
+  infos: [[FlowClaimInfo!]!]!
+}
+
+input FlowClaimInfoStepInput {
+  values: [FlowClaimInfoValueInput!]!
+}
+
+type FlowClaimInfoText implements FlowClaimInfo {
+  id: ID!
+  label: String!
+  requires: [FlowClaimInfoRequiresValue!]
+  value: ValueString
+}
+
+input FlowClaimInfoValueInput {
+  id: ID!
+  stringValue: String
+  integerValue: Int
+  booleanValue: Boolean
+  arrayValue: [String!]
+  dateValue: Date
+}
+
+type FlowClaimInfoYesNo implements FlowClaimInfo {
+  id: ID!
+  label: String!
+  requires: [FlowClaimInfoRequiresValue!]
+  value: ValueBoolean
+}
+
+input FlowClaimItemBrandInput {
+  itemTypeId: ID!
+  itemBrandId: ID!
+}
+
+type FlowClaimItemBrandOption {
+  displayName: String!
+  itemTypeId: ID!
+  itemBrandId: ID!
+}
+
+input FlowClaimItemModelInput {
+  itemModelId: UUID!
+}
+
+type FlowClaimItemModelOption {
+  displayName: String!
+  imageUrl: Url
+  itemTypeId: ID!
+  itemBrandId: ID!
+  itemModelId: UUID!
+}
+
+type FlowClaimItemProblemOption {
+  displayName: String!
+  itemProblemId: ID!
+}
+
+input FlowClaimLocationInput {
+  location: ID
+  subLocation: String
+}
+
+type FlowClaimLocationOption {
+  displayName: String!
+  value: ID!
+}
+
+type FlowClaimLocationStep implements FlowStep {
+  id: ID!
+  location: ID
+  options: [FlowClaimLocationOption!]!
+  subOptions: [FlowClaimSubLocationOption!]
+}
+
+type FlowClaimPersonOption {
+  isHolder: Boolean!
+  isSelected: Boolean!
+  fullName: String
+  ssn: String
+}
+
+input FlowClaimPersonSelectedInput {
+  isHolder: Boolean!
+  fullName: String!
+  ssn: String
+}
+
+input FlowClaimPersonSelectInput {
+  selected: [FlowClaimPersonSelectedInput!]!
+}
+
+type FlowClaimPersonSelectStep implements FlowStep {
+  id: ID!
+  options: [FlowClaimPersonOption!]!
+}
+
+input FlowClaimPhoneNumberInput {
+  phoneNumber: String!
+}
+
+type FlowClaimPhoneNumberStep implements FlowStep {
+  id: ID!
+  phoneNumber: String!
+}
+
+interface FlowClaimSingleItemCheckoutCompensation {
+  id: ID!
+  deductible: Money!
+  payoutAmount: Money!
+}
+
+input FlowClaimSingleItemCheckoutInput {
+  automaticAutogiro: FlowClaimAutomaticAutogiroPayoutInput
+}
+
+type FlowClaimSingleItemCheckoutRepairCompensation implements FlowClaimSingleItemCheckoutCompensation {
+  id: ID!
+  repairCost: Money!
+  deductible: Money!
+  payoutAmount: Money!
+}
+
+type FlowClaimSingleItemCheckoutStep implements FlowStep {
+  id: ID!
+  price: Money! @deprecated(reason: "Use compensation instead")
+  depreciation: Money! @deprecated(reason: "Use compensation instead")
+  deductible: Money! @deprecated(reason: "Use compensation instead")
+  payoutAmount: Money! @deprecated(reason: "Use compensation instead")
+  compensation: FlowClaimSingleItemCheckoutCompensation!
+  availableCheckoutMethods: [FlowClaimCheckoutMethod!]!
+  singleItemStep: FlowClaimSingleItemStep
+}
+
+type FlowClaimSingleItemCheckoutValueCompensation implements FlowClaimSingleItemCheckoutCompensation {
+  id: ID!
+  price: Money!
+  depreciation: Money!
+  deductible: Money!
+  payoutAmount: Money!
+}
+
+input FlowClaimSingleItemInput {
+  purchasePrice: Float
+  purchaseDate: Date
+  itemProblemIds: [ID!]
+  itemBrandInput: FlowClaimItemBrandInput
+  itemModelInput: FlowClaimItemModelInput
+  customName: String
+}
+
+type FlowClaimSingleItemStep implements FlowStep {
+  id: ID!
+  preferredCurrency: CurrencyCode!
+  purchasePrice: Money
+  purchasePriceApplicable: Boolean!
+  purchaseDate: Date
+  selectedItemProblems: [ID!]!
+  availableItemProblems: [FlowClaimItemProblemOption!]
+  selectedItemBrand: ID
+  availableItemBrands: [FlowClaimItemBrandOption!]
+  selectedItemModel: ID
+  availableItemModels: [FlowClaimItemModelOption!]
+  customName: String
+}
+
+input FlowClaimStartInput {
+  entrypointId: ID
+  entrypointOptionId: ID
+  supportedSteps: [ID!]
+}
+
+type FlowClaimSubLocationOption {
+  parentId: ID!
+  displayName: String!
+  value: String!
+}
+
+type FlowClaimSuccessStep implements FlowStep {
+  id: ID!
+}
+
+input FlowClaimSummaryInput {
+  dateOfOccurrence: Date
+  location: ID
+  purchasePrice: Float
+  purchaseDate: Date
+  itemProblemIds: [ID!]
+  itemBrandInput: FlowClaimItemBrandInput
+  itemModelInput: FlowClaimItemModelInput
+  customName: String
+}
+
+type FlowClaimSummaryStep implements FlowStep {
+  id: ID!
+  title: String!
+  subtitle: String
+  dateOfOccurrenceStep: FlowClaimDateOfOccurrenceStep!
+  locationStep: FlowClaimLocationStep!
+  singleItemStep: FlowClaimSingleItemStep
+  fileUploadStep: FlowClaimFileUploadStep
+  audioRecordingStep: FlowClaimAudioRecordingStep
+  selectContractStep: FlowClaimContractSelectStep
+}
+
+scalar FlowContext
+
+type FlowProgress {
+  clearedSteps: Int!
+  totalSteps: Int!
+}
+
+enum FlowSource {
+  CLOSED_CLAIM
+  CHANGE_TIER
+  ADDON
+  EDIT_COINSURED
+  MOVING
+}
+
+interface FlowStep {
+  id: ID!
+}
+
+input FlowTerminationCarAutoDecomInput {
+  proceedToCancel: Boolean!
+}
+
+"""
+ Deflect step informing about car insurance automatically switching to decommission tier
+(if decommissioned) or regular tier (if the car is set active again). Member can continue termination from this step.
+"""
+type FlowTerminationCarAutoDecomStep implements FlowStep {
+  id: ID!
+  title: String!
+  message: String!
+  explanations: [ExplanationItem!]!
+  info: String
+}
+
+""" Deflect step informing about car auto-cancellation. End of termination flow. 
+"""
+type FlowTerminationCarDeflectAutoCancelStep implements FlowStep {
+  id: ID!
+  title: String!
+  message: String!
+  extraMessage: String
+}
+
+input FlowTerminationDateInput {
+  terminationDate: Date!
+}
+
+type FlowTerminationDateStep implements FlowStep {
+  id: ID!
+  minDate: Date!
+  maxDate: Date!
+  extraCoverage: [FlowTerminationExtraCoverageItem!]!
+  notification: FlowTerminationNotification @deprecated(reason: "Call Member extention query to get notifications instead")
+}
+
+input FlowTerminationDeletionInput {
+  """
+  This has no significance and is ignored by the backend. It exists to satisfy some codegen limitations
+  """
+  confirmed: Boolean!
+}
+
+type FlowTerminationDeletionStep implements FlowStep {
+  id: ID!
+  disclaimer: String! @deprecated(reason: "Unnecessary field")
+  extraCoverage: [FlowTerminationExtraCoverageItem!]!
+}
+
+type FlowTerminationExtraCoverageItem {
+  displayName: String!
+  displayValue: String
+}
+
+type FlowTerminationFailedStep implements FlowStep {
+  id: ID!
+}
+
+type FlowTerminationNotification {
+  message: String!
+  type: FlowTerminationNotificationType!
+}
+
+enum FlowTerminationNotificationType {
+  INFO
+  WARNING
+}
+
+input FlowTerminationStartInput {
+  contractId: ID!
+  supportedSteps: [String!]
+}
+
+type FlowTerminationSuccessStep implements FlowStep {
+  id: ID!
+  terminationDate: Date
+}
+
+input FlowTerminationSurveyDataInput {
+  optionId: ID!
+
+  """User submitted text feedback, if any"""
+  text: String
+}
+
+input FlowTerminationSurveyInput {
+  data: FlowTerminationSurveyDataInput!
+}
+
+type FlowTerminationSurveyOption {
+  id: ID!
+  title: String!
+  suggestion: FlowTerminationSurveyOptionSuggestion
+  feedBack: FlowTerminationSurveyOptionFeedback
+  subOptions: [FlowTerminationSurveyOption!]
+}
+
+type FlowTerminationSurveyOptionFeedback {
+  id: ID!
+  isRequired: Boolean!
+}
+
+interface FlowTerminationSurveyOptionSuggestion {
+  id: ID!
+  infoType: FlowTerminationSurveyOptionSuggestionInfoType!
+}
+
+type FlowTerminationSurveyOptionSuggestionAction implements FlowTerminationSurveyOptionSuggestion {
+  id: ID!
+  action: FlowTerminationSurveyRedirectAction!
+  description: String!
+  buttonTitle: String!
+  infoType: FlowTerminationSurveyOptionSuggestionInfoType!
+}
+
+type FlowTerminationSurveyOptionSuggestionInfo implements FlowTerminationSurveyOptionSuggestion {
+  id: ID!
+  description: String!
+  infoType: FlowTerminationSurveyOptionSuggestionInfoType!
+}
+
+"""
+Decides how the suggestion should be presented to the user.
+Corresponds to a color mapping in the apps.
+"""
+enum FlowTerminationSurveyOptionSuggestionInfoType {
+  INFO
+  OFFER
+}
+
+type FlowTerminationSurveyOptionSuggestionRedirect implements FlowTerminationSurveyOptionSuggestion {
+  id: ID!
+  url: String!
+  description: String!
+  buttonTitle: String!
+  infoType: FlowTerminationSurveyOptionSuggestionInfoType!
+}
+
+enum FlowTerminationSurveyRedirectAction {
+  UPDATE_ADDRESS
+  CHANGE_TIER_FOUND_BETTER_PRICE
+  CHANGE_TIER_MISSING_COVERAGE_AND_TERMS
+}
+
+type FlowTerminationSurveyStep implements FlowStep {
+  id: ID!
+  options: [FlowTerminationSurveyOption!]!
+}
+
+type GreenCard {
+  id: ID!
+  signedUrl: Url!
+  registrationNumber: String!
+  validFrom: Date!
+  validTo: Date!
+}
+
+input GreenCardAddressInput {
+  street: String!
+  postalCode: String!
+  city: String!
+  country: GreenCardCountry!
+}
+
+input GreenCardCoDriverInput {
+  name: String!
+  address: GreenCardAddressInput!
+}
+
+type GreenCardContractSpecification {
+  contractId: ID!
+  registrationNumber: String!
+  minStartDate: Date!
+  maxEndDate: Date
+  maxPeriod: Int!
+}
+
+"""
+All countries and territories in ISO 3166-1 (249 entries).
+Values match the Kotlin `Country` enum constants one-to-one.
+"""
+enum GreenCardCountry {
+  AFGHANISTAN
+  ALAND_ISLANDS
+  ALBANIA
+  ALGERIA
+  AMERICAN_SAMOA
+  ANDORRA
+  ANGOLA
+  ANGUILLA
+  ANTARCTICA
+  ANTIGUA_AND_BARBUDA
+  ARGENTINA
+  ARMENIA
+  ARUBA
+  AUSTRALIA
+  AUSTRIA
+  AZERBAIJAN
+  BAHAMAS
+  BAHRAIN
+  BANGLADESH
+  BARBADOS
+  BELARUS
+  BELGIUM
+  BELIZE
+  BENIN
+  BERMUDA
+  BHUTAN
+  BOLIVIA
+  BONAIRE_SINT_EUSTATIUS_AND_SABA
+  BOSNIA_AND_HERZEGOVINA
+  BOTSWANA
+  BOUVET_ISLAND
+  BRAZIL
+  BRITISH_INDIAN_OCEAN_TERRITORY
+  BRITISH_VIRGIN_ISLANDS
+  BRUNEI
+  BULGARIA
+  BURKINA_FASO
+  BURUNDI
+  CABO_VERDE
+  CAMBODIA
+  CAMEROON
+  CANADA
+  CAYMAN_ISLANDS
+  CENTRAL_AFRICAN_REPUBLIC
+  CHAD
+  CHILE
+  CHINA
+  CHRISTMAS_ISLAND
+  COCOS_KEELING_ISLANDS
+  COLOMBIA
+  COMOROS
+  CONGO
+  CONGO_DEMOCRATIC_REPUBLIC
+  COOK_ISLANDS
+  COSTA_RICA
+  COTE_D_IVOIRE
+  CROATIA
+  CUBA
+  CURACAO
+  CYPRUS
+  CZECHIA
+  DENMARK
+  DJIBOUTI
+  DOMINICA
+  DOMINICAN_REPUBLIC
+  ECUADOR
+  EGYPT
+  EL_SALVADOR
+  EQUATORIAL_GUINEA
+  ERITREA
+  ESTONIA
+  ESWATINI
+  ETHIOPIA
+  FALKLAND_ISLANDS
+  FAROE_ISLANDS
+  FIJI
+  FINLAND
+  FRANCE
+  FRENCH_GUIANA
+  FRENCH_POLYNESIA
+  FRENCH_SOUTHERN_TERRITORIES
+  GABON
+  GAMBIA
+  GEORGIA
+  GERMANY
+  GHANA
+  GIBRALTAR
+  GREECE
+  GREENLAND
+  GRENADA
+  GUADELOUPE
+  GUAM
+  GUATEMALA
+  GUERNSEY
+  GUINEA
+  GUINEA_BISSAU
+  GUYANA
+  HAITI
+  HEARD_ISLAND_AND_MCDONALD_ISLANDS
+  HOLY_SEE
+  HONDURAS
+  HONG_KONG
+  HUNGARY
+  ICELAND
+  INDIA
+  INDONESIA
+  IRAN
+  IRAQ
+  IRELAND
+  ISLE_OF_MAN
+  ISRAEL
+  ITALY
+  JAMAICA
+  JAPAN
+  JERSEY
+  JORDAN
+  KAZAKHSTAN
+  KENYA
+  KIRIBATI
+  KUWAIT
+  KYRGYZSTAN
+  LAOS
+  LATVIA
+  LEBANON
+  LESOTHO
+  LIBERIA
+  LIBYA
+  LIECHTENSTEIN
+  LITHUANIA
+  LUXEMBOURG
+  MACAO
+  MADAGASCAR
+  MALAWI
+  MALAYSIA
+  MALDIVES
+  MALI
+  MALTA
+  MARSHALL_ISLANDS
+  MARTINIQUE
+  MAURITANIA
+  MAURITIUS
+  MAYOTTE
+  MEXICO
+  MICRONESIA
+  MOLDOVA
+  MONACO
+  MONGOLIA
+  MONTENEGRO
+  MONTSERRAT
+  MOROCCO
+  MOZAMBIQUE
+  MYANMAR
+  NAMIBIA
+  NAURU
+  NEPAL
+  NETHERLANDS
+  NEW_CALEDONIA
+  NEW_ZEALAND
+  NICARAGUA
+  NIGER
+  NIGERIA
+  NIUE
+  NORFOLK_ISLAND
+  NORTH_KOREA
+  NORTH_MACEDONIA
+  NORTHERN_MARIANA_ISLANDS
+  NORWAY
+  OMAN
+  PAKISTAN
+  PALAU
+  PALESTINE
+  PANAMA
+  PAPUA_NEW_GUINEA
+  PARAGUAY
+  PERU
+  PHILIPPINES
+  PITCAIRN
+  POLAND
+  PORTUGAL
+  PUERTO_RICO
+  QATAR
+  REUNION
+  ROMANIA
+  RUSSIA
+  RWANDA
+  SAINT_BARTHELEMY
+  SAINT_HELENA_ASCENSION_AND_TRISTAN_DA_CUNHA
+  SAINT_KITTS_AND_NEVIS
+  SAINT_LUCIA
+  SAINT_MARTIN
+  SAINT_PIERRE_AND_MIQUELON
+  SAINT_VINCENT_AND_THE_GRENADINES
+  SAMOA
+  SAN_MARINO
+  SAO_TOME_AND_PRINCIPE
+  SAUDI_ARABIA
+  SENEGAL
+  SERBIA
+  SEYCHELLES
+  SIERRA_LEONE
+  SINGAPORE
+  SINT_MAARTEN
+  SLOVAKIA
+  SLOVENIA
+  SOLOMON_ISLANDS
+  SOMALIA
+  SOUTH_AFRICA
+  SOUTH_GEORGIA_AND_THE_SOUTH_SANDWICH_ISLANDS
+  SOUTH_KOREA
+  SOUTH_SUDAN
+  SPAIN
+  SRI_LANKA
+  SUDAN
+  SURINAME
+  SVALBARD_AND_JAN_MAYEN
+  SWEDEN
+  SWITZERLAND
+  SYRIA
+  TAIWAN
+  TAJIKISTAN
+  TANZANIA
+  THAILAND
+  TIMOR_LESTE
+  TOGO
+  TOKELAU
+  TONGA
+  TRINIDAD_AND_TOBAGO
+  TUNISIA
+  TURKIYE
+  TURKMENISTAN
+  TURKS_AND_CAICOS_ISLANDS
+  TUVALU
+  UGANDA
+  UKRAINE
+  UNITED_ARAB_EMIRATES
+  UNITED_KINGDOM
+  UNITED_STATES
+  UNITED_STATES_MINOR_OUTLYING_ISLANDS
+  URUGUAY
+  US_VIRGIN_ISLANDS
+  UZBEKISTAN
+  VANUATU
+  VENEZUELA
+  VIETNAM
+  WALLIS_AND_FUTUNA
+  WESTERN_SAHARA
+  YEMEN
+  ZAMBIA
+  ZIMBABWE
+}
+
+input GreenCardCreateInput {
+  contractId: ID!
+  travelStartDate: Date!
+  travelEndDate: Date!
+  mailingAddress: GreenCardAddressInput!
+  coDrivers: [GreenCardCoDriverInput!]!
+}
+
+type GreenCardOutput {
+  greenCard: GreenCard
+  userError: UserError
+}
+
+enum HedvigColor {
+  Pink
+  Turquoise
+  Purple
+  DarkPurple
+  BlackPurple
+  DarkGray
+  LightGray
+  White
+  Black
+  OffBlack
+  OffWhite
+  Yellow
+}
+
+type Icon {
+  variants: IconVariants!
+}
+
+type IconVariant {
+  pdfUrl: String!
+  svgUrl: String!
+}
+
+type IconVariants {
+  light: IconVariant!
+  dark: IconVariant!
+}
+
+enum ImportantMessageSeverity {
+  INFO
+  WARNING
+  ERROR
+}
+
+scalar Instant
+
+type InsurableLimit {
+  label: String!
+  limit: String!
+  description: String!
+  type: InsurableLimitType!
+}
+
+enum InsurableLimitType {
+  DEDUCTIBLE
+  DEDUCTIBLE_NATURE_DAMAGE
+  DEDUCTIBLE_ALL_RISK
+  INSURED_AMOUNT
+  GOODS_INDIVIDUAL
+  GOODS_FAMILY
+  TRAVEL_DAYS
+  MEDICAL_EXPENSES
+  LOST_LUGGAGE
+  BIKE
+  PERMANENT_INJURY
+  TREATMENT
+  DENTAL_TREATMENT
+  TRAVEL_ILLNESS_INJURY_TRANSPORTATION_HOME
+  TRAVEL_DELAYED_ON_TRIP
+  TRAVEL_DELAYED_LUGGAGE
+  TRAVEL_CANCELLATION
+}
+
+type InsuranceDocument {
+  displayName: String!
+  url: String!
+  type: InsuranceDocumentType!
+}
+
+enum InsuranceDocumentType {
+  TERMS_AND_CONDITIONS
+  PRE_SALE_INFO_EU_STANDARD
+  PRE_SALE_INFO
+  GENERAL_TERMS
+  PRIVACY_POLICY
+  SCAR_TABLE
+  TERMS_CHANGES
+}
+
+type InsuranceEvidenceInformation {
+  signedUrl: String!
+}
+
+input InsuranceEvidenceInput {
+  email: String!
+}
+
+type InsuranceEvidenceOutput {
+  insuranceEvidenceInformation: InsuranceEvidenceInformation
+  userError: UserError
+}
+
+input InsuranceGuideInput {
+  """Email of the user."""
+  email: String
+
+  """Id of the insurance guide shopSession."""
+  shopSessionId: UUID!
+
+  """Insurance recommendation form answers."""
+  answers: AnswersInput!
+
+  """Insurance recommendations."""
+  recommendations: [RecommendationInput!]!
+}
+
+type InsuranceGuideOutput {
+  success: Boolean!
+  userError: UserError
+}
+
+input InsurelyInitiateIframeDataCollectionInput {
+  collectionId: String!
+  partner: String
+}
+
+type InsurelyInitiateIframeDataCollectionOutput {
+  dataCollectionId: ID!
+}
+
+""" Cost breakdown with discounts"""
+type ItemCost {
+  monthlyGross: Money!
+  monthlyNet: Money!
+  discounts: [ItemDiscount!]!
+}
+
+"""
+Single discount line that represents a distinct discount source affecting the item.
+
+Could represent contract campaign or bundle discount. Referral bonuses apply to member as a whole and will never be
+returned as ItemDiscount
+"""
+type ItemDiscount {
+  """ Short name for list display, ex. "50% puppy discount" """
+  displayName: String!
+
+  """ Short value for list display, ex. 50% 99 kr """
+  displayValue: String!
+
+  """ Longer explanation, ex. 50% discount for 6 months """
+  explanation: String!
+
+  """ Campaign code or some hardcoded descriptor of discount, ex. BUNDLE / BUYHEDVIG / etc 
+  """
+  campaignCode: String!
+
+  """
+  Addition information for the discount that can be shown as a tooltip.
+  Ex. When you have at least two active insurances, you will get x off on this insurance
+  """
+  tooltip: String
+}
+
+scalar JSON
+
+type LinkInfo {
+  url: Url!
+  buttonText: String!
+}
+
+type Location {
+  street: String
+}
+
+type ManuallyChargeMemberMutationOutput {
+  userError: UserError
+}
+
+"""
+A 'Member' is the central user-like concept of our platform, referring to someone who has bought insurance
+with Hedvig and is now as we call is a "member".
+
+The Member type in our schema must always refer to the member based on the current authentication, i.e. the
+subject in the bearer token of the Authorization header.
+
+This type must never be used in an unauthenticated context, and it must always refer to the member in the
+authorization header. This is usually done either by:
+- Returning it from `Query.currentMember`
+- or from a mutation with return type `MemberMutationOutput`, which will refer to the authenticated member.
+
+This is federated across multiple subgraphs, which enables us to attach data to it that "belongs to the
+currently authenticated member", such as your "active contracts" etc. These could have just as easily been placed
+at the top level like `Query.activeContracts`, respecting the current authentication, but placing them under
+`Member` gives a more intuitive model when interacting with it from the outside perspective.
+"""
+type Member {
+  id: ID!
+
+  """Upcoming charge info, null in case of pending or fully settled members"""
+  futureCharge: MemberCharge
+
+  """
+  List of all charges that are currently ongoing, which have been scheduled but maybe not charged yet.
+  """
+  ongoingCharges: [MemberCharge!]!
+
+  """
+  List of all past charges, this list will be empty in case of pending members
+  """
+  pastCharges: [MemberCharge!]!
+
+  """Payment information for this member."""
+  paymentInformation: MemberPaymentInformation!
+
+  """
+  Null if the latest charge was successful or self manual charge is not allowed.
+  Id of the latest charge if it failed and self manual charge allowed.
+  """
+  missedChargeIdToChargeManually: UUID
+
+  """
+  Non null string if the app should show a notice about an upcoming charge. The returned string will be unique per
+  occasion.
+  """
+  showPreChargeNotice: String
+
+  """
+  Non null string if the app should show a notice about an upcoming charge retry. The returned string will be unique per
+  occasion.
+  """
+  showRetryChargeNotice: String
+
+  """
+  The member's payment methods: what they can be charged with, what they are paid out to,
+  and which connection is still missing.
+  """
+  paymentMethods(
+    """
+    Rollout gate for payment providers, not a frozen contract per version.
+    
+    - `1`: Trustly, Nordea, Invoice — stays as it is.
+    - `2`: `1` plus what is switched on, today Swish — can change between releases.
+    
+    Ask for `2` only once the client can render everything it may return.
+    """
+    version: Int! = 1
+  ): MemberPaymentMethods!
+  conversations: [Conversation!]!
+  legacyConversation: Conversation
+
+  """List of members FAQ"""
+  memberFAQ: MemberFAQ!
+
+  """
+  The member's follow-ups, oldest first; only that claim's when claimId is given.
+  """
+  claimFollowups(claimId: ID): [ClaimFollowup!]!
+
+  """
+  Returns the most recent claim intent for this member, that can be "resumed" by querying `ClaimIntent.previousSteps`.
+  
+  Will return `null` if the server considers it too old to be resumed.
+  
+  Pass `resume: true` when the member actually continues the draft, rather than only being shown that one
+  exists. Doing so records the moment as the current step's start, so the time the draft sat untouched is
+  not counted as time the member spent answering it.
+  """
+  resumableClaimIntent(resume: Boolean! = false): ClaimIntent
+  claims: [Claim!]!
+  claimsActive: [Claim!]!
+  claimsHistory: [Claim!]!
+
+  """
+  Closed claims from the last 30 days that the member has not rated. Dismissing the rating keeps a claim here.
+  """
+  claimsPendingRating: [Claim!]!
+  partnerClaimsActive: [PartnerClaim!]!
+  partnerClaimsHistory: [PartnerClaim!]!
+  firstName: String!
+  lastName: String!
+  ssn: String
+  email: String!
+  countryCode: CountryCode!
+  phoneNumber: String
+  language: String
+
+  """
+  Carries messages to be shown to a logged in member, such as possible delays
+  in service or outage announcements.
+  """
+  importantMessages: [MemberImportantMessage!]!
+  partnerData: PartnerData
+
+  """
+  The member's email and SMS deliveries from Customer.io, newest first. Push and other delivery
+  types are excluded. Details beyond the list fields are filled in for the most recent few only.
+  """
+  cioMessages(filter: CioMessageFilter): [CioMessageDetails!]!
+
+  """
+  The rendered content of one of this member's deliveries. Fetched from Customer.io the first
+  time and served from our own database afterwards.
+  """
+  cioMessageContent(messageId: ID!): CioMessageContent
+
+  """ Get contract info during termination flow. Null if no message to display. 
+  """
+  terminationFlowNotification(input: TerminationFlowNotificationInput!): FlowTerminationNotification @deprecated(reason: "Use Query.Member.terminationNotification instead")
+
+  """
+  Current bundle discount information for this member's non terminated contracts (active, future or pending).
+  Returns null for members that have a contract configuration that don't enable bundle discount.
+  
+  Bundle discount requires at least 2 eligible contracts (home, apartment, car, pet).
+  Accident and trial products are not eligible for bundle discount.
+  """
+  bundleDiscount: MemberBundleDiscountInfo
+
+  """The currently redeemed campaign of this member, if any."""
+  redeemedCampaignsV2: [RedeemedCampaignV2!]!
+  greenCardSpecifications: [GreenCardContractSpecification!]!
+  greenCards: [GreenCard!]!
+
+  """
+  A breakdown of the total cost of this member's insurance.
+  
+  The exact charge every month can vary based on other factors,
+  """
+  insuranceCost: MemberInsuranceCost!
+
+  """Member-specific data related to Referrals (Hedvig Forever)"""
+  referralInformation: MemberReferralInformation!
+  travelCertificateSpecifications: TravelCertificateSpecification!
+  travelCertificates: [TravelCertificate!]!
+
+  """
+  DEPRECATED: Returns all available cross-sells without recommendations.
+  Use crossSellV2 with userFlow: INSURANCES instead.
+  """
+  crossSells: [CrossSell!]! @deprecated(reason: "Use crossSellV2 with userFlow: INSURANCES")
+
+  """
+  DEPRECATED: Returns cross-sells with optional recommendations based on source context.
+  Use crossSellV2 instead for better type safety and experiment tracking.
+  """
+  crossSell(source: CrossSellSource!): CrossSellV2! @deprecated(reason: "Use crossSellV2")
+
+  """
+  Returns cross-sells with optional smart recommendation.
+  
+  - INSURANCES: All options in otherCrossSells led by the recommendation, no separate recommendation
+  - HOME: Same response as INSURANCES; a distinct value so Home traffic is separable in attribution
+  - ONBOARDING: Same response as INSURANCES; a distinct value for onboarding attribution
+  - HOME_X_SELL: Recommendation returned separately, plus the remaining options
+  - SMART_X_SELL (requires flowSource): Focused recommendation OR the full list, never both
+  
+  A listed cross-sell describes an available discount in its description for every flow except
+  SMART_X_SELL. Where no discount applies it falls back to the plain product description.
+  """
+  crossSellV2(input: CrossSellInput!): CrossSellV2!
+
+  """
+  Shop sessions started by this member that have not yet been signed and are not expired.
+  Ordered by most recent activity first.
+  """
+  ongoingShopSessions: [ShopSession!]!
+
+  """
+  Young Pet Guide content for the member.
+  Returns the educational content stories plus an indicator of whether the audience
+  is a young dog. Returns null when the member has no active dog contracts.
+  """
+  puppyGuide: PuppyGuide
+
+  """
+  Year in review articles, in the language of the request locale (Swedish or English).
+  If the member has been insured with us for at least one day, the first article shows how many days that is.
+  The remaining articles come from Storyblok, sorted by their configured order, and are picked by the member's
+  active insurances: pet articles for pet members, otherwise car articles for car members, otherwise fallback articles.
+  """
+  yearInReview: [YearInReviewArticle!]!
+
+  """
+  Fetch all the active contracts for this member. Active contracts include all insurances that are either
+  active today, or to-be-active in the future.
+  """
+  activeContracts: [Contract!]!
+
+  """Terminated contracts are all past contracts that have ended."""
+  terminatedContracts: [Contract!]!
+
+  """Fetch all the pending contracts for this member."""
+  pendingContracts: [PendingContract!]!
+
+  """
+  Whether this member is entitled to make a claim, based on their historical contracts.
+  """
+  isEligibleToMakeClaim: Boolean!
+
+  """
+  Details for withdrawing from one of the member's contracts under the right of withdrawal (within 14 days of signing).
+  Fails if the contract does not support withdrawal, see `Contract.supportsWithdrawal`.
+  """
+  contractWithdrawal(contractId: UUID!): ContractWithdrawal!
+  memberActions: MemberActions
+
+  """ Get contract info during termination flow. Null if no message to display. 
+  """
+  terminationNotification(input: TerminationFlowNotificationInput!): TerminationFlowNotification
+
+  """
+  Call this to get the info to show banner.
+  If empty list is returned then member is not eligible for the addon.
+  """
+  addonBanners(flows: [AddonFlow!]!): [AddonBanner!]!
+
+  """
+  Call this to get the info to show in the Travel Addon Upsell or Upgrade banner.
+  If null is returned then member is not eligable for the travel addon.
+  """
+  upsellTravelAddonBanner(flow: UpsellTravelAddonFlow!): UpsellTravelAddonBanner
+}
+
+type MemberActions {
+  memberId: ID!
+
+  """
+  Returns a deflection to emergency partners if the member has an active contract that includes travel insurance coverage.
+  Reuses the ClaimIntentStepContentDeflection type for convenience.
+  """
+  sickAbroadDeflect: ClaimIntentStepContentDeflection
+
+  """
+  Indicates that the member should review their phone number or add if it is missing.
+  """
+  isContactInfoUpdateNeeded: Boolean!
+  sickAbroadAction: SickAbroadAction @deprecated(reason: "Use sickAbroadDeflect instead")
+
+  """Indicate whether the travel certificate option should be displayed."""
+  isTravelCertificateEnabled: Boolean
+
+  """
+  Indicate whether the possibility to create green card should be displayed.
+  """
+  isCreatingOfGreenCardEnabled: Boolean!
+
+  """
+  Indicate whether the possibility to create insurance evidence should be displayed.
+  """
+  isCreatingOfInsuranceEvidenceEnabled: Boolean!
+  isMovingEnabled: Boolean!
+  isConnectPaymentEnabled: Boolean!
+  isEditCoInsuredEnabled: Boolean!
+  isEditCoOwnersEnabled: Boolean!
+  isCancelInsuranceEnabled: Boolean!
+  firstVetAction: FirstVetAction
+  isChangeTierEnabled: Boolean!
+}
+
+"""Bundle discount savings information for a member"""
+type MemberBundleDiscountInfo {
+  """
+  Total yearly savings amount from bundle discount across all eligible contracts
+  """
+  yearlySavings: Money!
+
+  """
+  Whether the bundle discount covers the full period for all contracts.
+  False if some contracts have future start dates (discount doesn't apply until all are active).
+  """
+  bundleDiscountCoversFullPeriod: Boolean!
+}
+
+"""Upcoming charge info, null in case of pending or fully settled members"""
+type MemberCharge {
+  id: ID
+  status: MemberChargeStatus!
+
+  """
+  Total gross amount of the upcoming charge based on all contracts premium divided by the number of days in the month
+  """
+  gross: Money!
+
+  """Total net amount of the upcoming charge, (gross - discount)"""
+  net: Money!
+
+  """
+  Total discount amount of the upcoming charge, includes all active discounts
+  """
+  discount: Money!
+
+  """Due date of the upcoming charge"""
+  date: Date!
+
+  """URL to the invoice of a past charge, null if no invoice generated"""
+  paymentInvoiceUrl: String
+
+  """
+  The provider that was or will be used to charge the member, null if unknown
+  """
+  paymentProvider: String
+
+  """Breakdown of the upcoming charge by items"""
+  chargeBreakdown: [MemberChargeBreakdownItem!]!
+
+  """Referral discount amount of the charge"""
+  referralDiscount: Money
+
+  """Past charges that have failed"""
+  pastFailedChargeIds: [ID!]!
+
+  """ usedCredit is the amount that the member has used towards their paid subscription. 
+  """
+  carriedAdjustment: Money
+
+  """ gainedCredit is the amount that the member is owed due to settlement adjustment. 
+  """
+  settlementAdjustment: Money
+}
+
+type MemberChargeBreakdownItem {
+  gross: Money!
+  net: Money!
+  discounts: [MemberChargeBreakdownItemDiscount!] @deprecated(reason: "Added to the insurance price breakdown")
+  displayTitle: String!
+  displaySubtitle: String
+  periods: [MemberChargeBreakdownItemPeriod!]!
+  insurancePriceBreakdown: [MemberChargePriceBreakdownItem!]!
+}
+
+type MemberChargeBreakdownItemDiscount {
+  code: String!
+  description: String
+  discount: Money!
+}
+
+type MemberChargeBreakdownItemPeriod {
+  fromDate: Date!
+  toDate: Date!
+  amount: Money!
+  isPreviouslyFailedCharge: Boolean!
+}
+
+type MemberChargePriceBreakdownItem {
+  displayTitle: String!
+  amount: Money!
+}
+
+"""The status of the charge"""
+enum MemberChargeStatus {
+  """A charge that is upcoming"""
+  UPCOMING
+
+  """The charge was settled successfully"""
+  SUCCESS
+
+  """
+  The charge is pending that means either has been send to the payment provider
+  """
+  PENDING
+
+  """The charge failed"""
+  FAILED
+}
+
+"""Input for `Mutation.memberDeviceRegister`"""
+input MemberDeviceRegisterInput {
+  """The token to register."""
+  token: String!
+
+  """The platform this token is connected to."""
+  platform: AppPlatform!
+}
+
+type MemberFAQ {
+  topics: [MemberFAQTopic!]!
+  commonFAQ: [MemberFAQItem!]!
+}
+
+type MemberFAQItem {
+  id: String!
+  question: String!
+  answer: String!
+}
+
+type MemberFAQTopic {
+  id: String!
+  title: String!
+  commonFAQ: [MemberFAQItem!]!
+  otherFAQ: [MemberFAQItem!]!
+}
+
+type MemberImportantMessage {
+  id: ID!
+  message: String!
+  link: Url! @deprecated(reason: "Use linkInfo instead, which allows for a message to not have a link at all attached and allows editing the button text too")
+  linkInfo: LinkInfo
+  severity: ImportantMessageSeverity!
+}
+
+type MemberInsuranceCost {
+  """Total cost of the insurances before any discounts."""
+  monthlyGross: Money!
+
+  """The total discount when everything is applied."""
+  monthlyDiscount: Money!
+
+  """The total to actually be charged every month."""
+  monthlyNet: Money!
+
+  """
+  Comment copy-pasted from codebase:
+  
+  NOTE: this name is misleading, because it's used both for free months and for time limited discounts
+  """
+  freeUntil: Date
+}
+
+""" All fields should be non-empty """
+input MemberLogDeviceInput {
+  os: String!
+  brand: String!
+  model: String!
+  pushNotificationEnabled: Boolean
+}
+
+"""
+Container for mutations that refer to the currently authenticated member.
+"""
+type MemberMutationOutput {
+  member: Member
+  userError: UserError
+}
+
+type MemberPaymentAvailablePaymentMethod {
+  """ Payment provider, eg Trustly, Swish, Nordea, Kivra etc. """
+  provider: MemberPaymentProvider!
+
+  """ True if the member can set up this payment method for payin. """
+  supportsPayin: Boolean!
+
+  """ True if the member can set up this payment method for payout. """
+  supportsPayout: Boolean!
+
+  """
+  True if this method is already ACTIVE for member and can be chosen as default directly without setup, false if
+  this is a new payment method that the member has not yet set up.
+  
+  If this is true, then the `details` field will be populated with the payment method details. If this is false, then
+  the `details` field will be null since the member has not yet set up this payment method.
+  
+  If true then this method can be set up as default directly by calling `paymentMethodSetDefaultPayin` or
+  `paymentMethodSetDefaultPayout` mutation depending on if it's a payin or payout method. If false, then the
+  corresponding mutation for setting up this payment method should be called, eg. `paymentMethodSetupTrustly`,
+  `paymentMethodSetupSwishPayin` etc.
+  """
+  isActive: Boolean!
+
+  """
+  For already connected and ACTIVE methods, ie isActive=true, specific details of the actual connection - e.g. a bank
+  account reference, phone number for swish, or email/kivra for invoice.
+  """
+  details: PaymentMethodDetails
+}
+
+type MemberPaymentChargeMethodInfo {
+  """
+  An abstract display name of the connection - usually like the name of the bank you are connected to.
+  """
+  displayName: String
+
+  """
+  A more specific description of your actual connection, such as a bank account reference.
+  """
+  descriptor: String
+
+  """A payment method used eg AutoGiro"""
+  paymentMethod: String!
+
+  """A payment mandate eg Hedvig Försäkring AB, Trustly"""
+  mandate: String
+
+  """A date of the month when the charge will happen"""
+  chargingDayInTheMonth: Int @deprecated(reason: "Use dueDate instead.")
+
+  """Due date"""
+  dueDate: Int
+
+  """
+  Payment provider used for charging the member, eg Trustly or Invoice.
+  This is used to determine the charge schedule and mandate provider.
+  """
+  paymentProvider: String!
+}
+
+type MemberPaymentConnection {
+  """
+  An abstract display name of the connection - usually like the name of the bank you are connected to.
+  """
+  displayName: String!
+
+  """
+  A more specific description of your actual connection, such as a bank account reference.
+  """
+  descriptor: String!
+}
+
+enum MemberPaymentConnectionStatus {
+  """The payment connection is good to go."""
+  ACTIVE
+
+  """
+  The payment connection has been partially set up but is awaiting activation.
+  """
+  PENDING
+
+  """There is no payment connection."""
+  NEEDS_SETUP
+}
+
+type MemberPaymentInformation {
+  """
+  Status of the payment connection. If ACTIVE, a `connection` should be present.
+  """
+  status: MemberPaymentConnectionStatus!
+
+  """A payment connection if registered."""
+  connection: MemberPaymentConnection @deprecated(reason: "Use chargeMethod instead. It provides additional charge metadata including mandate provider, payment method label, and charge schedule.")
+
+  """A payment connection info"""
+  chargeMethod: MemberPaymentChargeMethodInfo
+}
+
+type MemberPaymentMethod {
+  """
+  Payment provider, eg Trustly, Swish, Nordea, Invoice etc.
+  This is used as the "identifier" of the payment method since there can only be one ACTIVE or PENDING payment method
+  per provider.
+  """
+  provider: MemberPaymentProvider!
+
+  """
+  The payment method status - ACTIVE, PENDING.
+  If ACTIVE, the payment method is ready to use for payins or payouts depending on if it's a payin or payout method.
+  If PENDING, the payment method has been set up but is still awaiting activation and cannot be used for payins or
+  payouts until then. Once activated, the status will change to ACTIVE.
+  """
+  status: MemberPaymentMethodStatus!
+
+  """
+  This is 'true' for only one of the members ACTIVE methods which is the default payment method that will be used for
+  charging or payout the member. For PENDING methods, this can also be 'true' if the member has chosen to set up this
+  payment method as default during the setup process.
+  """
+  isDefault: Boolean!
+
+  """
+  Specific details of the actual connection if method is ACTIVE - e.g. a bank account reference, phone number for swish,
+  or email/kivra for invoice. If method is PENDING, then this field will be null since the member has not yet set up
+  this payment method.
+  """
+  details: PaymentMethodDetails
+}
+
+type MemberPaymentMethods {
+  """
+  List of all member's ACTIVE and PENDING payment payin methods.
+  A member can have multiple ACTIVE payment methods with these constraints:
+  - Only one ACTIVE payment method per provider, eg. one Trustly, one Swish, one Nordea etc.
+  - Only one ACTIVE payment method can be default at a time.
+  
+  A member can have multiple PENDING payment methods with these constraints:
+  - Only one PENDING payment method per provider, eg. one Trustly, one Swish, one Nordea etc.
+  
+  So there can exist max two payment methods per provider, one ACTIVE and one PENDING.
+  
+  If a PENDING payment method has isDefault=true, then it will become the default ACTIVE payment method once activated.
+  """
+  payinMethods: [MemberPaymentMethod!]!
+
+  """
+  List of all member's ACTIVE and PENDING payment payout methods.
+  A member can have multiple ACTIVE payment methods with these constraints:
+  - Only one ACTIVE payment method per provider, eg. one Trustly, one Swish, one Nordea etc.
+  - Only one ACTIVE payment method can be default at a time.
+  
+  A member can have multiple PENDING payment methods with these constraints:
+  - Only one PENDING payment method per provider, eg. one Trustly, one Swish, one Nordea etc.
+  
+  So there can exist max two payment methods per provider, one ACTIVE and one PENDING.
+  
+  If a PENDING payment method has isDefault=true, then it will become the default ACTIVE payment method once activated.
+  """
+  payoutMethods: [MemberPaymentMethod!]!
+
+  """
+  The default payment method to use for payins if any.
+  Note that there can exist a PENDING payment method in `payinMethods` list with `isDefault`=true, in that case this default
+  payment method will be replaced by it once the pending method is activated.
+  """
+  defaultPayinMethod: MemberPaymentMethod
+
+  """
+  The default payment method to use for payouts if any.
+  Note that there can exist a PENDING payment method in `payoutMethods` list with `isDefault`=true, in that case this default
+  payment method will be replaced by it once the pending method is activated.
+  """
+  defaultPayoutMethod: MemberPaymentMethod
+
+  """
+  The available payment methods that the member can choose from when setting up a new payment method.
+  This list can include both payment methods that the member has already set up and new payment methods that the
+  member has not yet set up but are available to them. For already set up payment methods, the `isActive` field will
+  be true and the `details` field will be populated with the payment method details. For new payment methods that the
+  member has not yet set up, the `isActive` field will be false and the `details` field will be null.
+  If member picks a new payment method to set up, the corresponding mutation for setting up that payment method should
+  be called, eg. `paymentMethodSetupTrustly`, `paymentMethodSetupSwishPayin` etc.
+  If member picks an already set up payment method to set up as default, then `paymentMethodSetDefaultPayin` or
+  `paymentMethodSetDefaultPayout` mutation should be called depending on if it's a payin or payout method.
+  """
+  availableMethods: [MemberPaymentAvailablePaymentMethod!]!
+
+  """ The date of the month when member's premium will be charged (or due if invoice) 
+  """
+  chargingDay: Int
+
+  """
+  Indicates which payment connection the member is missing, if any. The rule is:
+  - If member has only QASA-paid agreements, the payin connection is irrelevant and only payout is checked.
+  Returns PAYOUT if no default payout method exists, else null.
+  - Otherwise (any non-QASA agreement, e.g. member-paid), payin takes priority:
+  Returns PAYIN if no default payin method exists, else PAYOUT if no default payout method exists, else null.
+  - If member has no ongoing (active or future) agreements, returns null.
+  """
+  missingConnection: MissingPaymentConnection
+}
+
+enum MemberPaymentMethodStatus {
+  """
+  The payment connection is active and can be used for payins or payouts.
+  """
+  ACTIVE
+
+  """
+  The payment connection has been partially set up but is awaiting activation.
+  """
+  PENDING
+}
+
+enum MemberPaymentProvider {
+  TRUSTLY
+  SWISH
+  NORDEA
+  INVOICE
+}
+
+type MemberReferral {
+  """
+  The name of this referral. This reflects the name of the member created through the referral.
+  """
+  name: String!
+
+  """Status of the referral - only ACTIVE referrals generate a discount."""
+  status: MemberReferralStatus!
+
+  """The code used for referring."""
+  code: String
+
+  """The currently active discount of this referral."""
+  activeDiscount: Money
+}
+
+type MemberReferralInformation {
+  """
+  The unique invite-code this member that can be sent to other people.
+  
+  Can be updated with `Mutation.memberReferralInformationCodeUpdate`
+  """
+  code: String!
+
+  """
+  A value indicating the total amount of discounts this member has excluding the discounts generated
+  by referring other people.
+  """
+  monthlyDiscountExcludingReferrals: Money! @deprecated(reason: "Use referredBy instead to get corresponding information")
+
+  """How much a single successful referral is worth."""
+  monthlyDiscountPerReferral: Money!
+
+  """
+  The referral that ended up with this member signing. This is also overlapped with an entry in redeemedCampaign.
+  """
+  referredBy: MemberReferral
+
+  """
+  All the referrals this connected to this member and their current status.
+  """
+  referrals: [MemberReferral!]!
+}
+
+type MemberReferralInformationMutationOutput {
+  referralInformation: MemberReferralInformation
+  userError: UserError
+}
+
+enum MemberReferralStatus {
+  PENDING
+  ACTIVE
+  TERMINATED
+}
+
+"""Input for memberUpdateContactInfo mutation."""
+input MemberUpdateContactInfoInput {
+  phoneNumber: String!
+  email: String!
+}
+
+input MemberUpdateEmailInput {
+  email: String!
+}
+
+input MemberUpdateEurobonusNumberInput {
+  eurobonusNumber: String!
+}
+
+input MemberUpdateLanguageInput {
+  ietfLanguageTag: String!
+}
+
+input MemberUpdatePhoneNumberInput {
+  phoneNumber: String!
+}
+
+type MidtermChangeIntent {
+  id: ID!
+  currentPremium: Money! @deprecated(reason: "Use currentTotalCost")
+  newPremium: Money! @deprecated(reason: "Use newTotalCost")
+
+  """Breakdown of current total cost. Includes addons"""
+  currentTotalCost: TotalCost!
+
+  """Breakdown of new total cost. Includes addons"""
+  newTotalCost: TotalCost!
+
+  """The date changes will take effect."""
+  activationDate: Date!
+
+  """The state of the intent"""
+  state: MidtermChangeIntentState! @deprecated(reason: "Will be removed")
+
+  """
+  Includes the quote price breakdown:
+  insurance base premium, addons premiums, campaigns and bundle discounts
+  """
+  newCostBreakdown: [MidtermChangePriceDetailItem!]!
+}
+
+input MidtermChangeIntentCreateInput {
+  """
+  The list of all co-insured to set on the agreement, i.e. size equals nbrOfCoInsured.
+  This list contains "null" entries for co-insured not yet defined.
+  """
+  coInsuredInputs: [CoInsuredInput!]
+
+  """
+  The list of all co-owners to set on the agreement.
+  This list contains "null" entries for co-owners not yet defined.
+  """
+  coOwnersInputs: [CoOwnersInput!]
+}
+
+type MidtermChangeIntentMutationOutput {
+  intent: MidtermChangeIntent
+  userError: UserError
+}
+
+enum MidtermChangeIntentState {
+  INITIATED
+  COMPLETED
+}
+
+type MidtermChangePetIdActivationDate {
+  """Activation date of the MTA agreement."""
+  activationDate: Date!
+}
+
+union MidtermChangePetIdOutput = MidtermChangePetIdActivationDate | UserError
+
+type MidtermChangePriceDetailItem {
+  displayName: String!
+  displayValue: String!
+}
+
+enum MissingPaymentConnection {
+  PAYIN
+  PAYOUT
+}
+
+"""A monetary value with currency."""
+type Money {
+  amount: Float!
+
+  """Currency of the money (ISO 4217)."""
+  currencyCode: CurrencyCode!
+}
+
+type MoveAddonQuote {
+  """ The addon id """
+  addonId: ID!
+
+  """ Display name for the addon. """
+  displayName: String!
+
+  """
+  The display name of the "coverage" of this addon
+  This could be the duration of the coverage etc
+  """
+  coverageDisplayName: String!
+
+  """ The addon details """
+  displayItems: [MoveQuoteDisplayItem!]!
+
+  """ Premium """
+  premium: Money!
+
+  """
+  Cost breakdown. Addons never have discounts unique to them, but they inherit discounts from parent contract
+  """
+  cost: ItemCost! @deprecated(reason: "Shouldn't be used, addons don't have unique discounts")
+
+  """ When this addon is becoming active """
+  startDate: Date!
+
+  """ The terms """
+  addonVariant: AddonVariant!
+}
+
+type MoveAddress {
+  """ Address id, will correlate to the contract id """
+  id: ID!
+
+  """ Address street """
+  street: String!
+
+  """ Address postal code """
+  postalCode: String!
+
+  """ Address city """
+  city: String
+
+  """
+  The amount of days the old address will still be covered after the move is performed.
+  `null` when the old address is not covered at all the day after the move
+  """
+  oldAddressCoverageDurationDays: Int
+
+  """ Display title for the contract when selecting moving flow """
+  displayTitle: String!
+
+  """ Display subtitle for the contract when selecting moving flow """
+  displaySubtitle: String
+
+  """ Number of co-insured from existing contract to use as default """
+  suggestedNumberCoInsured: Int!
+
+  """ The earliest possible move date according to current contract """
+  minMovingDate: Date!
+
+  """ The latest possible move date according to current contract """
+  maxMovingDate: Date!
+}
+
+enum MoveApartmentSubType {
+  RENT
+  OWN
+}
+
+enum MoveApiVersion {
+  V1
+  V2_TIERS_AND_DEDUCTIBLES
+}
+
+input MoveExtraBuildingInput {
+  """ Area of extra building """
+  area: Int!
+
+  """ Extra building type """
+  type: String!
+
+  """ If extra building has water connected """
+  hasWaterConnected: Boolean!
+}
+
+enum MoveExtraBuildingType {
+  GARAGE
+  CARPORT
+  SHED
+  STOREHOUSE
+  FRIGGEBOD
+  ATTEFALL
+  OUTHOUSE
+  GUESTHOUSE
+  GAZEBO
+  GREENHOUSE
+  SAUNA
+  BARN
+  BOATHOUSE
+  OTHER
+}
+
+type MoveExtraBuildingTypeV2 {
+  type: String!
+  displayName: String!
+}
+
+type MoveHomeQuote {
+  """ The quote id, used to commit the selected quote """
+  id: ID!
+
+  """ Premium """
+  premium: Money!
+
+  """ Cost breakdown. Addons excluded """
+  cost: ItemCost! @deprecated(reason: "Use total cost instead.")
+
+  """ Cost breakdown. Addons included """
+  totalCost: ItemCost!
+
+  """ When new insurance (or existing insurance address change) is becoming active 
+  """
+  startDate: Date!
+
+  """ Flag to indicate if this is the default choice. Only one quote can be default 
+  """
+  defaultChoice: Boolean!
+
+  """ The tier name, eg BASIC, STANDARD, MAX """
+  tierName: String!
+
+  """ The tier level, a smaller number means lower coverage """
+  tierLevel: Int!
+
+  """ The deductible if any """
+  deductible: Deductible
+
+  """ List of display items for the quote """
+  displayItems: [MoveQuoteDisplayItem!]!
+
+  """ The insurance exposure name, eg reg nbr for car, name and birthdate for cat/dog, street for home etc... 
+  """
+  exposureName: String!
+
+  """ The terms """
+  productVariant: ProductVariant!
+
+  """ The addons moved from old home to new home """
+  addons: [MoveAddonQuote!]!
+}
+
+type MoveIntent {
+  id: ID!
+
+  """ The earliest possible move date according to current contracts """
+  minMovingDate: Date! @deprecated(reason: "Use currentHomeAddresses.minMovingDate instead")
+
+  """ The latest possible move date according to current contracts """
+  maxMovingDate: Date! @deprecated(reason: "Use currentHomeAddresses.maxMovingDate instead")
+
+  """ Max number of co-insured for a house to move to"""
+  maxHouseNumberCoInsured: Int
+
+  """ Max area of a house to move to"""
+  maxHouseSquareMeters: Int
+
+  """ Max number of co-insured for an apartment to move to"""
+  maxApartmentNumberCoInsured: Int
+
+  """ Max area of an apartment to move to """
+  maxApartmentSquareMeters: Int
+
+  """ If member is eligable for apartment student insurance """
+  isApartmentAvailableforStudent: Boolean
+
+  """ All available external building types accepted for new address """
+  extraBuildingTypes: [MoveExtraBuildingType!]! @deprecated(reason: "Use extraBuildingTypesV2")
+
+  """ All available external building types accepted for new address """
+  extraBuildingTypesV2: [MoveExtraBuildingTypeV2!]!
+
+  """ Number of co-insured from existing contract to use as default """
+  suggestedNumberCoInsured: Int! @deprecated(reason: "Use currentHomeAddresses.suggestedNumberCoInsured instead")
+
+  """ List of members current addresses possible to move from """
+  currentHomeAddresses: [MoveAddress!]!
+
+  """
+  Will only be present after moveIntentRequest and for new V2_TIERS_AND_DEDUCTIBLES API.
+  Quote variants for new home contract that member needs to pick one from.
+  """
+  homeQuotes: [MoveHomeQuote!]!
+
+  """
+  Will only be present after moveIntentRequest and for new V2_TIERS_AND_DEDUCTIBLES API.
+  The MTA quotes for member's non-home contracts with new address.
+  """
+  mtaQuotes: [MoveMtaQuote!]!
+}
+
+"""Cost breakdown for selected move intent configuration"""
+type MoveIntentCost {
+  """Cost breakdown for both home quote and quotes for other contracts"""
+  quoteCosts: [MoveIntentQuoteCost!]!
+
+  """Total breakdown"""
+  totalCost: MoveIntentTotalCost!
+}
+
+""" Only one field can be present """
+type MoveIntentMutationOutput {
+  """ Success case """
+  moveIntent: MoveIntent
+
+  """ Fail case """
+  userError: UserError
+
+  """ Id of the new contract if it was created after finalizing the move """
+  newContractId: ID
+}
+
+type MoveIntentQuoteCost {
+  quoteId: ID!
+  cost: ItemCost!
+}
+
+input MoveIntentRequestInput {
+  """ The new address to move to """
+  moveToAddress: MoveToAddressInput!
+
+  """ This is the ID you get in MoveIntent:currentHomeAddresses member selected to move from 
+  """
+  moveFromAddressId: ID!
+
+  """ The moving date new insurance should be activated """
+  movingDate: Date!
+
+  """ The number of co-insured on new address """
+  numberCoInsured: Int!
+
+  """ The number of square meters of new home """
+  squareMeters: Int!
+
+  """ Data if to move to an apartment """
+  apartment: MoveToApartmentInput
+
+  """ Data if to move to house """
+  house: MoveToHouseInput
+
+  """ Where the move was initiated from, defaults to INSURANCE when not sent 
+  """
+  source: MoveIntentSourceInput
+}
+
+enum MoveIntentSourceInput {
+  """ The regular moving flow """
+  INSURANCE
+
+  """ Redirected from the termination flow """
+  TERMINATION
+}
+
+type MoveIntentTotalCost {
+  monthlyGross: Money!
+  monthlyNet: Money!
+}
+
+type MoveMtaQuote {
+  """ Premium """
+  premium: Money!
+
+  """ Cost breakdown. Addons excluded """
+  cost: ItemCost! @deprecated(reason: "Use total cost instead.")
+
+  """ Cost breakdown. Addons included """
+  totalCost: ItemCost!
+
+  """ When new insurance (or existing insurance address change) is becoming active 
+  """
+  startDate: Date!
+
+  """ List of display items for the quote """
+  displayItems: [MoveQuoteDisplayItem!]!
+
+  """ The insurance exposure name, eg reg nbr for car, name and birthdate for cat/dog, street for home etc... 
+  """
+  exposureName: String!
+
+  """ The terms """
+  productVariant: ProductVariant!
+
+  """ The addons moved to new address for agreement """
+  addons: [MoveAddonQuote!]!
+}
+
+type MoveQuoteDisplayItem {
+  displayTitle: String!
+  displaySubtitle: String
+  displayValue: String!
+}
+
+input MoveToAddressInput {
+  """ The street to move to """
+  street: String!
+
+  """ The postal code to move to """
+  postalCode: String!
+
+  """ The city to move to """
+  city: String
+}
+
+input MoveToApartmentInput {
+  """ The subtype of new apartment """
+  subType: MoveApartmentSubType!
+
+  """ If member is student """
+  isStudent: Boolean!
+}
+
+input MoveToHouseInput {
+  """ The ancillary area of new house """
+  ancillaryArea: Int!
+
+  """ The year of construction of new house """
+  yearOfConstruction: Int!
+
+  """ Number of bathrooms in new house """
+  numberOfBathrooms: Int!
+
+  """ If new house is subleted """
+  isSubleted: Boolean!
+
+  """ Extra buildings for new house """
+  extraBuildings: [MoveExtraBuildingInput!]!
+}
+
+type Mutation {
+  registerDirectDebit2(clientContext: RegisterDirectDebitClientContext2): DirectDebitResponse2!
+  manuallyChargeMember: ManuallyChargeMemberMutationOutput!
+
+  """ Setup invoice payment method for the member. Kivra will be used as the provider if supported, else mail. 
+  """
+  paymentMethodSetupInvoicePayin: PaymentMethodSetupOutput!
+
+  """ Setup Trustly payment payin and payout method for the member. Requires member consent via redirect to Trustly URL in response.
+  """
+  paymentMethodSetupTrustly(input: PaymentMethodSetupTrustlyInput!): PaymentMethodSetupOutput!
+
+  """ Setup direct bank payout method for the member. """
+  paymentMethodSetupNordeaPayout(input: PaymentMethodSetupNordeaPayoutInput!): PaymentMethodSetupOutput!
+
+  """ Setup Swish payout method for the member. """
+  paymentMethodSetupSwishPayout(input: PaymentMethodSetupSwishInput!): PaymentMethodSetupOutput!
+
+  """ Setup Swish payin method for the member. Requires member consent in Swish app. 
+  """
+  paymentMethodSetupSwishPayin: PaymentMethodSetupOutput!
+
+  """ Revoke and disconnect an ACTIVE payment method """
+  paymentMethodRemoveMethod(provider: MemberPaymentProvider!): UserError
+
+  """
+  A member can have multiple ACTIVE payment methods where one of those is default. This mutation changes the
+  members default payment method for charging to any of his/hers other active payment methods.
+  """
+  paymentMethodSetDefaultPayin(provider: MemberPaymentProvider!): UserError
+
+  """
+  A member can have multiple ACTIVE payment methods where one of those is default. This mutation changes the
+  members default payment method for payouts to any of his/hers other active payment methods.
+  """
+  paymentMethodSetDefaultPayout(provider: MemberPaymentProvider!): UserError
+
+  """
+  Start a conversation. This is effectively creating one, but with two slight differences from a regular
+  "create something"-mutation:
+  - It lets the clients inject the ID of the conversation, which is useful for the implementation for some clients
+  - It is idempotent, so starting it again will simply return the old one unchanged
+  """
+  conversationStart(input: ConversationStartInput!): Conversation!
+  conversationSendMessage(input: ConversationSendMessageInput!): ChatMessageMutationOutput!
+
+  """Stop showing cross sales in a conversation, for good. Idempotent."""
+  conversationHideCrossSales(id: UUID!): Conversation!
+  claimAcknowledgeClosedStatus(id: ID!): ClaimMutationOutput
+  claimSubmitRating(claimId: ID!, rating: Int!, comment: String): ClaimMutationOutput
+  claimDismissRating(claimId: ID!): ClaimMutationOutput
+
+  """The value is "true" or "false"."""
+  claimFollowupAnswerBinary(followupId: ID!, questionId: ID!, value: String!): ClaimFollowupOutput!
+
+  """A typed answer to a free-text question."""
+  claimFollowupAnswerFreeText(followupId: ID!, questionId: ID!, text: String!): ClaimFollowupOutput!
+
+  """
+  A spoken answer to a free-text question; audioFileId comes from the upload endpoint.
+  """
+  claimFollowupAnswerAudio(followupId: ID!, questionId: ID!, audioFileId: ID!): ClaimFollowupOutput!
+
+  """The value is a date as yyyy-MM-dd."""
+  claimFollowupAnswerDate(followupId: ID!, questionId: ID!, value: String!): ClaimFollowupOutput!
+
+  """The value is a whole number."""
+  claimFollowupAnswerNumber(followupId: ID!, questionId: ID!, value: String!): ClaimFollowupOutput!
+  claimFollowupAnswerPhoneNumber(followupId: ID!, questionId: ID!, value: String!): ClaimFollowupOutput!
+
+  """
+  The files to keep as the answer; the ids come from the upload endpoint.
+  """
+  claimFollowupAnswerFileUpload(followupId: ID!, questionId: ID!, fileIds: [ID!]!): ClaimFollowupOutput!
+
+  """
+  The member cannot answer this question; the comment says why and may be left out.
+  """
+  claimFollowupCantAnswer(followupId: ID!, questionId: ID!, comment: String): ClaimFollowupOutput!
+
+  """
+  Completes the follow-up and copies answered files to the claim. Refused while any question is TODO. Calling it again returns the follow-up unchanged.
+  """
+  claimFollowupSend(followupId: ID!): ClaimFollowupOutput!
+
+  """Create or (reuse and existing) unsubmitted claim intent."""
+  claimIntentStart(input: ClaimIntentStartInput): ClaimIntent!
+
+  """
+  Skip this step, proceeding to the next without submitting a response for it.
+  
+  Should only be called if the step is marked as `isSkippable: true`.
+  """
+  claimIntentSkipStep(stepId: ID!): ClaimIntentMutationOutput!
+
+  """
+  Regret this step, rewinding the intent back to having the current step be a copy of
+  the one referenced as `stepId` (but with a new id).
+  
+  Should only be called if the step is marked as `isRegrettable: true`.
+  """
+  claimIntentRegretStep(stepId: ID!): ClaimIntentMutationOutput!
+
+  """
+  Delete a draft claim intent from the member's perspective (a soft delete) so it is no longer returned by `resumableClaimIntent`.
+  """
+  claimIntentDeleteDraft(id: ID!): Boolean!
+
+  """Submit a step containing a `ClaimIntentStepContentForm`."""
+  claimIntentSubmitForm(input: ClaimIntentSubmitFormInput!): ClaimIntentMutationOutput!
+
+  """Submit a step containing a `ClaimIntentStepContentSelect`."""
+  claimIntentSubmitSelect(input: ClaimIntentSubmitSelectInput!): ClaimIntentMutationOutput!
+
+  """Submit a step containing a `ClaimIntentStepContentAudioRecording`."""
+  claimIntentSubmitAudio(input: ClaimIntentSubmitAudioInput!): ClaimIntentMutationOutput!
+
+  """Submit a step containing a `ClaimIntentStepContentFileUpload`."""
+  claimIntentSubmitFileUpload(input: ClaimIntentSubmitFileUploadInput!): ClaimIntentMutationOutput!
+
+  """Submit a step containing a `ClaimIntentStepContentTask`."""
+  claimIntentSubmitTask(input: ClaimIntentSubmitTaskInput!): ClaimIntentMutationOutput!
+
+  """
+  Acknowledge a step containing a `ClaimIntentStepContentInformation`, continuing the flow.
+  """
+  claimIntentSubmitInformation(input: ClaimIntentSubmitInformationInput!): ClaimIntentMutationOutput!
+
+  """Submit a step containing a `ClaimIntentStepContentSummary`."""
+  claimIntentSubmitSummary(input: ClaimIntentSubmitSummaryInput!): ClaimIntentMutationOutput!
+
+  """
+  This is a re-implementation of the existing Mutation.externalInsurnaceProvider.initiateIframeDataCollection
+  mutation, as the old one uses an unsupported resolver design (nested/namespaced mutations).
+  """
+  insurelyInitiateIframeDataCollection(input: InsurelyInitiateIframeDataCollectionInput!): InsurelyInitiateIframeDataCollectionOutput!
+  memberUpdatePhoneNumber(input: MemberUpdatePhoneNumberInput!): MemberMutationOutput!
+  memberUpdateEmail(input: MemberUpdateEmailInput!): MemberMutationOutput!
+  memberUpdateLanguage(input: MemberUpdateLanguageInput!): MemberMutationOutput!
+  memberDeletionRequest: UserError
+  memberUpdateSubscriptionPreference(subscribe: Boolean): UserError
+  memberLogDevice(input: MemberLogDeviceInput!): UserError
+
+  """
+  Mutation that updates member email and phone number, or confirms them if they have not changed.
+  """
+  memberUpdateContactInfo(input: MemberUpdateContactInfoInput!): MemberMutationOutput!
+  memberUpdateEurobonusNumber(input: MemberUpdateEurobonusNumberInput!): MemberMutationOutput!
+
+  """
+  Register a push-notification token to customer.io (which calls it a "Device").
+  """
+  memberDeviceRegister(input: MemberDeviceRegisterInput!): Boolean!
+  flowClaimStart(input: FlowClaimStartInput!, context: FlowContext): Flow!
+  flowClaimConfirmEmergencyNext(input: FlowClaimConfirmEmergencyInput!, context: FlowContext): Flow!
+  flowClaimPhoneNumberNext(input: FlowClaimPhoneNumberInput!, context: FlowContext!): Flow!
+  flowClaimDateOfOccurrenceNext(input: FlowClaimDateOfOccurrenceInput!, context: FlowContext!): Flow!
+  flowClaimContractSelectNext(input: FlowClaimContractSelectInput!, context: FlowContext!): Flow!
+  flowClaimPersonSelectNext(input: FlowClaimPersonSelectInput!, context: FlowContext!): Flow!
+  flowClaimLocationNext(input: FlowClaimLocationInput!, context: FlowContext!): Flow!
+  flowClaimDateOfOccurrencePlusLocationNext(input: FlowClaimDateOfOccurrencePlusLocationInput!, context: FlowContext!): Flow!
+  flowClaimAudioRecordingNext(input: FlowClaimAudioRecordingInput!, context: FlowContext!): Flow!
+  flowClaimFileUploadNext(input: FlowClaimFileUploadInput!, context: FlowContext!): Flow!
+  flowClaimSingleItemNext(input: FlowClaimSingleItemInput!, context: FlowContext!): Flow!
+  flowClaimSummaryNext(input: FlowClaimSummaryInput!, context: FlowContext!): Flow!
+  flowClaimSingleItemCheckoutNext(input: FlowClaimSingleItemCheckoutInput!, context: FlowContext!): Flow!
+  flowTerminationStart(input: FlowTerminationStartInput!, context: FlowContext): Flow! @deprecated(reason: "Use Query.terminationSurvey instead")
+  flowTerminationDateNext(input: FlowTerminationDateInput!, context: FlowContext!): Flow! @deprecated(reason: "Use Query.terminationSurvey instead")
+  flowTerminationDeletionNext(input: FlowTerminationDeletionInput, context: FlowContext!): Flow! @deprecated(reason: "Use Query.terminationSurvey instead")
+  flowTerminationSurveyNext(input: FlowTerminationSurveyInput!, context: FlowContext!): Flow! @deprecated(reason: "Use Query.terminationSurvey instead")
+  flowTerminationCarAutoDecomNext(input: FlowTerminationCarAutoDecomInput!, context: FlowContext!): Flow! @deprecated(reason: "Use Query.terminationSurvey instead")
+  travelCertificateCreate(input: TravelCertificateCreateInput!): TravelCertificate!
+  greenCardCreate(input: GreenCardCreateInput!): GreenCardOutput!
+
+  """
+  The document includes details of the member’s home insurance,
+  such as address, coverage duration, payment information, co-insured parties,
+  and other relevant information for various purposes.
+  """
+  insuranceEvidenceCreate(input: InsuranceEvidenceInput!): InsuranceEvidenceOutput!
+
+  """
+  Update the personal invite code for the current member.
+  
+  This can be personalised to take the original, rather random code like 'OWID23KS' and turn it into
+  something more appealing like 'COWABUNGA'.
+  """
+  memberReferralInformationCodeUpdate(code: String!): MemberReferralInformationMutationOutput!
+
+  """
+  Create a `ShopSession`. The `input.countryCode` value will have implications on the behaviour of the session
+  in terms of what products can be bought using it and underlying integrations.
+  """
+  shopSessionCreate(input: ShopSessionCreateInput!): ShopSession!
+
+  """
+  Create partner-specific `ShopSession`.  Validates partnerName and may provide partner-specific behaviour.
+  """
+  shopSessionCreatePartner(input: ShopSessionCreatePartnerInput): ShopSession!
+
+  """
+  Set the external insurer ID (value of `ExternalInsurer.id`) for this price intent.
+  
+  Mostly used for helping the user with cancellation/switching.
+  """
+  priceIntentExternalInsurerUpdate(priceIntentId: UUID!, externalInsurerId: ID): PriceIntentMutationOutput!
+
+  """
+  Update the 'cancellation requested' value of the given offers. True means that the user wants us
+  to help them with switching/cancellation, and false means that they don't.
+  """
+  productOffersCancellationRequestedUpdate(productOfferIds: [UUID!]!, requested: Boolean!): ProductOffersMutationOutput!
+
+  """
+  Called to save insurance recommendation form and save recommendation email.
+  """
+  insuranceGuide(input: InsuranceGuideInput!): InsuranceGuideOutput!
+
+  """
+  Create a `PriceIntent`.
+  
+  The `input.productName` has to be the name of a product among the ones listed at `Query.availableProducts`. The
+  choice of product also affects which data will be needed for the intent to be confirmed and to produce offers.
+  """
+  priceIntentCreate(input: PriceIntentCreateInput!): PriceIntent!
+
+  """
+  Update the raw insurance-related data for this `PriceIntent`. This data is mostly related to the insured object
+  itself, and not the "holder" of the insurance.
+  """
+  priceIntentDataUpdate(priceIntentId: UUID!, data: PricingFormData!, applySuggestedData: Boolean): PriceIntentMutationOutput!
+
+  """
+  Associate a specific Insurely `dataCollectionId` from lookup-service with this PriceIntent.
+  """
+  priceIntentInsurelyUpdate(priceIntentId: UUID!, dataCollectionId: String): PriceIntentMutationOutput!
+
+  """
+  Confirm this PriceIntent, which will use the current data (and likely `ShopSession.customer`) to generate
+  `ProductOffers` that can be added to the cart.
+  
+  Optional `attribution` is merged field-by-field over `ShopSession.attribution` for this confirm only (quotes and
+  `PriceIntentConfirmed` events use the merged result).
+  """
+  priceIntentConfirm(priceIntentId: UUID!, attribution: PriceIntentConfirmAttributionInput, generateRecommendations: Boolean): PriceIntentMutationOutput!
+
+  """
+  Change the start date of the given `ProductOffer`s by their ID.
+  
+  This is used because it's common to want to change the start date AFTER getting the offer.
+  """
+  productOffersStartDateUpdate(productOfferIds: [UUID!]!, startDate: Date!): ProductOffersMutationOutput!
+
+  """
+  Patch the employment type onto the underwriter quote(s) backing the given Payment Protection
+  `ProductOffer`s, and persist it onto each offer's `priceIntentData` snapshot so it round-trips to clients.
+  
+  Employment type is not a pricing input, so this patches the existing quote (no re-quote) and leaves cost
+  unchanged. Ineligible type (`UNEMPLOYED`) is rejected by underwriter and surface as an `userError`.
+  """
+  productOffersEmploymentTypeUpdate(productOfferIds: [UUID!]!, employmentType: EmploymentType!): ProductOffersMutationOutput!
+
+  """
+  Overwrite the selected addon state for the given `productOfferId`.
+  
+  For instance:
+  - sending `addonIds = ["abc"]` will select exactly the addon with ID "abc", and no others
+  - sending `addonIds = []` will unselect all addons
+  """
+  productOfferAddonsSelect(productOfferId: UUID!, addonIds: [UUID!]!): ProductOffersMutationOutput!
+
+  """
+  Reprice an existing product offer with updated data. Merges the provided data with the offer's
+  existing `priceIntentData`, creates a new underwriter quote matching the original variant,
+  and replaces the offer.
+  
+  Useful for recommendation offers that don't have a `priceIntentId` and therefore can't use the
+  normal `priceIntentDataUpdate` + `priceIntentConfirm` flow.
+  """
+  productOfferReprice(offerId: UUID!, data: PricingFormData!): ProductOffersMutationOutput!
+
+  """Mark a young pet guide story as read for a specific member."""
+  puppyGuideEngagement(engagement: PuppyEngagementInput!): PuppyGuideStoryMutationOutput!
+
+  """
+  Update the customer of the shop session. Only non-null fields will be changed.
+  Can trigger automatic lookup of other information.
+  
+  The session can be placed in a "point of no return" state where it is no longer legal to update the customer,
+  which will generate errors.
+  """
+  shopSessionCustomerUpdate(input: ShopSessionCustomerUpdateInput!): ShopSessionMutationOutput!
+
+  """Add a list of `ProductOffer`s by their ID to the cart."""
+  shopSessionCartEntriesAdd(input: ShopSessionCartEntriesAddInput): ShopSessionMutationOutput!
+
+  """Remove a list of `ProductOffer`s by their ID from the cart."""
+  shopSessionCartEntriesRemove(input: ShopSessionCartEntriesRemoveInput): ShopSessionMutationOutput!
+
+  """
+  Try to attach a campaign with the given code to the cart. Returns a `userError` value if the code is invalid.
+  """
+  shopSessionCartCampaignRedeem(input: ShopSessionCartCampaignRedeemInput!): ShopSessionMutationOutput!
+
+  """Remove the given campaign from the cart."""
+  shopSessionCartCampaignUnredeem(input: ShopSessionCartCampaignUnredeemInput!): ShopSessionMutationOutput!
+
+  """Update cookie consent given during the shop session."""
+  shopSessionCookieConsentUpdate(input: ShopSessionCookieConsentUpdateInput!): ShopSessionMutationOutput!
+
+  """
+  Begin signing the session, with the ultimate goal of creating insurances in our system, and possibly
+  also creating a new Member.
+  
+  Signing is an asynchronous process, where the client must poll using `Query.shopSessionSigning` and follow
+  the state changes. Some signing requires external work for the user, such as Swedish BankID signing.
+  
+  `useBankIdSandbox` defaults to false, and is only honoured where auth has the BankID sandbox enabled,
+  which is staging - asking for it anywhere else is not an error, you just get a real BankID.
+  """
+  shopSessionStartSign(shopSessionId: UUID!, useBankIdSandbox: Boolean! = false): ShopSessionSigningMutationOutput!
+
+  """
+  Send in the expiry date of current insurance from switcher company, so that we can activate our
+  insurance the day after.
+  """
+  switcherCaseComplete(id: UUID!, currentExpiryDate: Date!): SwitcherCaseMutationOutput!
+
+  """ Initiate a Move intent """
+  moveIntentCreate: MoveIntentMutationOutput!
+
+  """ Request move """
+  moveIntentRequest(intentId: ID!, input: MoveIntentRequestInput!): MoveIntentMutationOutput!
+
+  """ Accept move, for V2_TIERS_AND_DEDUCTIBLES API the homeQuoteId is required 
+  """
+  moveIntentCommit(intentId: ID!, homeQuoteId: ID, removedAddons: [ID!]): MoveIntentMutationOutput!
+
+  """ Create change tier/deductible intent """
+  changeTierDeductibleCreateIntent(input: ChangeTierDeductibleCreateIntentInput!): ChangeTierDeductibleCreateIntentOutput!
+
+  """ Accept quote """
+  changeTierDeductibleCommitIntent(input: ChangeTierDeductibleCommitIntentInput!): ChangeTierDeductibleCommitIntentOutput!
+
+  """
+  Withdraws from the contract: an active contract is terminated on the date given by `ContractWithdrawal.action`,
+  a contract that has not started yet is deleted.
+  """
+  withdrawContract(contractId: UUID!): TerminationFlowContractMutationOutput!
+
+  """Send a batch of events to the EventTrackingService"""
+  sendEventBatch(inputList: [EventInput!]!): [ID!]!
+
+  """
+  Called to change the co-insured for a contract, returns a generic output containing an intent for the change.
+  The id of the intent is used in the midtermChangeIntentCommit mutation to realize the new co-insured.
+  """
+  midtermChangeIntentCreate(contractId: ID!, input: MidtermChangeIntentCreateInput!): MidtermChangeIntentMutationOutput!
+
+  """
+  Commits the midterm change and creates a new agreement for it, takes id of the intent
+  """
+  midtermChangeIntentCommit(intentId: ID!): MidtermChangeIntentMutationOutput!
+
+  """
+  Called to change the Pet-Id of a cat/dog contract. Creates a midterm change without price change and commits it.
+  """
+  midtermChangePetId(contractId: ID!, petId: String!): MidtermChangePetIdOutput!
+
+  """Call this to confirm removal of selected addon(s)."""
+  addonRemoveConfirm(contractId: ID!, addonIds: [ID!]!): UserError
+  terminateContract(input: TerminationFlowTerminateContractInput!): TerminationFlowContractMutationOutput!
+  deleteContract(input: TerminationFlowDeleteContractInput!): TerminationFlowContractMutationOutput!
+
+  """
+  Call this to get addon quotes with price etc to show in the offer page.
+  Call this when starting the add/upgrade addon flow.
+  """
+  addonGenerateOffer(contractId: ID!): AddonOfferOutput!
+
+  """Call this to accept an addon offer and activate selected addon(s)."""
+  addonActivateOffer(quoteId: ID!, selectedAddonIds: [ID!]!): AddonActivationOutput!
+
+  """
+  Call this to get addon quotes with price etc to show in the offer page.
+  Call this when member clicks on the "See price" button in the Travel Addon Upsell banner.
+  """
+  upsellTravelAddonOffer(contractId: ID!): UpsellTravelAddonOfferOutput!
+
+  """Call this to accept an addon offer and activate addon."""
+  upsellTravelAddonActivate(quoteId: ID!, addonId: ID!): UpsellTravelAddonActivationOutput!
+}
+
+type PartnerClaim {
+  id: ID!
+  externalId: String!
+  exposureDisplayName: String
+  status: ClaimStatus
+  submittedAt: Date
+  payoutAmount: Money
+  associatedTypeOfContract: String
+  claimType: String
+  handlerEmail: String
+  displayItems: [ClaimDisplayItem!]!
+
+  """
+  Terms & conditions for the claim found using claims contractId and dateOfOccurrence, otherwise null.
+  """
+  productVariant: ProductVariant
+}
+
+type PartnerData {
+  sas: SasPartnerData
+}
+
+type PartnerWidgetTrial {
+  trialContract: TrialContract!
+}
+
+type PaymentMethodBankAccountDetails {
+  """ The bank account reference - e.g. clearing number + account number. """
+  account: String!
+
+  """ The name of the bank - e.g. Nordea, SEB, Handelsbanken. """
+  bank: String!
+}
+
+union PaymentMethodDetails = PaymentMethodInvoiceDetails | PaymentMethodSwishDetails | PaymentMethodBankAccountDetails
+
+enum PaymentMethodInvoiceDelivery {
+  KIVRA
+  MAIL
+}
+
+type PaymentMethodInvoiceDetails {
+  """ How email is delivered - e.g. Kivra or mail. """
+  delivery: PaymentMethodInvoiceDelivery!
+
+  """ The email address where the invoice is sent in case delivery is set to MAIL. 
+  """
+  email: String
+}
+
+input PaymentMethodSetupNordeaPayoutInput {
+  """ The account number for member's bank account. """
+  accountNumber: String!
+}
+
+type PaymentMethodSetupOutput {
+  """ The status of the setup process. If FAILED the reason for failure can be found in the `error` field. 
+  """
+  status: PaymentMethodSetupStatus!
+
+  """ The order id for the payment method setup order if SUCCESSFUL. """
+  orderId: ID
+
+  """ Url to redirect the member to if any. """
+  url: String
+
+  """ An error message. Only sat if the setup process failed. """
+  error: UserError
+}
+
+enum PaymentMethodSetupStatus {
+  """ The payment method setup process is completed and the payment method is ready to use. 
+  """
+  ACTIVE
+
+  """ The payment method setup process is still ongoing. """
+  PENDING
+
+  """ The payment method setup process has failed. """
+  FAILED
+}
+
+type PaymentMethodSetupStatusOutput {
+  """ The status of the setup process. If FAILED the reason for failure can be found in the `error` field. 
+  """
+  status: PaymentMethodSetupStatus!
+
+  """ An error message. Only sat if the setup process failed. """
+  error: UserError
+}
+
+input PaymentMethodSetupSwishInput {
+  """ The Swish mobile number to use for payout or payin. """
+  phoneNumber: String!
+}
+
+input PaymentMethodSetupTrustlyInput {
+  """ The URL to redirect the member back to after a successful setup after Trustly onboarding. 
+  """
+  successUrl: String!
+
+  """ The URL to redirect the member back to after a failed setup after Trustly onboarding. 
+  """
+  failureUrl: String!
+}
+
+type PaymentMethodSwishDetails {
+  """ The Swish phone number. """
+  phoneNumber: String!
+}
+
+"""
+A pending contract is a proto-contract that has yet to become a fully fledged insurance. It usually means it is meant
+to be activated when an existing external insurance has been cancelled (switching).
+
+It is split into its own type, because they are not "real" insurances until they become active ones.
+"""
+type PendingContract {
+  id: UUID!
+
+  """Calculated based on the pending agreement"""
+  cost: ItemCost! @deprecated(reason: "Use itemCost instead")
+
+  """Calculated based on the pending agreement"""
+  itemCost: ItemCost
+  discountsDetails: ContractDiscountDetails!
+
+  """Same as `Contract.exposureDisplayName`."""
+  exposureDisplayName: String!
+
+  """Same as `Contract.exposureDisplayNameShort`."""
+  exposureDisplayNameShort: String!
+
+  """Same as `Contract.currentAgreement.premium` - price with addons."""
+  premium: Money!
+
+  """Same as `Contract.currentAgreement.basePremium`."""
+  basePremium: Money!
+
+  """Same as `Contract.currentAgreement.productVariant`."""
+  productVariant: ProductVariant!
+
+  """Same as `Contract.currentAgreement.displayItems`."""
+  displayItems(options: DisplayItemOptions = null): [AgreementDisplayItem!]!
+
+  """
+  A value indicating whether Hedvig will help out with the cancellation of the member's existing insurance (true)
+  or if the member have to cancel it themselves and get back to us with a requested start date (false).
+  """
+  externalInsuranceCancellationHandledByHedvig: Boolean!
+
+  """Whether or not this contract can be terminated by user"""
+  supportsTermination: Boolean!
+
+  """
+  Whether or not this contract can still be withdrawn from (cancelled with right of withdrawal): it was created
+  within the last 14 days, the member can terminate it, it hasn't ended yet and it wasn't already withdrawn.
+  """
+  supportsWithdrawal: Boolean!
+
+  """List of addons on the agreement."""
+  addons: [Addon!]!
+
+  """List of available addons for the contract."""
+  existingAddons: [ContractAddon!]!
+
+  """List of available addons for the contract."""
+  availableAddons: [AvailableAddon!]!
+}
+
+type Peril {
+  id: ID!
+  title: String!
+  description: String!
+  shortDescription: String!
+  info: String! @deprecated(reason: "Scheduled for removal, no longer used")
+  covered: [String!]!
+  exceptions: [String!]! @deprecated(reason: "Scheduled for removal, no longer used")
+  colorCode: String
+}
+
+type PersonalInformation {
+  firstName: String!
+  lastName: String!
+  streetAddress: String!
+  postalNumber: String!
+  city: String!
+}
+
+input PersonalInformationInput {
+  personalNumber: String!
+}
+
+type PriceIntent {
+  """The id of the price intent."""
+  id: UUID!
+
+  """The product associated to this price intent"""
+  product: Product!
+
+  """
+  UI-safe masked form data. PII fields (street, zipCode, city) are always masked.
+  """
+  data: PricingFormData!
+
+  """
+  Masked, uncommitted form data from automatic lookup (e.g. SPAR address, trial data). PII fields are masked the same way as 'data'.
+  """
+  suggestedData: PricingFormData!
+
+  """
+  The resulting product offers generated by inputting data and confirming the intent.
+  """
+  offers: [ProductOffer!]!
+
+  """
+  When there are offers, pick a suitable default one.  Used in CRM where we want to present single offer per price intent
+  """
+  defaultOffer: ProductOffer
+
+  """The person's current insurance company"""
+  externalInsurer: ExternalInsurer
+  insurely: PriceIntentInsurely
+
+  """
+  Optional notifications related to priceIntent. Examples: cancellation advice regarding current insurance, note about car not being currently owned by customer
+  """
+  notifications: [PriceIntentNotification!]
+
+  """The minimum start date of the price intent."""
+  minStartDate: Date @deprecated(reason: "Use ProductOffer.minStartDate instead")
+
+  """
+  When 'true' it means user has gone trough Insurely flow with that price intent
+  """
+  hasCollectedInsurelyData: Boolean!
+
+  """
+  List of external insurances fetched via Insurely that correspond to products Hedvig offers.
+  Null when no Insurely data collection has been associated with this price intent.
+  """
+  fetchedExternalInsurances: [FetchedExternalInsurance!]
+
+  """
+  When 'true' all required form data has been provided and the price intent can be confirmed.
+  """
+  isReadyToConfirm: Boolean!
+}
+
+enum PriceIntentAnimal {
+  CAT
+  DOG
+}
+
+type PriceIntentAnimalBreed {
+  id: ID!
+  displayName: String!
+  isMixedBreed: Boolean!
+}
+
+"""
+Attribution values to apply when confirming a PriceIntent.
+
+Provided fields override the ShopSession attribution for this confirmation only.
+"""
+input PriceIntentConfirmAttributionInput {
+  """
+  Party credited for originating the flow, such as a partner, Hedvig, or marketing source.
+  """
+  attributedTo: String
+
+  """Channel or surface where the flow was initiated."""
+  initiatedFrom: String
+
+  """High-level business flow used for attribution and analytics."""
+  userFlow: String
+
+  """More specific source within the user flow, when applicable."""
+  flowSource: String
+
+  """Experiment variants active when the price intent was confirmed."""
+  experiments: [ShopSessionExperimentInput!]
+
+  """
+  Additional attribution metadata passed through for analytics integrations.
+  """
+  trackingData: JSON
+}
+
+input PriceIntentCreateInput {
+  shopSessionId: UUID!
+
+  """
+  The human readable, logical name that identifies the product. I.e. `SE_APARTMENT_BRF` or similar.
+  """
+  productName: String!
+}
+
+input PriceIntentFilters {
+  uniqueConfirmed: Boolean
+}
+
+type PriceIntentInsurely {
+  configName: ID!
+  partner: ID!
+}
+
+type PriceIntentMutationOutput {
+  priceIntent: PriceIntent
+  userError: UserError
+}
+
+type PriceIntentNotification {
+  """Localized text to be shown to a user"""
+  message: String!
+
+  """Type of notification. Hints how to present the message"""
+  type: PriceIntentNotificationType!
+}
+
+enum PriceIntentNotificationType {
+  INFO
+  NOTICE
+  WARNING
+}
+
+"""
+The raw insurance-related data that can be given to a `PriceIntent` in order to generate offers.
+This data is mostly related to the insured object itself, and not the "holder" of the insurance.
+
+Examples of common fields:
+- `street`
+- `zipCode`
+- `registrationNumber` (car)
+
+Examples of fields not found here:
+- `firstName` (see: `ShopSession.customer`)
+- `email` (see: `ShopSession.customer`)
+"""
+scalar PricingFormData
+
+"""
+A `Product` is a data type representing a group of insurances that share certain characteristics and are packaged
+together from the user perspective as a single entry on the store.
+
+The user will view it and think of it as a specific insurance, but under the hood it can be ultimately translated
+into different `ProductVariant`s and ultimately different specific insurances depending on the data sent in
+by the user in the `PriceIntent`.
+"""
+type Product {
+  id: ID!
+
+  """A unique, human readable, identifier of the product"""
+  name: String!
+
+  """
+  Return all the possible `ProductVariants` that can come out of this Product
+  """
+  variants: [ProductVariant!]!
+
+  """Return all the possible `AddonVariants` available for this Product"""
+  addonVariants: [AddonVariant!]!
+
+  """Localized name of the product in short form."""
+  displayNameShort: String!
+
+  """Localized name of the product in long form."""
+  displayNameFull: String!
+
+  """Localized name of the product category in short form."""
+  categoryDisplayNameShort: String
+
+  """Localized tagline of the product."""
+  tagline: String!
+
+  """
+  Localized tagline of the product to be used during purchase flow. This gives editors
+  a couple of tagline options to choose for.
+  """
+  purchaseFlowTagline: String!
+
+  """The pillow image asset associated with this product."""
+  pillowImage: StoryblokImageAsset!
+
+  """The featured image asset associated with this product."""
+  featuredImage: StoryblokImageAsset
+
+  """URL path of product detail page."""
+  pageLink: String!
+
+  """URL path of price calculator page."""
+  priceCalculatorPageLink: String!
+
+  """URL path of product category page (if applicable)."""
+  categoryPageLink: String
+
+  """Indicates if the product can be bought multiple times or not."""
+  multiple: Boolean
+
+  """A list of the external insurers valid for this specific product."""
+  externalInsurers: [ExternalInsurer!]!
+}
+
+type ProductOffer {
+  """The id of this item, which can be used to add to cart."""
+  id: UUID!
+
+  """The product this offer is tied to."""
+  product: Product!
+
+  """The variant of product that this offer resembles."""
+  variant: ProductVariant!
+
+  """The cost of this offer"""
+  cost: ProductOfferCost!
+
+  """Exposure (insured object) summary"""
+  exposure: ProductOfferExposure!
+
+  """The start date of the insurance"""
+  startDate: Date
+
+  """
+  The earliest start date allowed for this offer, if the product constrains it.
+  """
+  minStartDate: Date
+
+  """The latest start date allowed for this offer."""
+  maxStartDate: Date!
+
+  """Information about a price match with an external insurance"""
+  priceMatch: ProductOfferPriceMatch
+
+  """
+  ID of original priceIntent. Some offers (ex. recommendations) come from other sources and don't have priceIntent
+  """
+  priceIntentId: UUID
+
+  """
+  Link to the price calculator for this offer (resumes the shop session).
+  """
+  priceCalculatorLink: String
+
+  """
+  UI-safe masked form data used to generate the offer. PII fields (street, zipCode, city) are masked when address came from registration address lookup.
+  """
+  priceIntentData: PricingFormData!
+
+  """Data for presenting offer summary"""
+  displayItems: [ProductOfferDisplayItem!]!
+
+  """The deductible description of this offer, if there is one."""
+  deductible: ProductOfferDeductible
+
+  """The insurance amount description of this offer, if there is one."""
+  insuranceAmount: ProductOfferInsuranceAmount
+
+  """
+  Unique Selling Points, a list of strings that can be shown as bullets to drill home the "buy me"-message.
+  """
+  usps: [String!]!
+
+  """All addons that have been quoted with this offer."""
+  addons: [ProductOfferAddon!]!
+
+  """Bundle discount information for a particular offer"""
+  bundleDiscount: ProductOfferBundleDiscountInfo!
+
+  """
+  Values related to cancellation/switching of their existing other insurance.
+  """
+  cancellation: ExternalInsuranceCancellation!
+}
+
+"""
+An Addon is an additional bit of coverage that can be optionally attached to a `ProductOffer`.
+
+Can be attached to an offer through `Mutation.productOfferAddonsSelect`
+"""
+type ProductOfferAddon {
+  id: UUID!
+
+  """
+  The variant of this addon product - which includes its terms and additional documents.
+  """
+  variant: AddonVariant!
+
+  """Gross cost of the addon."""
+  grossCost: Money!
+
+  """
+  A sales-oriented description of this addon. Why you should buy it, essentially.
+  """
+  description: String!
+
+  """
+  Unique Selling Points, a list of strings that can be shown as bullets to drill home the "buy me"-message.
+  """
+  usps: [String!]!
+
+  """
+  This is a end-user presentable text containing the coverage of the addon.
+  
+  This can be used to distinguish multiple similar addons with different levels of coverage,
+  such as Swedish Travel 45/60 days.
+  """
+  coverageText: String!
+
+  """
+  States whether this is attached to the offer or not, affected by `Mutation.productOfferAddonsSelect`.
+  """
+  isSelected: Boolean!
+}
+
+"""Bundle discount information for a product offer"""
+type ProductOfferBundleDiscountInfo {
+  """Whether the product is eligible for bundle discount"""
+  isEligible: Boolean!
+
+  """
+  Potential yearly savings for an offer with bundle discount. 'null' if the offer is not eligible for bundle discount
+  """
+  potentialYearlySavings: Money
+}
+
+type ProductOfferCost {
+  """The original price of the base insurance, without selected addons."""
+  baseInsuranceGross: Money!
+
+  """
+  The net price of the base insurance after discounts, without selected addons.
+  """
+  baseInsuranceNet: Money!
+
+  """
+  Price you will pay after discount for the entire offer, including selected addons.
+  """
+  net: Money!
+
+  """Original price of the entire offer, including selected addons."""
+  gross: Money!
+
+  """
+  Collection of discounts that affect an item. Referral bonuses apply to member as a whole so it will not be listed here
+  """
+  discounts: [ItemDiscount!]! @deprecated(reason: "Use 'discountsV2' instead")
+  discountsV2: [ExtendedItemDiscount!]!
+}
+
+type ProductOfferDeductible {
+  displayName: String!
+  tagline: String!
+
+  """The deductible amount in the currency's unit (e.g., SEK)"""
+  amount: Int!
+
+  """The deductible percentage, if applicable otherwise 0"""
+  percentage: Int!
+}
+
+"""Formatted and localized entry of pricing data"""
+type ProductOfferDisplayItem {
+  """Field name as represented in PricingFormData"""
+  key: String!
+
+  """
+  Field technical value.  Clients may use it to build better visual representation than text-only displayValue
+  """
+  value: JSON!
+
+  """Localized field title"""
+  displayTitle: String!
+
+  """Localized display value"""
+  displayValue: String!
+}
+
+"""Generic summary of insured object"""
+type ProductOfferExposure {
+  """Ex. 'REG 123' for car"""
+  displayNameShort: String!
+
+  """Ex. 'Fakestreet 124 * You+1' for home"""
+  displayNameFull: String!
+}
+
+type ProductOfferInsuranceAmount {
+  displayName: String!
+
+  """The insurance amount in the currency's unit (e.g., SEK)"""
+  amount: Int!
+}
+
+type ProductOfferPriceMatch {
+  externalPrice: Money!
+  externalInsurer: ExternalInsurer!
+  priceReduction: Money!
+
+  """
+  Renewal date of the external insurer's policy. Null when not provided by the external insurer.
+  """
+  renewalDate: Date
+
+  """External insurer's product name/coverage label."""
+  externalInsuranceName: String
+}
+
+type ProductOffersMutationOutput {
+  productOffers: [ProductOffer!]!
+  userError: UserError
+}
+
+"""
+A recommendation is a suggestion by the platform for a specific product that might be of interest
+to the user based on input so far.
+
+Some recommendations even have a pre-packaged `ProductOffer` that can be added to the cart immediately,
+if the user has input enough information to generate it.
+"""
+type ProductRecommendation {
+  product: Product!
+  offer: ProductOffer
+
+  """
+  External insurance data from Insurely, available even when no offer could be generated.
+  Null when no Insurely data collection is associated with the session.
+  """
+  externalInsurance: RecommendationExternalInsurance
+
+  """
+  Best-effort prefill for the product's price calculator, derived from Insurely data, for
+  product-only recommendations where no offer could be generated. Null when no usable prefill exists.
+  """
+  priceIntentData: PricingFormData
+}
+
+type ProductVariant {
+  """
+  A `ProductVariant` is identified by its terms version, which is the more technical
+  name for a unique incarnation of our insurances (products) at a point in time.
+  """
+  termsVersion: ID!
+  typeOfContract: String!
+  partner: String
+  perils: [Peril!]!
+  insurableLimits: [InsurableLimit!]!
+  documents: [InsuranceDocument!]!
+  displayName: String!
+  displayNameShort: String
+  displayNameSubtype: String!
+  displayNameTier: String
+  displayNameTierLong: String @deprecated(reason: "Use tierDescription instead")
+  tierDescription: String
+  commonClaimDescriptions: [CommonClaimDescription!]! @deprecated(reason: "Should be implemented in clients or owned by another sub-graph")
+}
+
+"""Root of coverage comparison result"""
+type ProductVariantComparison {
+  """Every column is represented by matching ProductVariant"""
+  variantColumns: [ProductVariant!]!
+
+  """Rows represent Peril-specific coverage"""
+  rows: [ProductVariantComparisonRow!]!
+}
+
+type ProductVariantComparisonCell {
+  """If peril is covered"""
+  isCovered: Boolean!
+
+  """Coverage limit if known and configured, presented as formatted text"""
+  coverageText: String
+}
+
+type ProductVariantComparisonRow {
+  """Peril title"""
+  title: String!
+
+  """Peril description"""
+  description: String!
+
+  """Coverage per tier"""
+  cells: [ProductVariantComparisonCell!]!
+
+  """Color"""
+  colorCode: String
+
+  """List of covered items for this peril"""
+  covered: [String!]!
+}
+
+type PublicImportantMessage {
+  id: ID!
+  message: String!
+  severity: ImportantMessageSeverity!
+  linkInfo: LinkInfo
+}
+
+input PuppyEngagementInput {
+  name: String!
+  rating: Int
+  opened: Boolean
+  read: Boolean
+  closed: Boolean
+}
+
+type PuppyGuide {
+  """
+  Educational content stories for dog owners. The same set is served regardless of dog age.
+  """
+  stories: [PuppyGuideStory!]
+
+  """
+  True if the member has at least one active dog contract for a dog under 2 years old.
+  Clients should use this to render the content appropriately for the audience —
+  content tailored to puppies will be a better fit when this is true.
+  [null] assumes it's not a young dog, as we do not have this info
+  """
+  forYoungDog: Boolean
+}
+
+type PuppyGuideStory {
+  """The unique name/identifier of the story."""
+  name: String!
+
+  """The display title of the story."""
+  title: String!
+
+  """The subtitle or description of the story."""
+  subtitle: String!
+
+  """The main content of the story."""
+  content: String!
+
+  """The image associated with this story."""
+  image: String!
+
+  """Categories this story belongs to."""
+  categories: [String!]!
+
+  """The date when the story was marked as read by the user."""
+  read: Boolean!
+
+  """ The user's rating of the story."""
+  rating: Int
+}
+
+type PuppyGuideStoryMutationOutput {
+  """Indicates whether the mutation was successful."""
+  success: Boolean!
+}
+
+type Query {
+  """ Returns the status of a setup method order. Returns null if no status found 
+  """
+  paymentMethodSetupStatus(orderId: ID!): PaymentMethodSetupStatusOutput
+
+  """
+  Return a conversation for a given ID.
+  
+  Note that this can return null if `Mutation.conversationStart` has not been called with this ID.
+  """
+  conversation(id: UUID!): Conversation
+  claim(id: ID!): Claim
+  partnerClaim(id: ID!): PartnerClaim
+  claimIntent(id: ID!): ClaimIntent!
+  claimIntentFormFieldSearch(input: ClaimIntentFormFieldSearchInput!): ClaimIntentFormFieldSearchOutput!
+  personalInformation(input: PersonalInformationInput!): PersonalInformation
+
+  """
+  Gets the currently authenticated member. This is the only valid way to query a `Member` type, and it is based
+  on the input Authorization header.
+  """
+  currentMember: Member!
+
+  """
+  Messages for clients that are not logged in. Needs no Authorization header.
+  """
+  publicImportantMessages: [PublicImportantMessage!]!
+  entrypointGroups(type: EntrypointType!): [EntrypointGroup!]!
+  entrypointSearch(input: EntrypointSearchInput): [Entrypoint!]!
+  shopSession(id: UUID!): ShopSession!
+  carTrial(contractId: UUID!): TrialExtension
+
+  """
+  Outcome of shopSession.  Requires authentication
+  
+  Available forever, unlike shopSession which becomes hidden some time after creation
+  """
+  shopSessionOutcome(id: UUID!): ShopSessionOutcome
+  priceIntent(id: UUID!): PriceIntent!
+  priceIntentAvailableBreeds(animal: PriceIntentAnimal!): [PriceIntentAnimalBreed!]!
+  availableProducts(partnerName: String): [Product!]!
+  product(productName: String!, partnerName: String): Product
+  shopSessionSigning(id: UUID!): ShopSessionSigning!
+  switcherCase(id: UUID!): SwitcherCase!
+  productVariant(termsVersion: ID!): ProductVariant
+
+  """
+  Compare perils and peril-specific coverage limits between base product and addon, identified by termsVersions
+  
+  Note that specific perils are different from regular product variant perils and may represent more details
+  """
+  addonComparison(baseTermsVersion: ID!, addonTermsVersion: ID!): AddonComparison!
+  addonVariant(termsVersion: ID!): AddonVariant
+
+  """
+  Compare perils and peril-specific coverage limits across tiers of a product, identified by termsVersions
+  """
+  productVariantComparison(termsVersions: [ID!]!): ProductVariantComparison!
+
+  """
+  Resolve a single contract by its ID. Requires the caller to be a member owning said contract.
+  """
+  contract(id: UUID!): Contract!
+
+  """
+  Resolve a single Trial contract by its ID. Does NOT require the caller to be a member owning said contract.
+  """
+  trialContract(id: UUID!): TrialContract!
+
+  """Cost for selected configuration of moveIntent"""
+  moveIntentCost(
+    intentId: ID!
+
+    """ Quote that specifies desired tiers and addons """
+    selectedHomeQuoteId: ID!
+
+    """ Selected addons. Requires corresponding quote to be selected as well """
+    selectedAddonIds: [ID!]!
+  ): MoveIntentCost!
+
+  """Call this to get removable addon quotes to show in the removal flow."""
+  addonRemoveStart(contractId: ID!): AddonRemoveOutput!
+
+  """Cost for selected configuration of removed addon offer"""
+  addonRemoveOfferCost(contractId: ID!, addonIds: [ID!]!): ItemCost!
+  terminationSurvey(
+    contractId: UUID!
+
+    """ Set to true when the client supports rendering redirections. When false, redirections are kept as plain sub options 
+    """
+    redirectionEnabled: Boolean! = false
+  ): TerminationFlowSurvey!
+
+  """Call this to get the cost of an addon offer for selected addon(s)."""
+  addonOfferCost(quoteId: ID!, selectedAddonIds: [ID!]!): ItemCost!
+}
+
+"""
+External insurance details used to recommend a matching Hedvig product, even when no offer has been generated yet.
+"""
+type RecommendationExternalInsurance {
+  """Display name of the external insurance product"""
+  displayName: String!
+
+  """The external insurer"""
+  insurer: ExternalInsurer!
+
+  """Monthly price of the external insurance. Null if not available."""
+  price: Money
+
+  """Insured object (e.g. address, registration number, pet name)"""
+  insuredObject: String
+
+  """Renewal date of the external policy. Null when not provided."""
+  renewalDate: Date
+
+  """Insurely data collection ID"""
+  dataCollectionId: String!
+}
+
+input RecommendationInput {
+  productId: String!
+  name: String!
+  tier: String
+  productPageUrl: String!
+  priceCalculatorUrl: String!
+}
+
+"""
+A recommendation to add an addon to an existing contract. The button opens the addon flow via an app deep link.
+"""
+type RecommendedAddonCrossSell {
+  id: ID!
+  title: String!
+  description: String!
+  buttonText: String!
+
+  """App deep link to the addon flow for this contract"""
+  deepLink: String!
+  pillowImageSmall: StoryblokImageAsset!
+  pillowImageLarge: StoryblokImageAsset!
+
+  """
+  Optional banner text shown above the card; clients fall back to a default when null
+  """
+  bannerText: String
+
+  """Benefit rows shown as a checkmark list; empty when none"""
+  benefits: [String!]!
+}
+
+type RecommendedCrossSell {
+  crossSell: CrossSell!
+  bannerText: String!
+  discountText: String
+  buttonText: String!
+  buttonDescription: String!
+  numberOfEligibleContracts: Int!
+  discountPercent: Int
+  backgroundPillowImages: RecommendedCrossSellBackgroundPillowImages
+}
+
+type RecommendedCrossSellBackgroundPillowImages {
+  leftImage: StoryblokImageAsset!
+  rightImage: StoryblokImageAsset!
+}
+
+enum RedeemedCampaignTypeV2 {
+  REFERRAL
+  CAMPAIGN
+}
+
+"""A type describing a redeemed campaign - v2"""
+type RedeemedCampaignV2 {
+  id: ID!
+
+  """The code the user input to attach this campaign."""
+  campaignCode: String!
+
+  """
+  REFERRAL (you were invited by a friend) or CAMPAIGN (this is some kind of limited discount or similar)
+  """
+  type: RedeemedCampaignTypeV2!
+
+  """A user-readable explanation of this campaign."""
+  description: String!
+
+  """
+  User readable amount to be discounted. We can only know that for Referral discounts.
+  """
+  displayValue: String
+
+  """
+  Expiration date of this campaign, this is non-null if the following is true:
+  - It is a kind of campaign that has an expiry (i.e. NOT a referral)
+  - It has been successfully redeemed by a signed member (i.e. not only in a ShopSession)
+  """
+  activeUntil: Date
+}
+
+input RegisterDirectDebitClientContext2 {
+  successUrl: String!
+  failureUrl: String!
+}
+
+type SasPartnerData {
+  eligible: Boolean!
+  eurobonusNumber: String
+}
+
+type ShopSession {
+  id: UUID!
+
+  """The country this session was created with."""
+  countryCode: CountryCode!
+
+  """The currency associated with the country of the session."""
+  currencyCode: CurrencyCode!
+
+  """Creation timestamp."""
+  created: DateTime!
+
+  """Product recommendations for the member (this field is authenticated)."""
+  recommendations: [ProductRecommendation!]!
+
+  """The full list of created price intents in this session"""
+  priceIntents(filters: PriceIntentFilters): [PriceIntent!]!
+
+  """Website URLs for API operations on this session"""
+  urls: ShopSessionUrls!
+
+  """
+  The Cart value of this shop session, carrying offers currently awaiting checkout.
+  """
+  cart: Cart!
+
+  """
+  Display-ready summary of this session for surfacing it in member-facing lists
+  (e.g. the Hedvig mobile app's home screen).
+  """
+  display: ShopSessionDisplay!
+
+  """The outcome of a signed shop-session. Requires authentication."""
+  outcome: ShopSessionOutcome
+
+  """
+  The customer value of the session. Can be updated through a mutation.
+  
+  The initial value is:
+  - null if the session was created without authentication
+  - non-null if the session was created as a logged in member
+  """
+  customer: ShopSessionCustomer
+
+  """
+  Indicates when this shop session was signed successfully. Not set if signing attempts fail.
+  """
+  signedAt: DateTime!
+  partnerName: String
+
+  """
+  Trial-specific info for trial insurances supported in widget flows (no Car Trials, for example)
+  """
+  partnerWidgetTrial: PartnerWidgetTrial
+}
+
+"""
+Attribution tracking for shop sessions.
+
+Use this to track where the user came from, what initiated their session, and additional
+conversion source data. This data is used for analytics and understanding customer acquisition
+channels.
+"""
+input ShopSessionAttributionInput {
+  """
+  Partner/source this session is attributed to.
+  - Examples: "SEB", "AVY", "COMPRICER", "ZMARTA".
+  """
+  attributedTo: String
+
+  """
+  Platform or mechanism where the session started.
+  - Examples: "CROSS_SALE", "HOPE", "COMPARISON_API",
+  """
+  initiatedFrom: String
+
+  """
+  Differentiates between app screens and widget flows (e.g., "SMART_X_SELL")
+  """
+  userFlow: String
+
+  """
+  Differentiates between app screens and widget flows (e.g., "MOVING_FLOW")
+  """
+  flowSource: String
+
+  """A/B testing experiments"""
+  experiments: [ShopSessionExperimentInput!]
+
+  """"""
+  trackingData: JSON
+
+  """
+  The Vertex recommendation instance that led the member here (cross-sell arm only).
+  Joins cross-sell funnel events to one scoring computation.
+  """
+  recommendationInstanceId: String
+}
+
+input ShopSessionCartCampaignRedeemInput {
+  shopSessionId: UUID!
+  code: String!
+}
+
+input ShopSessionCartCampaignUnredeemInput {
+  shopSessionId: UUID!
+  campaignId: String!
+}
+
+input ShopSessionCartEntriesAddInput {
+  shopSessionId: UUID!
+  offerIds: [UUID!]!
+}
+
+input ShopSessionCartEntriesRemoveInput {
+  shopSessionId: UUID!
+  offerIds: [UUID!]!
+}
+
+input ShopSessionCookieConsentUpdateInput {
+  shopSessionId: UUID!
+  provider: String!
+  preferences: [String!]!
+}
+
+input ShopSessionCreateInput {
+  countryCode: CountryCode!
+  attribution: ShopSessionAttributionInput
+}
+
+input ShopSessionCreatePartnerInput {
+  countryCode: CountryCode!
+
+  """Known partner name, case-insensitive"""
+  partnerName: String!
+
+  """
+  Will be used for webhooks if provided. Otherwise random UUID will be generated
+  """
+  partnerRequestId: String
+
+  """Used for matching trial data with earlier trial created via backed API"""
+  externalMemberId: String
+  initiatedFrom: String
+
+  """Optional campaign code if partner configuration support this"""
+  campaignCode: String
+}
+
+"""
+The customer is a type containing information about the user interacting with the Store.
+
+This can either contain data actively provided through the customer update mutation, but also data automatically
+looked up based on things like ssn.
+
+This data will ultimately be translated into `holder` information of the underlying insurance.
+"""
+type ShopSessionCustomer {
+  """
+  The personal number of the customer. Can be used for looking up other information.
+  """
+  ssn: String
+
+  """
+  The customer's email address. Only available for new members.
+  Returns null for existing/returning members to protect their PII.
+  """
+  email: String
+
+  """
+  The list of fields that need to be added in order to sign properly.
+  
+  Can be updated through `Mutation.shopSessionCustomerUpdate`.
+  """
+  missingFields: [ShopSessionCustomerMissingField!]!
+}
+
+enum ShopSessionCustomerMissingField {
+  FIRST_NAME
+  LAST_NAME
+  EMAIL
+  PHONE_NUMBER
+}
+
+input ShopSessionCustomerUpdateInput {
+  shopSessionId: UUID!
+  ssn: String
+  email: String
+  phoneNumber: String
+  firstName: String
+  lastName: String
+}
+
+type ShopSessionDisplay {
+  """
+  Title summarizing the session's products, e.g. "Car Insurance Full" for a single
+  product or "Home + Accident" when several products are in play. Uses each product's
+  full localized display name (tier-specific where applicable).
+  """
+  title: String!
+
+  """
+  Optional secondary line with insured-object info, e.g. "Studio apartment, Stockholm".
+  Null when no insured-object data is available.
+  """
+  subtitle: String
+
+  """
+  Effective monthly price after any campaign/bundle discounts.
+  Null when the session has no priced offers in the cart.
+  """
+  monthlyNet: Money
+
+  """
+  Original monthly price before any campaign/bundle discounts.
+  Null under the same conditions as `monthlyNet`.
+  """
+  monthlyGross: Money
+
+  """
+  Most recent activity timestamp on this session.
+  Used for sorting or displaying it relatively (e.g. "2 days ago").
+  """
+  lastActivityAt: DateTime!
+
+  """
+  Absolute URL to open in a browser to resume this session. Clients open it
+  directly in the device browser, no auth is required.
+  """
+  resumeUrl: String!
+
+  """
+  Mirrors the underlying session's `validTo`. Clients can use this to hide cards
+  that are expired.
+  """
+  validTo: DateTime!
+
+  """
+  Pillow image of the primary product in the session, suitable as a card icon.
+  Null when no product is yet associated with the session.
+  """
+  pillowImage: StoryblokImageAsset
+}
+
+"""
+A/B testing experiment configuration for shop sessions.
+
+Both name and variant should be in SCREAMING_SNAKE_CASE format.
+"""
+input ShopSessionExperimentInput {
+  """
+  Experiment name in SCREAMING_SNAKE_CASE (e.g., 'CROSS_SELL', 'HOME_BONUS_OFFER')
+  """
+  name: String!
+
+  """
+  Experiment variant in SCREAMING_SNAKE_CASE (e.g., 'CONTROL', 'VARIANT_A', 'NEW')
+  """
+  variant: String!
+}
+
+type ShopSessionMutationOutput {
+  shopSession: ShopSession
+  userError: UserError
+}
+
+"""
+Contains relevant post-sign objects of the shop-session. After a shop session is completed, this object is added to
+the shop-session and can be used to perform necessary post-sign actions, such as external insurance cancellation.
+"""
+type ShopSessionOutcome {
+  id: UUID!
+
+  """
+  List all the properly created contracts from the completed shop session.
+  
+  Note that this will not contain and `PendingContract`s.
+  """
+  createdContracts: [Contract!]!
+
+  """
+  Pre-hashed Facebook CAPI user data (SHA-256 hex, lowercase) for this signed session.
+  Fields follow Meta's Conversions API customer information parameter spec.
+  Requires authentication (inherits MemberAccessible from the outcome).
+  """
+  capiUserData: CapiUserData!
+}
+
+type ShopSessionSigning {
+  id: UUID!
+
+  """The status of this signing."""
+  status: ShopSessionSigningStatus!
+
+  """Properties present if this is a signing through Swedish BankID."""
+  seBankidProperties: ShopSessionSigningSeBankidProperties
+
+  """
+  The token that can be used to trigger an immediate switch to the BankID app on the same device.
+  """
+  seBankidAutoStartToken: String @deprecated(reason: "Use `seBankidProperties` instead")
+
+  """
+  The data to put inside a QR code and to be scanned by the BankID app. Should be polled
+  and updated continuously.
+  """
+  seBankidLiveQrCodeData: String @deprecated(reason: "Use `seBankidProperties` instead")
+
+  """A value that will be present if status is SIGNED."""
+  completion: ShopSessionSigningCompletion
+
+  """A value that will be present if status is FAILED."""
+  userError: UserError
+}
+
+type ShopSessionSigningCompletion {
+  """
+  A value that can be used to create an accessToken/refreshToken pair from the auth service. This is used
+  to let the user become a fully logged in member automatically after signing their insurance.
+  """
+  authorizationCode: String!
+}
+
+type ShopSessionSigningMutationOutput {
+  signing: ShopSessionSigning
+  userError: UserError
+}
+
+type ShopSessionSigningSeBankidProperties {
+  """
+  The token that can be used to trigger an immediate switch to the BankID app on the same device.
+  """
+  autoStartToken: String!
+
+  """
+  The data to put inside a QR code and to be scanned by the BankID app. Should be polled
+  and updated continuously.
+  """
+  liveQrCodeData: String!
+
+  """
+  A boolean value that will flip to true if we detect that the session has been registered in the BankID app.
+  This either happens through auto-start or by scanning the live QR code.
+  """
+  bankidAppOpened: Boolean!
+}
+
+enum ShopSessionSigningStatus {
+  """
+  Signing still in-process, and is awaiting action from the user, such as using an external BankID service.
+  """
+  PENDING
+
+  """
+  The signing failed for some reason. Could be that it was cancelled by the user or something else.
+  """
+  FAILED
+
+  """
+  This state indicates that the signing is accepted, but is actively being rolled out through the system.
+  The front-end can use this value to display progress feedback to the user if wanted.
+  """
+  CREATING
+
+  """This means the signing has completed successfully."""
+  SIGNED
+}
+
+type ShopSessionUrls {
+  """
+  Link to retargeting flow for CRM
+  
+  See https://github.com/HedvigInsurance/racoon/blob/main/apps/store/src/features/retargeting/README.md
+  """
+  retargeting: String!
+}
+
+type SickAbroadAction {
+  partners: [SickAbroadPartner!]! @deprecated(reason: "Use deflectPartners instead")
+  deflectPartners: [FlowClaimDeflectPartner!]!
+}
+
+type SickAbroadPartner {
+  id: ID!
+  imageUrl: Url
+  url: Url
+  phoneNumber: String
+}
+
+type StoryblokImageAsset {
+  id: ID!
+  src: String!
+  alt: String
+}
+
+"""
+Represents a case of switching, pointing towards a soon-to-be insurance Contract on our platform.
+
+If it is not completed, it can be by calling `Mutation.switcherCaseComplete`.
+"""
+type SwitcherCase {
+  id: UUID!
+
+  """If true, this can no longer be changed."""
+  isCompleted: Boolean!
+}
+
+type SwitcherCaseMutationOutput {
+  switcherCase: SwitcherCase
+  userError: UserError
+}
+
+union TerminationFlowAction = TerminationFlowActionTerminateWithDate | TerminationFlowActionDeleteInsurance
+
+type TerminationFlowActionDeleteInsurance {
+  extraCoverage: [TerminationFlowExtraCoverageItem!]!
+}
+
+type TerminationFlowActionTerminateWithDate {
+  minDate: Date!
+  maxDate: Date!
+  extraCoverage: [TerminationFlowExtraCoverageItem!]!
+}
+
+type TerminationFlowContractMutationOutput {
+  contract: Contract
+  userError: UserError
+}
+
+input TerminationFlowDeleteContractInput {
+  contractId: ID!
+  terminationSurveyOptionId: ID!
+  terminationComment: String
+}
+
+type TerminationFlowExtraCoverageItem {
+  displayName: String!
+  displayValue: String
+}
+
+type TerminationFlowNotification {
+  message: String!
+  type: TerminationFlowNotificationType!
+}
+
+input TerminationFlowNotificationInput {
+  contractId: ID!
+  terminationDate: Date!
+}
+
+enum TerminationFlowNotificationType {
+  INFO
+  WARNING
+}
+
+type TerminationFlowSurvey {
+  options: [TerminationFlowSurveyOption!]!
+  action: TerminationFlowAction!
+}
+
+type TerminationFlowSurveyOption {
+  id: ID!
+  title: String!
+  subOptions: [TerminationFlowSurveyOption!]!
+  feedbackRequired: Boolean!
+  suggestion: TerminationFlowSurveyOptionSuggestion
+
+  """ Redirection to an alternative flow, replacing the sub option it was derived from. Only set when the query is sent with redirectionEnabled: true 
+  """
+  redirection: TerminationFlowSurveyOptionRedirection
+}
+
+""" Offers the member an alternative to termination by redirecting to another flow, e.g. updating the address 
+"""
+type TerminationFlowSurveyOptionRedirection {
+  """ Heading of the redirection """
+  title: String!
+
+  """ Body text explaining what the redirection offers """
+  description: String!
+
+  """ Determines which flow the member is redirected to """
+  type: TerminationFlowSurveyOptionRedirectionType!
+
+  """ Text for the button that starts the redirection """
+  actionText: String!
+
+  """ Optional illustration to show with the redirection """
+  image: TerminationFlowSurveyOptionRedirectionImage
+}
+
+type TerminationFlowSurveyOptionRedirectionImage {
+  url: String!
+
+  """ Text to render on top of the image """
+  overlayText: String
+}
+
+enum TerminationFlowSurveyOptionRedirectionType {
+  UPDATE_ADDRESS
+}
+
+type TerminationFlowSurveyOptionSuggestion {
+  type: TerminationFlowSurveyOptionSuggestionType!
+  description: String!
+  actionText: String
+  url: String
+}
+
+enum TerminationFlowSurveyOptionSuggestionType {
+  UPDATE_ADDRESS
+  UPGRADE_COVERAGE
+  DOWNGRADE_PRICE
+  REDIRECT
+  INFO
+  AUTO_CANCEL_SOLD
+  AUTO_CANCEL_SCRAPPED
+  AUTO_DECOMMISSION
+  AUTO_CANCEL_DECOMMISSION
+  CAR_ALREADY_DECOMMISSION
+}
+
+input TerminationFlowTerminateContractInput {
+  contractId: ID!
+  terminationDate: Date!
+  terminationSurveyOptionId: ID!
+  terminationComment: String
+}
+
+type TotalCost {
+  monthlyGross: Money!
+  monthlyNet: Money!
+}
+
+type TravelCertificate {
+  id: ID!
+  signedUrl: Url!
+  startDate: Date!
+  endDate: Date
+  expiryDate: Date!
+}
+
+type TravelCertificateContractSpecification {
+  contractId: ID!
+  minStartDate: Date!
+  maxStartDate: Date!
+  maxDurationDays: Int!
+  numberOfCoInsured: Int!
+  location: Location
+}
+
+input TravelCertificateCreateCoInsured {
+  fullName: String!
+  ssn: String
+  dateOfBirth: Date
+}
+
+input TravelCertificateCreateInput {
+  contractId: String!
+  startDate: Date!
+  endDate: Date
+  isMemberIncluded: Boolean!
+  coInsured: [TravelCertificateCreateCoInsured!]!
+  email: String!
+}
+
+type TravelCertificateInfoSpecification {
+  title: String!
+  body: String!
+}
+
+type TravelCertificateSpecification {
+  infoSpecifications: [TravelCertificateInfoSpecification!]! @deprecated(reason: "Not used anymore, will be removed")
+  contractSpecifications: [TravelCertificateContractSpecification!]!
+}
+
+"""
+A TrialContract is a contract for which it's insuranceType is considered pending. This is a
+special simplified contract view of those contracts, which can be fetched without being member-authenticated.
+"""
+type TrialContract {
+  id: UUID!
+
+  """Same as `Contract.exposureDisplayName`."""
+  exposureDisplayName: String!
+
+  """Same as `Contract.exposureDisplayNameShort`."""
+  exposureDisplayNameShort: String!
+
+  """Same as `Contract.currentAgreement.activeFrom`."""
+  activeFrom: Date!
+
+  """Same as `Contract.currentAgreement.activeTo`."""
+  activeTo: Date
+
+  """Same as `Contract.currentAgreement.displayItems`."""
+  displayItems: [AgreementDisplayItem!]!
+
+  """Same as `Contract.currentAgreement.premium`."""
+  premium: Money!
+
+  """Same as `Contract.currentAgreement.productVariant`."""
+  productVariant: ProductVariant!
+
+  """Same as `Contract.terminationDate`."""
+  terminationDate: Date
+}
+
+type TrialExtension {
+  id: UUID!
+  priceIntent: PriceIntent!
+  trialContract: TrialContract!
+  product: CarTrialProduct!
+  shopSession: ShopSession!
+}
+
+"""Output type for upsellTravelAddonActivate mutation."""
+type UpsellTravelAddonActivationOutput {
+  """If any error occurred."""
+  userError: UserError
+}
+
+"""
+Output type for upsellTravelAddonBanner query.
+Returns info to show in the Travel Addon Upsell or Upgrade banner.
+"""
+type UpsellTravelAddonBanner {
+  """
+  List of member home contracts that is eligible for travel addon upsell or upgrade depending on source.
+  One of these ids are required later when calling upsellTravelAddonOffer to get addon prices.
+  """
+  contractIds: [ID!]!
+
+  """Title to show in banner page."""
+  titleDisplayName: String!
+
+  """Description to show in banner page."""
+  descriptionDisplayName: String!
+
+  """Texts to show as badges in banner page. Empty if no banner to show."""
+  badges: [String!]!
+}
+
+type UpsellTravelAddonCurrentAddon {
+  """
+  The addon details, can be used on summary page to show striked out changes.
+  """
+  displayItems: [UpsellTravelAddonDisplayItem!]!
+
+  """Price of the addon."""
+  premium: Money! @deprecated(reason: "Use itemCost instead")
+
+  """Net price of the addon."""
+  netPremium: Money!
+
+  """Used for displaying current coverage. eg Travel Insurance Plus 60 days"""
+  displayNameLong: String!
+}
+
+type UpsellTravelAddonDisplayItem {
+  displayTitle: String!
+  displayValue: String!
+}
+
+"""Type of flow, upsell or upgrade addon."""
+enum UpsellTravelAddonFlow {
+  APP_UPSELL_UPGRADE
+  APP_ONLY_UPSALE
+}
+
+type UpsellTravelAddonOffer {
+  """Title to show in offer page."""
+  titleDisplayName: String!
+
+  """Description to show in offer page."""
+  descriptionDisplayName: String!
+
+  """The date addon will be activated, usually tomorrow date."""
+  activationDate: Date!
+
+  """The current addon details if member already have travel plus."""
+  currentAddon: UpsellTravelAddonCurrentAddon
+
+  """List of quotes for the different addon options."""
+  quotes: [UpsellTravelAddonQuote!]!
+}
+
+"""
+Output type for upsellTravelAddonOffer mutation.
+Returns addon quotes with price etc to show in the offer page.
+"""
+type UpsellTravelAddonOfferOutput {
+  """If any error occurred."""
+  userError: UserError
+
+  """The offer to show in the offer page."""
+  offer: UpsellTravelAddonOffer
+}
+
+"""Returns price for an Travel Addon offer."""
+type UpsellTravelAddonQuote {
+  """Id of the quote."""
+  quoteId: ID!
+
+  """ Id of the addon. Required when calling upsellTravelAddonActivate. """
+  addonId: ID!
+
+  """ Display name of the addon. Will be shown in the select days dropdown. eg 45 days 60 days 
+  """
+  displayName: String!
+
+  """Used for displaying new coverage. eg Travel Insurance Plus 60 days"""
+  displayNameLong: String!
+
+  """ The addon details to show on summary page. """
+  displayItems: [UpsellTravelAddonDisplayItem!]!
+
+  """ Price of the addon. """
+  premium: Money! @deprecated(reason: "Use itemCost instead")
+
+  """Item cost breakdown with discounts applied."""
+  itemCost: ItemCost!
+
+  """Documents to show instead of addonVariant documents"""
+  documents: [UpsellTravelAddonQuoteInsuranceDocument!]!
+
+  """ The terms """
+  addonVariant: AddonVariant!
+
+  """ Addon subtype """
+  addonSubtype: String!
+}
+
+type UpsellTravelAddonQuoteInsuranceDocument {
+  displayName: String!
+  url: String!
+}
+
+scalar Url
+
+"""
+A data type returned by certain mutations that is meant to carry user-displayable and localized
+messages.
+
+The errors are usually translated through the `Hedvig-Language` header.
+"""
+type UserError {
+  message: String!
+}
+
+enum UserFlow {
+  """
+  Insurances screen - all options led by the recommendation, no separate recommendation
+  """
+  INSURANCES
+
+  """Home screen - recommendation + other options"""
+  HOME_X_SELL
+
+  """Smart cross-sell - focused recommendation OR the full list, never both"""
+  SMART_X_SELL
+
+  """End of onboarding - all options led by the recommendation"""
+  ONBOARDING
+
+  """Home screen - all options led by the recommendation"""
+  HOME
+
+  """
+  Chat - a single generic recommendation linking to all insurances, no other options.
+  Render it from recommendedCrossSell.crossSell (title, description, buttonTitle, storeUrl); the outer
+  RecommendedCrossSell banner and button fields carry generic copy and should be ignored.
+  """
+  IN_CHAT_X_SELL
+}
+
+scalar UUID
+
+type ValueArray {
+  value: [String!]
+}
+
+type ValueBoolean {
+  value: Boolean
+}
+
+type ValueDate {
+  value: Date
+}
+
+type ValueInteger {
+  value: Int
+}
+
+type ValueString {
+  value: String
+}
+
+union ValueType = ValueString | ValueInteger | ValueBoolean | ValueDate | ValueArray
+
+type YearInReviewAction {
+  """The display title of the action."""
+  title: String!
+
+  """The URL to open when the action is used."""
+  url: String!
+}
+
+type YearInReviewArticle {
+  """The display title of the article."""
+  title: String!
+
+  """The body text of the article."""
+  description: String!
+
+  """
+  URL of the file (image) attached to the article. Null when the article has no file.
+  """
+  fileUrl: String
+
+  """
+  Call to action for the article, for example shown as a button. Null when the article has no action.
+  """
+  action: YearInReviewAction
+}

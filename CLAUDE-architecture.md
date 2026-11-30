@@ -198,12 +198,12 @@ Dependencies.shared.remove(for: SomeClientProtocol.self)                        
 
 ## GraphQL
 
-Apollo iOS client. `.graphql` files live in `Projects/hGraphQL/GraphQL/Octopus/<Feature>/`. Generated types in `Projects/hGraphQL/Sources/Derived/`.
+Apollo iOS client. `.graphql` files live in `Projects/hGraphQL/GraphQL/Octopus/<Feature>/`. Generated types in `Projects/hGraphQL/Sources/Derived/GraphQL/` (not committed), generated from the committed schema `Projects/hGraphQL/GraphQL/schema.graphqls`.
 
 **To add a new query or mutation:**
 
 1. Create a `.graphql` file under `Projects/hGraphQL/GraphQL/Octopus/<Feature>/`
-2. Run Codegen project (`scripts/post-checkout.sh` or Codegen scheme in Xcode)
+2. Build the Ugglan scheme (its pre-action runs `scripts/codegen.sh`), or run `scripts/codegen.sh` directly. If the backend added the fields you need, first run `scripts/codegen.sh --update-schema` and commit the updated `schema.graphqls`
 3. Use the generated type in your OctopusImplementation
 
-Never edit files in `Sources/Derived/` — they are generated and will be overwritten. They are committed: regenerate and commit them together with the `.graphql` / asset / strings change.
+Never edit files in `Sources/Derived/` — they are generated and will be overwritten. SwiftGen output (assets, strings) is committed: regenerate and commit it together with the asset / strings change. GraphQL output isn't committed — commit the `.graphql` and `schema.graphqls` changes only.
