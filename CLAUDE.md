@@ -78,6 +78,7 @@ scripts/codegen.sh --update-schema  # Pull the latest dev GraphQL schema — com
 | TerminateContractsUI | SwiftUI contract cancellation flow, navigation and ViewModels (built on TerminateContractsCore) |
 | TravelCertificateCore | Travel certificate models, client protocol, service wrapper and demo client (UI-free) |
 | TravelCertificateUI | Travel insurance certificate list and generation flow (built on TravelCertificateCore) |
+| YearInReviewCore | Year in review story models, client protocol, demo client and `YearInReviewStore` (UI-free) |
 
 ## Project Structure
 

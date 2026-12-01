@@ -1,0 +1,212 @@
+import AppStateContainer
+import Foundation
+import TestDependencies
+import Testing
+import hCore
+
+@testable import YearInReviewCore
+
+extension YearInReviewDependencySuite {
+    @MainActor
+    final class YearInReviewStoreTests {
+        private weak var sut: MockYearInReviewClient?
+        private weak var store: YearInReviewStore?
+
+        init() {
+            globalAppStateContainer.clearPersistence()
+            Dependencies.shared.add(module: Module { () -> DateService in DateService() })
+        }
+
+        // Test bodies are scoped in a do block so their locals are released before this check.
+        private func expectStoreAndClientReleased() async {
+            Dependencies.shared.remove(for: YearInReviewClient.self)
+            await delay(0.0000001)
+
+            #expect(store == nil, "the store must not outlive the test that created it")
+            #expect(sut == nil, "the mock client must not outlive its dependency registration")
+        }
+
+        @Test
+        func fetchStoriesWithFlagOnStoresThem() async {
+            do {
+                let stories = [Self.makeStory(id: "1"), Self.makeStory(id: "2")]
+                let mockClient = MockData.createMockYearInReviewClient(fetchStories: { stories })
+                sut = mockClient
+
+                let store = YearInReviewStore()
+                self.store = store
+                await withYearInReviewFlag(enabled: true) {
+                    await store.fetchStories()
+                }
+
+                #expect(store.stories == stories)
+                #expect(mockClient.events == [.getStories])
+            }
+
+            await expectStoreAndClientReleased()
+        }
+
+        @Test
+        func fetchStoriesWithFlagOffSkipsTheClient() async {
+            do {
+                let mockClient = MockData.createMockYearInReviewClient(fetchStories: { [Self.makeStory(id: "1")] })
+                sut = mockClient
+
+                let store = YearInReviewStore()
+                self.store = store
+                await withYearInReviewFlag(enabled: false) {
+                    await store.fetchStories()
+                }
+
+                #expect(store.stories == [])
+                #expect(mockClient.events.isEmpty)
+            }
+
+            await expectStoreAndClientReleased()
+        }
+
+        /// A failed fetch does not touch the stories, so a persisted set survives a network error.
+        @Test
+        func fetchStoriesFailureLeavesThemUntouched() async {
+            do {
+                let mockClient = MockData.createMockYearInReviewClient(
+                    fetchStories: { throw NetworkError.badRequest(message: nil) }
+                )
+                sut = mockClient
+
+                let store = YearInReviewStore()
+                self.store = store
+                await withYearInReviewFlag(enabled: true) {
+                    await store.fetchStories()
+                }
+
+                #expect(store.stories.isEmpty)
+                #expect(mockClient.events == [.getStories])
+            }
+
+            await expectStoreAndClientReleased()
+        }
+
+        /// Home appearing again must not fetch stories that are already there.
+        @Test
+        func fetchStoriesDoesNotFetchAgainOnceLoaded() async {
+            do {
+                let stories = [Self.makeStory(id: "1")]
+                let mockClient = MockData.createMockYearInReviewClient(fetchStories: { stories })
+                sut = mockClient
+
+                let store = YearInReviewStore()
+                self.store = store
+                await withYearInReviewFlag(enabled: true) {
+                    await store.fetchStories()
+                    await store.fetchStories()
+                }
+
+                #expect(store.stories == stories)
+                #expect(mockClient.events == [.getStories])
+            }
+
+            await expectStoreAndClientReleased()
+        }
+
+        /// A failed fetch leaves the stories empty, so the next fetch tries again.
+        @Test
+        func fetchStoriesRetriesAfterAFailure() async {
+            do {
+                let stories = [Self.makeStory(id: "1")]
+                var shouldFail = true
+                let mockClient = MockData.createMockYearInReviewClient(fetchStories: {
+                    if shouldFail { throw NetworkError.badRequest(message: nil) }
+                    return stories
+                })
+                sut = mockClient
+
+                let store = YearInReviewStore()
+                self.store = store
+                await withYearInReviewFlag(enabled: true) {
+                    await store.fetchStories()
+                    shouldFail = false
+                    await store.fetchStories()
+                }
+
+                #expect(store.stories == stories)
+                #expect(mockClient.events == [.getStories, .getStories])
+            }
+
+            await expectStoreAndClientReleased()
+        }
+
+        /// A member who had stories keeps none once the flag is switched off again.
+        @Test
+        func fetchStoriesWithFlagTurnedOffClearsEarlierOnes() async {
+            do {
+                let mockClient = MockData.createMockYearInReviewClient(fetchStories: { [Self.makeStory(id: "1")] })
+                sut = mockClient
+
+                let store = YearInReviewStore()
+                self.store = store
+                await withYearInReviewFlag(enabled: true) {
+                    await store.fetchStories()
+                }
+                #expect(store.stories.count == 1)
+
+                await withYearInReviewFlag(enabled: false) {
+                    await store.fetchStories()
+                }
+                #expect(store.stories == [])
+            }
+
+            await expectStoreAndClientReleased()
+        }
+
+        /// The store listens to the flag itself: loaded stories go away as soon as it turns off, and arrive once
+        /// it turns on, without Home having to fetch again.
+        @Test
+        func storiesFollowTheFlag() async {
+            await recordingErrors {
+                let mockFlagsClient = MockFeatureFlagsClient()
+                Dependencies.shared.add(module: Module { () -> FeatureFlagsClient in mockFlagsClient })
+
+                try await Dependencies.featureFlags().setup(with: [:])
+                mockFlagsClient.send(.allOff(showYearInReview: true))
+                await waitUntil(description: "Flag arrives switched on") {
+                    Dependencies.featureFlags().showYearInReview
+                }
+
+                let stories = [Self.makeStory(id: "1")]
+                let mockClient = MockData.createMockYearInReviewClient(fetchStories: { stories })
+                sut = mockClient
+
+                let store = YearInReviewStore()
+                self.store = store
+                await store.fetchStories()
+                #expect(store.stories == stories)
+
+                mockFlagsClient.send(.allOff(showYearInReview: false))
+                await waitUntil(description: "Stories are removed when the flag turns off") {
+                    store.stories == []
+                }
+
+                mockFlagsClient.send(.allOff(showYearInReview: true))
+                await waitUntil(description: "Stories are fetched again when the flag turns on") {
+                    store.stories == stories
+                }
+                #expect(mockClient.events == [.getStories, .getStories])
+            }
+
+            Dependencies.shared.remove(for: FeatureFlagsClient.self)
+            await expectStoreAndClientReleased()
+        }
+
+        private func withYearInReviewFlag(enabled: Bool, _ body: () async -> Void) async {
+            let previous = Dependencies.featureFlags().data
+            Dependencies.featureFlags().data = .allOff(showYearInReview: enabled)
+            await body()
+            Dependencies.featureFlags().data = previous
+        }
+
+        private static func makeStory(id: String) -> Story {
+            Story(id: id, title: "title \(id)", description: "text", fileUrl: nil)
+        }
+    }
+}
