@@ -120,6 +120,9 @@
          location = "group:YearInReviewCore/YearInReviewCore.xcodeproj">
       </FileRef>
       <FileRef
+         location = "group:YearInReviewUI/YearInReviewUI.xcodeproj">
+      </FileRef>
+      <FileRef
          location = "group:hCore/hCore.xcodeproj">
       </FileRef>
       <FileRef
