@@ -129,6 +129,7 @@ let appDependencies: [TargetDependency] = [
         .project(target: "AddonsCore", path: .relativeToRoot("Projects/AddonsCore")),
         .project(target: "AddonsUI", path: .relativeToRoot("Projects/AddonsUI")),
         .project(target: "CrossSellCore", path: .relativeToRoot("Projects/CrossSellCore")),
+        .project(target: "YearInReviewCore", path: .relativeToRoot("Projects/YearInReviewCore")),
         .project(target: "CrossSellUI", path: .relativeToRoot("Projects/CrossSellUI")),
         .project(target: "Onboarding", path: .relativeToRoot("Projects/Onboarding")),
         .project(target: "CampaignCore", path: .relativeToRoot("Projects/CampaignCore")),

@@ -1,0 +1,24 @@
+# YearInReviewCore
+
+UI-free data layer for Year in review: the story models, the client protocol, the demo client and
+`YearInReviewStore`, which fetches and persists the member's stories. No SwiftUI or hCoreUI.
+
+## Key Files
+- `Sources/Models/Story.swift` — `Story`, `StoryAction`, `StoryMedia` (the media kind comes from the file extension)
+- `Sources/Service/Protocols/YearInReviewClient.swift` — `YearInReviewClient`
+- `Sources/Service/DemoImplementation/YearInReviewClientDemo.swift` — demo client; its `stories` feed the previews
+- `Sources/YearInReviewStore.swift` — `YearInReviewStore` (`@PersistableStore` `AppStore`), `fetchStories()`
+
+## Dependencies
+- hCore
+- Depended on by: App (`YearInReviewClientOctopus`, DI)
+
+## Gotchas
+- The stories are gated by the `showYearInReview` flag in the store, not in the views: `fetchStories()` empties them
+  while the flag is off, and the store refetches whenever the flag changes, so an entry point only has to check
+  that `stories` isn't empty.
+- `fetchStories()` fetches once per session (the `@Transient hasFetched`, reset when the flag turns off or the fetch
+  fails), so calling it again from Home or a deep link doesn't reload. A failed fetch keeps the persisted stories.
+- `stories` is persisted so entry points can show on a cold start, which is why `Story` and its nested types are
+  `Codable` and `Sendable`.
+- The articles from the API have no id, so `YearInReviewClientOctopus` uses each one's position as `Story.id`.
