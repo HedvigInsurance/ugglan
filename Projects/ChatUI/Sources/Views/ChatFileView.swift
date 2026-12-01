@@ -35,6 +35,10 @@ struct ChatFileView: View {
         Group {
             if file.mimeType.isImage {
                 imageView
+            } else if file.mimeType == .PDF {
+                ChatPDFThumbnailView(file: file, size: CGSize(width: 140, height: 140)) {
+                    otherFile
+                }
             } else {
                 otherFile
             }
@@ -163,10 +167,23 @@ struct ChatFileView: View {
         )
     )
 
+    let file4: File = .init(
+        id: "pdfId1",
+        size: 22332,
+        mimeType: .PDF,
+        name: "test-document.pdf",
+        source: .url(
+            url: URL(string: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf")!,
+            mimeType: .PDF
+        )
+    )
+
     return VStack {
         ChatFileView(file: file)
         ChatFileView(file: file2)
         ChatFileView(file: file3)
+        ChatFileView(file: file4)
         Spacer()
     }
+    .environment(ChatNavigationViewModel(chatType: .inbox))
 }
