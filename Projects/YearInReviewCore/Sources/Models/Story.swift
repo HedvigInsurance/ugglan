@@ -24,6 +24,18 @@ public struct Story: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
+/// The stories handed to `StoriesScreen` when it is presented. An array is not `Identifiable`, which
+/// `modally(item:)` requires
+public struct YearInReviewStories: Identifiable, Equatable {
+    public let id: String
+    public let stories: [Story]
+
+    public init(stories: [Story]) {
+        id = stories.map(\.id).joined(separator: ",")
+        self.stories = stories
+    }
+}
+
 /// A link a story can offer, like opening a page in the app
 public struct StoryAction: Codable, Equatable, Sendable {
     public let title: String

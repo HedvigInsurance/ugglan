@@ -7,6 +7,7 @@ import CrossSellCore
 import Foundation
 import Payment
 import SwiftUI
+import YearInReviewCore
 import hCore
 import hCoreUI
 
@@ -32,6 +33,7 @@ class HomeVM {
     @ObservationIgnored private var isObservingDidBecomeActive = false
     private let contractStore: ContractStore = globalAppStateContainer.get()
     private let homeStore: HomeStore = globalAppStateContainer.get()
+    private let yearInReviewStore: YearInReviewStore = globalAppStateContainer.get()
     private let claimsStore: ClaimsStore = globalAppStateContainer.get()
     private let crossSellStore: CrossSellStore = globalAppStateContainer.get()
     private let paymentStore: PaymentStore = globalAppStateContainer.get()
@@ -40,6 +42,7 @@ class HomeVM {
         addObserverForApplicationDidBecomeActive()
         Task { await homeStore.fetchHomeData() }
         Task { await homeStore.fetchOngoingQuotes() }
+        Task { await yearInReviewStore.fetchStories() }
         Task { await homeStore.fetchChatNotifications() }
         Task { await crossSellStore.fetchHomeCrossSells() }
         Task { await crossSellStore.fetchAddonBanners() }

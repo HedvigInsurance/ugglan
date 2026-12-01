@@ -1,5 +1,6 @@
 import AppStateContainer
 import SwiftUI
+import YearInReviewCore
 import hCore
 import hCoreUI
 
@@ -7,6 +8,7 @@ import hCoreUI
 struct DevSettingsView: View {
     @AppObservedObject var devSettingsStore: DevSettingsStore
     @State private var showOnboardingOnNextLaunch = !OnboardingPresentationState.hasSeenOnboarding
+    @AppStorage(YearInReviewChipState.hasSeenKey) private var hasSeenYearInReview = false
 
     var body: some View {
         hForm {
@@ -38,6 +40,17 @@ struct DevSettingsView: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("Show onboarding on next launch")
                 .accessibilityValue(showOnboardingOnNextLaunch ? "On" : "Off")
+
+                hRow {
+                    hText("Has seen year in review")
+                }
+                .withSelectedAccessory(hasSeenYearInReview)
+                .onTap {
+                    hasSeenYearInReview.toggle()
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Has seen year in review")
+                .accessibilityValue(hasSeenYearInReview ? "On" : "Off")
             }
             .padding(.top, .padding8)
         }

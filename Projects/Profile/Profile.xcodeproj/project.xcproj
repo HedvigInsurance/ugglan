@@ -108,6 +108,14 @@
             "Profile/frameworks",
             "ProfileTests/frameworks",
           ],
+        }, {
+          "path": "<PRODUCTS>/YearInReviewCore.framework",
+          "type": "wrapper.framework",
+          "index": false,
+          "target-membership": [
+            "Profile/frameworks",
+            "ProfileTests/frameworks",
+          ],
         },
       ],
     }, {
