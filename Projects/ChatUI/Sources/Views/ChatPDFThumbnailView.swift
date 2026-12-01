@@ -14,27 +14,16 @@ struct ChatPDFThumbnailView<Placeholder: View>: View {
     var body: some View {
         Group {
             if let thumbnail {
-                VStack(spacing: .padding4) {
-                    Image(uiImage: thumbnail)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: size.width, height: size.height, alignment: .top)
-                        .background(Color.white)
-                        .clipShape(RoundedRectangle(cornerRadius: .cornerRadiusL))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: .cornerRadiusL).stroke(hBorderColor.primary, lineWidth: 1)
-                        }
-                    if !file.name.isEmpty {
-                        hText(file.name, style: .finePrint)
-                            .foregroundColor(hTextColor.Opaque.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                            .frame(width: size.width)
+                Image(uiImage: thumbnail)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: size.width, height: size.height, alignment: .top)
+                    .background(Color.white)
+                    .clipShape(RoundedRectangle(cornerRadius: .cornerRadiusL))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: .cornerRadiusL).stroke(hBorderColor.primary, lineWidth: 1)
                     }
-                }
-                .contentShape(Rectangle())
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(file.name.isEmpty ? L10n.voiceoverChatFile : file.name)
+                    .contentShape(Rectangle())
             } else {
                 placeholder()
             }
