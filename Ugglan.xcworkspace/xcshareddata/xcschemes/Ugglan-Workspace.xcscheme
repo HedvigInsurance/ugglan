@@ -1110,6 +1110,34 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "72CC36E1F82E776832110B72"
+               BuildableName = "YearInReviewUI.framework"
+               BlueprintName = "YearInReviewUI"
+               ReferencedContainer = "container:Projects/YearInReviewUI/YearInReviewUI.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "9E0512ECCB4E21F63C8C6599"
+               BuildableName = "YearInReviewUITests.xctest"
+               BlueprintName = "YearInReviewUITests"
+               ReferencedContainer = "container:Projects/YearInReviewUI/YearInReviewUI.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "2CF3271D7DE41D68273D7C08"
                BuildableName = "hCore.framework"
                BlueprintName = "hCore"
@@ -1521,6 +1549,17 @@
                BuildableName = "YearInReviewCoreTests.xctest"
                BlueprintName = "YearInReviewCoreTests"
                ReferencedContainer = "container:Projects/YearInReviewCore/YearInReviewCore.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "9E0512ECCB4E21F63C8C6599"
+               BuildableName = "YearInReviewUITests.xctest"
+               BlueprintName = "YearInReviewUITests"
+               ReferencedContainer = "container:Projects/YearInReviewUI/YearInReviewUI.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference

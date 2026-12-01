@@ -11,7 +11,7 @@ UI-free data layer for Year in review: the story models, the client protocol, th
 
 ## Dependencies
 - hCore
-- Depended on by: App (`YearInReviewClientOctopus`, DI)
+- Depended on by: YearInReviewUI, App (`YearInReviewClientOctopus`, DI)
 
 ## Gotchas
 - The stories are gated by the `showYearInReview` flag in the store, not in the views: `fetchStories()` empties them
