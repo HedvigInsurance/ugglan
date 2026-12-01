@@ -28,8 +28,7 @@ struct MessageView: View {
             if let pdfFileName {
                 hText(pdfFileName, style: .finePrint)
                     .foregroundColor(hTextColor.Opaque.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                    .multilineTextAlignment(message.sender == .member ? .trailing : .leading)
                     .frame(maxWidth: .infinity, alignment: message.sender.alignment)
                     .accessibilityHidden(true)
             }
