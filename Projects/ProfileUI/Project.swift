@@ -9,7 +9,7 @@ let project = Project.framework(
         "TravelCertificateUI",
         "Market",
         "AuthenticationCore",
-        "AuthenticationUI", "InsuranceEvidence",
+        "AuthenticationUI", "InsuranceEvidence", "YearInReviewCore",
     ],
     sdks: [],
     sharedTestSources: ["Projects/ProfileCore/Tests/MockData.swift"]

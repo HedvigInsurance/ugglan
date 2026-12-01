@@ -10,6 +10,7 @@ let project = Project.framework(
         "CrossSellUI",
         "EditStakeholdersCore",
         "EditStakeholdersUI", "ChangeTierCore", "ChangeTierUI", "ContractsCore", "ContractsUI",
+        "YearInReviewCore",
     ],
     sdks: [],
     sharedTestSources: [

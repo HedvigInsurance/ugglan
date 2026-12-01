@@ -189,6 +189,15 @@
           ],
         },
         { "path": "<PRODUCTS>/TestDependencies.framework", "type": "wrapper.framework", "index": false, "target-membership": [ "HomeUITests/frameworks" ] },
+        {
+          "path": "<PRODUCTS>/YearInReviewCore.framework",
+          "type": "wrapper.framework",
+          "index": false,
+          "target-membership": [
+            "HomeUI/frameworks",
+            "HomeUITests/frameworks",
+          ],
+        },
       ],
     }, {
       "kind": "group",
