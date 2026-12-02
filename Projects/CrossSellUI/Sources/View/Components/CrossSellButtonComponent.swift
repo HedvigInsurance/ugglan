@@ -55,7 +55,7 @@ struct CrossSellButtonComponent: View {
                 }
             }
         case let .addon(addon):
-            if let url = URL(string: addon.deepLink) {
+            if let url = addon.deepLinkURL {
                 NotificationCenter.default.post(name: .openDeepLink, object: url)
             }
             dismiss()

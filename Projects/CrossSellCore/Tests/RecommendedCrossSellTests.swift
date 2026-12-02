@@ -22,6 +22,7 @@ final class RecommendedCrossSellTests {
     private func makeAddon(id: String = "addon-id", bannerText: String? = nil) -> AddonCrossSell {
         .init(
             id: id,
+            source: .homeXSell,
             title: "title",
             description: "description",
             buttonText: "button text",

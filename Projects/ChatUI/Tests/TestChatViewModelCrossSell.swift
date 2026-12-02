@@ -319,6 +319,7 @@ extension ChatDependencySuite {
                             recommended: .addon(
                                 .init(
                                     id: "addon-1",
+                                    source: .inChat,
                                     title: "Travel Plus",
                                     description: "Extended travel cover.",
                                     buttonText: "See your price",
