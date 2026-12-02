@@ -43,6 +43,10 @@ public enum L10n {
   }
   /// View details
   public static var a11YViewDetails: String { L10n.tr("Localizable", "A11Y_VIEW_DETAILS") }
+  /// Story %1$d of %2$d
+  public static func a11YYearInReviewStoryPosition(_ p1: Int, _ p2: Int) -> String {
+    return L10n.tr("Localizable", "A11Y_YEAR_IN_REVIEW_STORY_POSITION", p1, p2)
+  }
   /// Get notified
   public static var activateNotificationsTitle: String { L10n.tr("Localizable", "ACTIVATE_NOTIFICATIONS_TITLE") }
   /// Active
