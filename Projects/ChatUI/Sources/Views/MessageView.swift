@@ -13,13 +13,24 @@ struct MessageView: View {
     @State var showRetryOptions = false
 
     var body: some View {
-        HStack(spacing: 0) {
-            if case .failed = message.status {
-                messageFailContent
-                    .modifier(MessageViewBackground(message: message, conversationStatus: conversationStatus))
-            } else {
-                messageContent
-                    .modifier(MessageViewBackground(message: message, conversationStatus: conversationStatus))
+        VStack(alignment: message.sender.alignment.horizontal, spacing: .padding4) {
+            HStack(spacing: 0) {
+                if case .failed = message.status {
+                    messageFailContent
+                        .modifier(MessageViewBackground(message: message, conversationStatus: conversationStatus))
+                } else {
+                    messageContent
+                        .modifier(MessageViewBackground(message: message, conversationStatus: conversationStatus))
+                }
+            }
+            // The PDF name sits under the bubble so it isn't drawn on the bubble background
+            // and can use the full message width rather than the thumbnail's.
+            if let pdfFileName {
+                hText(pdfFileName, style: .finePrint)
+                    .foregroundColor(hTextColor.Opaque.secondary)
+                    .multilineTextAlignment(message.sender == .member ? .trailing : .leading)
+                    .frame(maxWidth: .infinity, alignment: message.sender.alignment)
+                    .accessibilityHidden(true)
             }
         }
         .frame(
@@ -124,6 +135,12 @@ struct MessageView: View {
         }
     }
 
+    /// File name shown under PDF thumbnails; nil for every other message type.
+    private var pdfFileName: String? {
+        guard case let .file(file) = message.type, file.mimeType == .PDF, !file.name.isEmpty else { return nil }
+        return file.name
+    }
+
     private func accessilityLabel(for message: Message) -> String {
         var displayString = ""
         switch message.type {
@@ -131,6 +148,9 @@ struct MessageView: View {
             displayString = message.trimmedText
         case let .file(file):
             displayString = file.mimeType.isImage ? L10n.voiceoverChatImage : L10n.voiceoverChatFile
+            if let pdfFileName {
+                displayString += " " + pdfFileName
+            }
         case .deepLink:
             displayString = L10n.chatSentALink
         case .otherLink:
@@ -201,7 +221,8 @@ extension URL {
     Dependencies.shared.add(module: Module { () -> ConversationClient in ConversationsDemoClient() })
     let service = ConversationService(conversationId: "conversationId")
 
-    return VStack {
+    // ScrollView so sizing matches ChatScreen (a fixed-height container stretches `.frame(maxHeight:)`).
+    return ScrollView {
         MessageView(
             message: .init(
                 id: "messageId2",
@@ -218,5 +239,31 @@ extension URL {
             vm: .init(chatService: service),
             showRetryOptions: false
         )
+        MessageView(
+            message: .init(
+                id: "messageId3",
+                sender: .member,
+                sentAt: Date(),
+                type: .file(
+                    file: .init(
+                        id: "pdfId1",
+                        size: 22332,
+                        mimeType: .PDF,
+                        name: "a-very-long-insurance-document-name-for-truncation.pdf",
+                        source: .url(
+                            url: URL(string: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf")
+                                ?? URL(filePath: ""),
+                            mimeType: .PDF
+                        )
+                    )
+                ),
+                disclaimer: nil,
+                status: .sent
+            ),
+            conversationStatus: .open,
+            vm: .init(chatService: service),
+            showRetryOptions: false
+        )
     }
+    .environment(ChatNavigationViewModel(chatType: .inbox))
 })
