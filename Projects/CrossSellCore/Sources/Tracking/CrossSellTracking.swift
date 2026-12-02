@@ -110,10 +110,14 @@ extension CrossSellSource {
         }
     }
 
-    /// Set for the sheets shown after a finished flow, so add-ons bought from them are reported as `smart_x_sell`
-    /// like the cross-sells they show. The add-on flow still fetches its offers as it would without it.
+    /// Set for the cross-sell sheets, so add-ons bought from their banner and their add-on list are reported
+    /// alike. The add-on flow still fetches its offers as it would without it.
     public var addonAnalyticsOrigin: AddonAnalyticsOrigin? {
-        AddonAnalyticsOrigin(rawValue: analyticsUserFlow)
+        switch self {
+        case .homeXSell: .homeCrossSell
+        case .closedClaim, .changeTier, .addon, .movingFlow: .smartCrossSell
+        case .home, .insurances, .onboarding, .inChat: nil
+        }
     }
 }
 
@@ -122,7 +126,7 @@ extension AddonCrossSell {
     /// carries it as `source`, since the deep link handler otherwise reports them as `deeplink`.
     public var deepLinkURL: URL? {
         guard var components = URLComponents(string: deepLink) else { return nil }
-        if let origin = source.addonAnalyticsOrigin {
+        if let origin = source?.addonAnalyticsOrigin {
             var queryItems = (components.queryItems ?? []).filter { $0.name != DeeplinkProperty.source.rawValue }
             queryItems.append(URLQueryItem(name: DeeplinkProperty.source.rawValue, value: origin.rawValue))
             components.queryItems = queryItems

@@ -225,8 +225,8 @@ class DeepLinkHandler {
     weak var viewModel: LoggedInNavigationViewModel?
     private let contractStore: ContractStore = globalAppStateContainer.get()
 
-    /// The cross-sell sheet shown after a finished flow tags its add-on link with `source`, so the purchase is
-    /// reported as that sheet's. The flow itself still runs as for any add-on deep link.
+    /// The cross-sell sheets tag their add-on link with `source`, so the purchase is reported as that sheet's.
+    /// The flow itself still runs as for any add-on deep link.
     private func handleAddonDeeplink(_ url: URL, type: AddonBanner.AddonType) {
         let contractId = url.getParameter(property: .contractId)
         let analyticsOrigin = url.getParameter(property: .source).flatMap(AddonAnalyticsOrigin.init(rawValue:))
@@ -747,7 +747,7 @@ struct HomeTab: View {
     /// Add-on rows in the cross-sell sheets open the purchase flow rather than a store URL,
     /// and the flow's input needs contract data the CrossSell module cannot reach.
     /// The detent only opens with other cross-sells, all fetched for the sheet's source, so the first one tells
-    /// whether it follows a finished flow, where purchases are reported as that sheet's.
+    /// which sheet purchases are reported as.
     private func presentAddon(for banner: AddonBanner, from crossSells: CrossSells) {
         let contractInfos = contractStore.getAddonContractInfosFor(contractIds: banner.contractIds)
         homeNavigationVm.isAddonPresented = .init(

@@ -117,6 +117,7 @@ extension AddonsDependencySuite {
                 (.homeCrossSellSheet, nil, "home"),
                 (.deeplink, .smartCrossSell, "smart_x_sell"),
                 (.homeCrossSellSheet, .smartCrossSell, "smart_x_sell"),
+                (.deeplink, .homeCrossSell, "home"),
             ]
         )
         func analyticsOriginOverridesTheUserFlowOfTheSource(
