@@ -38,6 +38,11 @@ public struct ContractsNavigation<Content: View>: View {
                         .environment(contractsNavigationVm)
                         .navigationTitle(contract.currentAgreement?.productVariant.displayName ?? "")
                 }
+                .routerDestination(for: ContractDetailRoute.self) { route in
+                    ContractDetail(id: route.contract.id, initialTab: route.initialTab)
+                        .environment(contractsNavigationVm)
+                        .navigationTitle(route.contract.currentAgreement?.productVariant.displayName ?? "")
+                }
                 .routerDestination(for: ContractsRouterType.self) { type in
                     switch type {
                     case .terminatedContracts:
@@ -209,6 +214,23 @@ public enum RedirectAction {
 
 enum ContractsRouterType {
     case terminatedContracts
+}
+
+/// Opens a contract's details on a given tab.
+public struct ContractDetailRoute: Hashable {
+    let contract: ContractsCore.Contract
+    let initialTab: ContractDetailsViews
+
+    public init(contract: ContractsCore.Contract, initialTab: ContractDetailsViews) {
+        self.contract = contract
+        self.initialTab = initialTab
+    }
+}
+
+extension ContractDetailRoute: TrackingViewNameProtocol {
+    public var nameForTracking: String {
+        contract.nameForTracking
+    }
 }
 
 extension ContractsRouterType: TrackingViewNameProtocol, NavigationTitleProtocol {
