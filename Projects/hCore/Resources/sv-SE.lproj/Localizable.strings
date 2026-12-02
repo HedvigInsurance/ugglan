@@ -14,6 +14,7 @@
 "A11Y_SCROLL_DOWN" = "Skrolla längst ner på sidan";
 /* Used in scenarios where we want hear something like "Double tap to view details" */
 "A11Y_VIEW_DETAILS" = "Visa detaljer";
+"A11Y_YEAR_IN_REVIEW_STORY_POSITION" = "Berättelse %1$d av %2$d";
 "ACTIVATE_NOTIFICATIONS_TITLE" = "Få info direkt";
 /* https://www.figma.com/design/Zb4sDn7V3fQ5H2sCJ95ZJa/UX-Improvements--Small-Projects-?node-id=2842-4002&m=dev */
 "ADDON_BADGE_ACTIVE" = "Aktiv";
