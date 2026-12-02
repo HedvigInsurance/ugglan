@@ -15,6 +15,11 @@ final class ClaimChatScrollCoordinator {
     // MARK: - Published State
     var isInputScrolledOffScreen = false
     var shouldMergeInputWithContent = false
+    /// While a new step is presented, its docked input is laid out (and measured) but kept hidden, without the
+    /// scroll down arrow, until the chat has scrolled to make room for it. Cleared as soon as the member scrolls.
+    var isInputRevealPending = false {
+        didSet { checkForScrollOffset() }
+    }
 
     // MARK: - Properties
     @ObservationIgnored var scrollViewHeight: CGFloat = 0
@@ -29,6 +34,9 @@ final class ClaimChatScrollCoordinator {
                         self?.isScrolledByMember == true
                     {
                         UIApplication.dismissKeyboard()
+                    }
+                    if self?.isScrolledByMember == true {
+                        self?.isInputRevealPending = false
                     }
                     self?.checkForScrollOffset()
                 })
@@ -83,18 +91,28 @@ final class ClaimChatScrollCoordinator {
 
         shouldMergeInputWithContent = false
 
-        // Calculate if input is scrolled off screen by comparing needed vs available space
-        // Available height = visible area + scroll offset - content height - padding
-        // This determines if there's enough room to show the input above the keyboard
-        let neededHeight = inputHeight
-        let availableHeight =
-            scrollView.frame.size.height  // Visible scroll view height
+        let isOffScreen = inputHeight > availableInputHeight(in: scrollView, totalHeight: totalHeight)
+        isInputScrolledOffScreen = isOffScreen && !isInputRevealPending
+    }
+
+    /// Whether the pending input doesn't fit below the steps at the current scroll position
+    var isPendingInputCutOff: Bool {
+        guard isInputRevealPending, !shouldMergeInputWithContent,
+            let scrollView,
+            let getTotalHeight = totalStepsHeight,
+            let getInputHeight = currentStepInputHeight
+        else { return false }
+        return getInputHeight() > availableInputHeight(in: scrollView, totalHeight: getTotalHeight())
+    }
+
+    /// Space left below the steps for the input at the current scroll position
+    /// Available height = visible area + scroll offset - content height - padding
+    private func availableInputHeight(in scrollView: UIScrollView, totalHeight: CGFloat) -> CGFloat {
+        scrollView.frame.size.height  // Visible scroll view height
             - scrollView.safeAreaInsets.top  // Minus top safe area
             + scrollView.contentOffset.y  // Plus scroll offset
             - totalHeight  // Minus total content height
             + scrollView.adjustedContentInset.top  // Plus content inset
             - topPadding  // Minus top padding
-
-        isInputScrolledOffScreen = neededHeight > availableHeight
     }
 }

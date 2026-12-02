@@ -6,6 +6,8 @@ import Foundation
 enum ClaimChatConstants {
     /// Scroll id of the AI disclaimer shown above the first step
     static let aiDisclaimerViewId = "ai_disclaimer"
+    /// Scroll id of the space reserved for the docked input right below the steps
+    static let currentInputViewId = "current_input"
 
     /// Timing constants for animations and delays
     @MainActor
@@ -33,6 +35,9 @@ enum ClaimChatConstants {
 
         /// Minimal delay for UI coordination between async operations (0.05 seconds)
         static var minimalDelay: TimeInterval { disableSubmitChatClaimAnimations ? 0 : 0.05 }
+
+        /// Time for the chat to scroll to a new input before the input slides in (0.3 seconds)
+        static var inputRevealScroll: TimeInterval { disableSubmitChatClaimAnimations ? 0 : 0.3 }
 
         /// Haptic feedback delay (0.15 seconds)
         static var hapticDelay: TimeInterval { disableSubmitChatClaimAnimations ? 0 : 0.15 }
