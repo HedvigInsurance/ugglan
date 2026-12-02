@@ -113,10 +113,7 @@ extension CrossSellSource {
     /// Set for the sheets shown after a finished flow, so add-ons bought from them are reported as `smart_x_sell`
     /// like the cross-sells they show. The add-on flow still fetches its offers as it would without it.
     public var addonAnalyticsOrigin: AddonAnalyticsOrigin? {
-        switch self {
-        case .closedClaim, .changeTier, .addon, .movingFlow: .smartCrossSell
-        case .homeXSell, .home, .insurances, .onboarding, .inChat: nil
-        }
+        AddonAnalyticsOrigin(rawValue: analyticsUserFlow)
     }
 }
 

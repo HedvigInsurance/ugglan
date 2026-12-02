@@ -256,6 +256,21 @@ extension CrossSellDependencySuite {
             await expectTrackerReleased()
         }
 
+        @Test
+        func addonPersistedWithoutSourceDecodesWithNoAddonOrigin() async throws {
+            let json = """
+                {"id":"addon-id","title":"Travel Plus","description":"description","buttonText":"See price",
+                "deepLink":"https://hedvig.com/deeplink/travel-addon?contractId=c","benefits":[]}
+                """
+            let addon = try JSONDecoder().decode(AddonCrossSell.self, from: Data(json.utf8))
+
+            #expect(addon.id == "addon-id")
+            #expect(addon.source.addonAnalyticsOrigin == nil)
+            #expect(addon.deepLinkURL == URL(string: "https://hedvig.com/deeplink/travel-addon?contractId=c"))
+
+            await expectTrackerReleased()
+        }
+
         private func makeAddon(source: CrossSellSource, deepLink: String) -> AddonCrossSell {
             AddonCrossSell(
                 id: "addon-id",
