@@ -1,6 +1,5 @@
 import Apollo
 import AppStateContainer
-import AuthenticationCore
 import DatadogCore
 import DatadogCrashReporting
 import DatadogLogs
@@ -40,10 +39,13 @@ extension AppDelegate {
                 uiKitViewsPredicate: HedvigUIKitRUMViewsPredicate(),
                 uiKitActionsPredicate: DefaultUIKitRUMActionsPredicate(),
                 urlSessionTracking: RUM.Configuration.URLSessionTracking(
+                    // These hosts, and the ones in `Trace.enable` below, also apply to the shared Kotlin (Ktor)
+                    // client: the SDK hooks `URLSessionTask.resume()` for every session in the process.
                     firstPartyHostsTracing: .trace(
                         hosts: [
                             Environment.current.octopusEndpointURL.host ?? "",
                             Environment.current.claimsApiURL.host ?? "",
+                            Environment.current.authUrl.host ?? "",
                         ],
                         sampleRate: 100
                     )
@@ -67,6 +69,7 @@ extension AppDelegate {
                         hostsWithHeaders: [
                             Environment.current.octopusEndpointURL.host ?? "": [TracingHeaderType.datadog],
                             Environment.current.claimsApiURL.host ?? "": [TracingHeaderType.datadog],
+                            Environment.current.authUrl.host ?? "": [TracingHeaderType.datadog],
                         ],
                         traceControlInjection: .all
                     )
@@ -83,14 +86,6 @@ extension AppDelegate {
         }
         logStopView = { key in
             RUMViewTracker.shared.stopView(key: key)
-        }
-
-        AuthenticationService.logAuthResourceStart = { key, url in
-            RUMMonitor.shared().startResource(resourceKey: key, url: url, attributes: [:])
-        }
-
-        AuthenticationService.logAuthResourceStop = { key, url in
-            RUMMonitor.shared().stopResource(resourceKey: key, response: url, size: 0, attributes: [:])
         }
 
         // `setupSession()` can run more than once (e.g. on the impersonation deep-link path),

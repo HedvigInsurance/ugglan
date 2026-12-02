@@ -4,7 +4,7 @@ Auth domain layer: protocols, the `AuthenticationService` wrapper, shared state 
 
 ## Key Files
 - `Sources/Service/AuthenticationClient.swift` — `AuthenticationClient`, `AuthorizationCodeClient`, `AuthorizationCodeCreationOutput`, `ObserveStatusResponseType`.
-- `Sources/Service/AuthenticationService.swift` — `AuthenticationService` (`@MainActor`, `@Inject var client: AuthenticationClient`). Exposes static `logAuthResourceStart`/`logAuthResourceStop` callbacks set by App at startup.
+- `Sources/Service/AuthenticationService.swift` — `AuthenticationService` (`@MainActor`, `@Inject var client: AuthenticationClient`).
 - `Sources/OTP/OTPState.swift` — Shared `@Observable` state for the OTP flow; referenced by both the protocol and the UI views.
 - `Sources/SEBankID/SEBankIDState.swift` — Thin model (`autoStartToken`).
 
@@ -19,4 +19,3 @@ Auth domain layer: protocols, the `AuthenticationService` wrapper, shared state 
 
 ## Gotchas
 - `OTPState` is not `@MainActor`, unlike most VMs in the project. It's intentionally shared via `@Environment` across OTP screens.
-- `AuthenticationService.logAuthResourceStart` / `logAuthResourceStop` are static and set externally by App's Datadog setup.

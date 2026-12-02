@@ -93,8 +93,6 @@ final class AuthenticationClientAuthLib: AuthenticationClient {
 
     func startSeBankId(updateStatusTo: @escaping (_: ObserveStatusResponseType) -> Void) async throws {
         do {
-            let authUrl = Environment.current.authUrl
-            AuthenticationService.logAuthResourceStart(authUrl.absoluteString, authUrl)
             let data = try await asyncFunction(
                 for: networkAuthRepository.startLoginAttempt(
                     loginMethod: .seBankid,
@@ -104,11 +102,6 @@ final class AuthenticationClientAuthLib: AuthenticationClient {
                 )
             )
 
-            AuthenticationService.logAuthResourceStop(
-                authUrl.absoluteString,
-                HTTPURLResponse(url: authUrl, statusCode: 200, httpVersion: nil, headerFields: [:])!
-            )
-
             switch data {
             case let properties as AuthAttemptResultBankIdProperties:
                 updateStatusTo(.started(code: properties.autoStartToken))
@@ -116,14 +109,6 @@ final class AuthenticationClientAuthLib: AuthenticationClient {
                     for: networkAuthRepository.observeLoginStatus(statusUrl: .init(url: properties.statusUrl.url))
                 )
                 for try await status in sequence {
-                    let key = UUID().uuidString
-                    AuthenticationService.logAuthResourceStart(key, authUrl)
-
-                    AuthenticationService.logAuthResourceStop(
-                        key,
-                        HTTPURLResponse(url: authUrl, statusCode: 200, httpVersion: nil, headerFields: [:])!
-                    )
-
                     switch status {
                     case let failed as LoginStatusResultFailed:
                         let message = failed.localisedMessage
