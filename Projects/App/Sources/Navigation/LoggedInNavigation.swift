@@ -349,10 +349,12 @@ class DeepLinkHandler {
     private func handleContractDeeplink(_ url: URL) {
         dismissAndSelectTab(1)
         let contractId = url.getParameter(property: .contractId)
+        let initialTab = ContractDetailsViews(deepLinkDestination: url.getParameter(property: .destination))
         if let contractId, let contract: ContractsCore.Contract = contractStore.contractForId(contractId) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak viewModel] in
+                let route = ContractDetailRoute(contract: contract, initialTab: initialTab)
                 viewModel?.contractsNavigationVm.contractsRouter.popToRoot()
-                viewModel?.contractsNavigationVm.contractsRouter.push(contract)
+                viewModel?.contractsNavigationVm.contractsRouter.push(route)
             }
         }
     }

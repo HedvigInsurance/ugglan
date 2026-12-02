@@ -7,12 +7,22 @@ import SwiftUI
 import hCore
 import hCoreUI
 
-enum ContractDetailsViews: String, CaseIterable, Identifiable {
+public enum ContractDetailsViews: String, CaseIterable, Identifiable, Sendable {
     case overview
     case coverage
     case details
 
-    var id: String { rawValue }
+    /// Maps the `destination` query parameter of the contract deep link, shared with the Android app.
+    /// A missing or unknown value opens `overview`, so the link still lands on the contract.
+    public init(deepLinkDestination: String?) {
+        switch deepLinkDestination?.trimmingCharacters(in: .whitespaces).lowercased() {
+        case "coverage": self = .coverage
+        case "documents": self = .details
+        default: self = .overview
+        }
+    }
+
+    public var id: String { rawValue }
     var title: String {
         switch self {
         case .overview: return L10n.InsuranceDetailsView.tab1Title
@@ -27,14 +37,19 @@ public struct ContractDetail: View {
     @Environment(NavigationRouter.self) var navigationRouter
     var id: String
 
-    @State var scrollableSegmentedViewModel = ScrollableSegmentedViewModel(
-        pageModels: ContractDetailsViews.allCases.compactMap { .init(id: $0.id, title: $0.title) }
-    )
+    @State var scrollableSegmentedViewModel: ScrollableSegmentedViewModel
 
     public init(
-        id: String
+        id: String,
+        initialTab: ContractDetailsViews = .overview
     ) {
         self.id = id
+        _scrollableSegmentedViewModel = State(
+            initialValue: ScrollableSegmentedViewModel(
+                pageModels: ContractDetailsViews.allCases.compactMap { .init(id: $0.id, title: $0.title) },
+                currentId: initialTab.id
+            )
+        )
     }
 
     public var body: some View {

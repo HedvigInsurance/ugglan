@@ -114,6 +114,7 @@ public enum DeepLink: String, Codable, CaseIterable {
 
 public enum DeeplinkProperty: String {
     case contractId
+    case destination
     case conversationId
     case claimId
     case sourceMessageId
