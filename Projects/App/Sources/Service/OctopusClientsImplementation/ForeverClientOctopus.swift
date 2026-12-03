@@ -49,18 +49,18 @@ class ForeverClientOctopus: ForeverClient {
         }
     }
 
-    func getCampaignMessages() async throws -> [ForeverCampaignMessage] {
+    func getCampaignMessages() async throws -> [Forever.ForeverCampaignMessage] {
         try await kotlinRead { graph.foreverService().campaignMessages() }
-            .map(ForeverCampaignMessage.init(item:))
+            .map(Forever.ForeverCampaignMessage.init(shared:))
     }
 }
 
-extension ForeverCampaignMessage {
-    fileprivate init(item: ForeverCampaignMessageItem) {
-        let linkInfo = item.link.flatMap { link in
+extension Forever.ForeverCampaignMessage {
+    fileprivate init(shared message: HedvigShared.ForeverCampaignMessage) {
+        let linkInfo = message.link.flatMap { link in
             URL(string: link.url).map { LinkInfo(url: $0, buttonText: link.buttonText) }
         }
-        self.init(id: item.id, message: item.message, linkInfo: linkInfo)
+        self.init(id: message.id, message: message.message, linkInfo: linkInfo)
     }
 }
 
