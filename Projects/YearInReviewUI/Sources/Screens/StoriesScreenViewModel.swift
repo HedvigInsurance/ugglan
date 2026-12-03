@@ -3,10 +3,10 @@ import SwiftUI
 import YearInReviewCore
 import hCore
 
-/// Which parts of the current story are visible; they fade in one after another
+/// Which parts of the current story are visible; they fade in one after another, top to bottom
 struct StoryReveal {
-    var title = false
     var media = false
+    var title = false
     var description = false
     var action = false
 }
@@ -69,11 +69,11 @@ class StoriesScreenViewModel {
     }
 
     private func revealContent() async throws {
-        try await sleep(for: StoryConstants.Reveal.titleDelay)
-        withAnimation { reveal.title = true }
-
         try await sleep(for: StoryConstants.Reveal.mediaDelay)
         withAnimation { reveal.media = true }
+
+        try await sleep(for: StoryConstants.Reveal.titleDelay)
+        withAnimation { reveal.title = true }
 
         try await sleep(for: StoryConstants.Reveal.descriptionDelay)
         withAnimation { reveal.description = true }
@@ -128,7 +128,7 @@ class StoriesScreenViewModel {
 
     /// Fades out the visible parts of the current story one after another, in the reverse order they appeared
     private func hideContent() async {
-        let steps: [WritableKeyPath<StoryReveal, Bool>] = [\.action, \.description, \.media, \.title]
+        let steps: [WritableKeyPath<StoryReveal, Bool>] = [\.action, \.description, \.title, \.media]
         for (offset, step) in steps.filter({ reveal[keyPath: $0] }).enumerated() {
             if offset > 0 {
                 try? await Task.sleep(for: .seconds(StoryConstants.ContentFadeOut.stepDelay))
