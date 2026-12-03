@@ -35,24 +35,20 @@ enum StoryConstants {
         static let stepDelay: TimeInterval = 0.05
     }
 
-    /// Upper bounds for a story's media, so it doesn't grow huge on larger screens
+    /// What `hForm` adds below its bottom-attached view, which the portrait content has to leave room for too
+    static let formBottomPadding: CGFloat = .padding16
+
+    /// Upper bounds for a story's media, so it doesn't grow huge on larger screens. iPhone in portrait has none:
+    /// the media takes the full section width, inside its horizontal padding, and as much height as that needs
     enum MediaSize {
-        /// iPhone in portrait: as wide as the screen allows, but leaving room for the text above
-        static let compactWidthMaxHeight: CGFloat = 400
         /// iPad: kept to a readable size instead of stretching over the whole screen
         static let regularMaxWidth: CGFloat = 500
         static let regularMaxHeight: CGFloat = 500
         /// Landscape: the media sits next to the text, so it shares the width with it
         static let compactHeightMaxWidth: CGFloat = 250
         static let compactHeightMaxHeight: CGFloat = 250
-        /// Videos have no intrinsic size to fit, so they get a fixed height
-        static let videoHeight: CGFloat = 300
-    }
-
-    enum Pillow {
-        static let blurRadius: CGFloat = 30
-        static let opacity: Double = 0.2
-        static let fadeDuration: TimeInterval = 5
+        /// Assumed until the video reports its size, so a portrait story video lays out without a jump
+        static let videoPlaceholderAspectRatio = CGSize(width: 9, height: 16)
     }
 }
 
@@ -71,7 +67,7 @@ public struct StoriesScreen: View {
         GeometryReader { proxy in
             hForm {
                 hSection {
-                    StoryContentView(vm: vm)
+                    StoryContentView(vm: vm, formHeight: proxy.size.height)
                         .id(vm.currentIndex)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .contentShape(Rectangle())
@@ -83,10 +79,10 @@ public struct StoriesScreen: View {
                         StoryButtonsView(vm: vm)
                             .id(vm.currentIndex)
                     }
+                    .onGeometryChange(for: CGFloat.self, of: \.size.height) { height in
+                        vm.bottomAttachedHeight = height
+                    }
                 }
-            }
-            .hFormBottomBackground {
-                StoryPillowBackground(pillow: vm.currentPillow)
             }
             .sectionContainerStyle(.transparent)
             .hFormContentPosition(.center)
@@ -112,11 +108,11 @@ public struct StoriesScreen: View {
         DragGesture(minimumDistance: 0, coordinateSpace: .global)
             .onChanged { gesture in
                 // The gesture is simultaneous, so a tap on the action button would otherwise also switch story
-                guard !vm.actionButtonFrame.contains(gesture.startLocation) else { return }
+                guard !vm.isOnActionButton(gesture.startLocation) else { return }
                 vm.touchBegan()
             }
             .onEnded { gesture in
-                guard !vm.actionButtonFrame.contains(gesture.startLocation) else { return }
+                guard !vm.isOnActionButton(gesture.startLocation) else { return }
                 vm.touchEnded(isOnLeadingHalf: gesture.location.x < midX)
             }
     }
@@ -141,6 +137,8 @@ private struct StoryProgressBar: View {
 /// with the label and description on the left
 private struct StoryContentView: View {
     let vm: StoriesScreenViewModel
+    /// The form's visible height, so the portrait layout can keep the title and description on screen
+    let formHeight: CGFloat
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
@@ -159,15 +157,21 @@ private struct StoryContentView: View {
                     }
                 }
             } else {
-                VStack(alignment: .leading, spacing: .padding8) {
+                StoryPortraitLayout(availableHeight: portraitAvailableHeight, spacing: .padding8) {
                     title
                     StoryMediaView(vm: vm)
+                        .layoutValue(key: StoryMediaRole.self, value: true)
                     description
                 }
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, .padding16)
+    }
+
+    /// What the form leaves for the content once its own vertical padding and the button attached below are taken
+    private var portraitAvailableHeight: CGFloat {
+        formHeight - 2 * .padding16 - vm.bottomAttachedHeight - StoryConstants.formBottomPadding
     }
 
     private var title: some View {
@@ -194,6 +198,52 @@ private struct StoryContentView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
         .opacity(vm.reveal.description ? 1 : 0)
+    }
+}
+
+/// Marks the media in `StoryPortraitLayout`, which sizes it to the height the texts leave over
+private struct StoryMediaRole: LayoutValueKey {
+    static let defaultValue = false
+}
+
+/// Title, media and description top to bottom. The texts take the height they need and the media, centered,
+/// gets what is left of `availableHeight`, so the title and description stay on screen however tall the media is
+private struct StoryPortraitLayout: Layout {
+    let availableHeight: CGFloat
+    let spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions().width
+        let sizes = sizes(fitting: width, subviews: subviews)
+        let height = sizes.reduce(0) { $0 + $1.height } + totalSpacing(for: subviews)
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
+        var y = bounds.minY
+        for (subview, size) in zip(subviews, sizes(fitting: bounds.width, subviews: subviews)) {
+            if subview[StoryMediaRole.self] {
+                subview.place(at: CGPoint(x: bounds.midX, y: y), anchor: .top, proposal: ProposedViewSize(size))
+            } else {
+                subview.place(at: CGPoint(x: bounds.minX, y: y), anchor: .topLeading, proposal: ProposedViewSize(size))
+            }
+            y += size.height + spacing
+        }
+    }
+
+    private func sizes(fitting width: CGFloat, subviews: Subviews) -> [CGSize] {
+        let textProposal = ProposedViewSize(width: width, height: nil)
+        var sizes = subviews.map { $0[StoryMediaRole.self] ? .zero : $0.sizeThatFits(textProposal) }
+        let textHeight = sizes.reduce(0) { $0 + $1.height }
+        let mediaMaxHeight = max(availableHeight - textHeight - totalSpacing(for: subviews), 0)
+        for index in subviews.indices where subviews[index][StoryMediaRole.self] {
+            sizes[index] = subviews[index].sizeThatFits(ProposedViewSize(width: width, height: mediaMaxHeight))
+        }
+        return sizes
+    }
+
+    private func totalSpacing(for subviews: Subviews) -> CGFloat {
+        spacing * CGFloat(max(subviews.count - 1, 0))
     }
 }
 
@@ -225,10 +275,13 @@ private struct StoryButtonsView: View {
     let vm: StoriesScreenViewModel
 
     var body: some View {
-        // Added rather than faded in, so it cannot be tapped before it is visible
-        if let action = vm.currentStory.action, vm.reveal.action {
+        // Laid out from the start so the content above keeps its size, but neither tappable nor read out until
+        // it is revealed
+        if let action = vm.currentStory.action {
             StoryActionButton(vm: vm, action: action)
-                .transition(.opacity)
+                .opacity(vm.reveal.action ? 1 : 0)
+                .allowsHitTesting(vm.reveal.action)
+                .accessibilityHidden(!vm.reveal.action)
         }
     }
 }
@@ -256,7 +309,7 @@ private struct StoryMediaView: View {
         if horizontalSizeClass == .regular {
             return CGSize(width: Size.regularMaxWidth, height: Size.regularMaxHeight)
         }
-        return CGSize(width: .infinity, height: Size.compactWidthMaxHeight)
+        return CGSize(width: CGFloat.infinity, height: CGFloat.infinity)
     }
 }
 
@@ -295,6 +348,8 @@ private struct StoryMediaContent: View {
     let media: StoryMedia
     let isPaused: Bool
     @State private var gifPlayback = GIFPlaybackController()
+    /// Reported by the player once the video's dimensions are known, so the frame fits the video like an image
+    @State private var videoSize: CGSize?
 
     var body: some View {
         Group {
@@ -320,13 +375,16 @@ private struct StoryMediaContent: View {
                     .cornerRadius(.padding16)
                     .accessibilityHidden(true)
             case let .video(url):
-                StoryVideoPlayer(url: url, isPaused: isPaused)
-                    .frame(height: StoryConstants.MediaSize.videoHeight)
-                    .cornerRadius(.padding16)
-                    .accessibilityHidden(true)
+                StoryVideoPlayer(url: url, isPaused: isPaused) { size in
+                    videoSize = size
+                }
+                .aspectRatio(videoSize ?? StoryConstants.MediaSize.videoPlaceholderAspectRatio, contentMode: .fit)
+                .cornerRadius(.padding16)
+                .accessibilityHidden(true)
             }
         }
-        .frame(maxWidth: .infinity)
+        // Takes only the fitted size, so media narrower than the available width is centered in portrait and the
+        // description follows right after it in landscape, with no gap for an odd aspect ratio
         .contentShape(Rectangle())
         .onChange(of: isPaused) { _, isPaused in
             gifPlayback.setPaused(isPaused)
@@ -349,13 +407,15 @@ private final class GIFPlaybackController {
     }
 }
 
-/// Plays a story's video muted and on repeat, without controls, and pauses it while the story is held
+/// Plays a story's video muted and once through, without controls, and pauses it while the story is held.
+/// Has no size of its own: `onVideoSizeChange` reports the video's dimensions so the caller can fit it.
 private struct StoryVideoPlayer: UIViewRepresentable {
     let url: URL
     let isPaused: Bool
+    let onVideoSizeChange: @MainActor (CGSize) -> Void
 
     func makeUIView(context _: Context) -> StoryVideoPlayerView {
-        StoryVideoPlayerView(url: url)
+        StoryVideoPlayerView(url: url, onVideoSizeChange: onVideoSizeChange)
     }
 
     func updateUIView(_ view: StoryVideoPlayerView, context _: Context) {
@@ -364,19 +424,29 @@ private struct StoryVideoPlayer: UIViewRepresentable {
 }
 
 private final class StoryVideoPlayerView: UIView {
-    private let player = AVQueuePlayer()
-    /// Keeps the video looping for as long as the view exists
-    private let looper: AVPlayerLooper
+    /// Plays the item once and then stays on its last frame (`actionAtItemEnd` defaults to `.pause`)
+    private let player: AVPlayer
+    private var sizeObservation: NSKeyValueObservation?
 
     override static var layerClass: AnyClass { AVPlayerLayer.self }
 
-    init(url: URL) {
-        looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: url))
+    init(url: URL, onVideoSizeChange: @escaping @MainActor (CGSize) -> Void) {
+        let item = AVPlayerItem(url: url)
+        player = AVPlayer(playerItem: item)
         super.init(frame: .zero)
         player.isMuted = true
         let playerLayer = layer as? AVPlayerLayer
         playerLayer?.player = player
         playerLayer?.videoGravity = .resizeAspect
+        // `presentationSize` is zero until the item is ready to play and already accounts for the track's
+        // rotation, so it is the size the video is actually shown at
+        sizeObservation = item.observe(\.presentationSize, options: [.initial, .new]) { item, _ in
+            let size = item.presentationSize
+            guard size.width > 0, size.height > 0 else { return }
+            Task { @MainActor in
+                onVideoSizeChange(size)
+            }
+        }
         player.play()
     }
 
@@ -391,27 +461,6 @@ private final class StoryVideoPlayerView: UIView {
         } else {
             player.play()
         }
-    }
-}
-
-// MARK: - Pillow Background
-private struct StoryPillowBackground: View {
-    let pillow: PillowType
-
-    var body: some View {
-        // Color.clear takes the available size, so the filled image overflows evenly and stays centered
-        Color.clear
-            .overlay(alignment: .center) {
-                pillow.bgImage
-                    .resizable()
-                    .scaledToFill()
-                    .blur(radius: StoryConstants.Pillow.blurRadius)
-                    .opacity(StoryConstants.Pillow.opacity)
-                    .id(pillow)
-                    .transition(.opacity)
-                    .animation(.easeInOut(duration: StoryConstants.Pillow.fadeDuration), value: pillow)
-            }
-            .clipped()
     }
 }
 
