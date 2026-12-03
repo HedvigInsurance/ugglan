@@ -2,7 +2,6 @@ import Kingfisher
 import SwiftUI
 import YearInReviewCore
 import hCore
-import hCoreUI
 
 /// Which parts of the current story are visible; they fade in one after another
 struct StoryReveal {
@@ -30,15 +29,12 @@ class StoriesScreenViewModel {
     }
     /// Where the current story's action button is, in global coordinates; `.zero` when there is none
     @ObservationIgnored var actionButtonFrame: CGRect = .zero
+    /// Height of the view attached below the form content in portrait, which the content has to leave room for
+    var bottomAttachedHeight: CGFloat = 0
 
     @ObservationIgnored private var touchStartDate: Date?
     /// Holds playback like a pause while the bars animate towards the next story
     @ObservationIgnored private var isSwitchingStory = false
-
-    /// Pillows cycled through as the bottom background, one per story
-    private static let pillows: [PillowType] = [
-        .home, .rental, .villa, .homeOwner, .car, .dog, .cat, .accident, .student, .vacationHome,
-    ]
 
     init(stories: [Story]) {
         self.stories = stories
@@ -51,8 +47,9 @@ class StoriesScreenViewModel {
         stories[currentIndex]
     }
 
-    var currentPillow: PillowType {
-        Self.pillows[currentIndex % Self.pillows.count]
+    /// Whether a touch landed on the visible action button, which must not count as a tap or hold on the story
+    func isOnActionButton(_ point: CGPoint) -> Bool {
+        reveal.action && actionButtonFrame.contains(point)
     }
 
     // MARK: Playback
