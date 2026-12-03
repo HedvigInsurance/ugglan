@@ -46,6 +46,20 @@ class ForeverClientOctopus: ForeverClient {
             throw ForeverChangeCodeError.errorMessage(message: errorMessage)
         }
     }
+
+    func getCampaignMessages() async throws -> [ForeverCampaignMessage] {
+        let query = OctopusGraphQL.ForeverCampaignMessagesQuery()
+        let data = try await octopus.client.fetch(query: query)
+        return data.currentMember.campaignMessages.map { message in
+            let linkInfo: ForeverCampaignMessage.LinkInfo? = {
+                if let linkInfo = message.linkInfo, let url = URL(string: linkInfo.url) {
+                    return .init(url: url, buttonText: linkInfo.buttonText)
+                }
+                return nil
+            }()
+            return ForeverCampaignMessage(id: message.id, message: message.message, linkInfo: linkInfo)
+        }
+    }
 }
 
 extension Referral {

@@ -8,8 +8,27 @@ import hCoreUI
 public class ForeverNavigationViewModel {
     var isChangeCodePresented = false
     var foreverData: ForeverData?
+    var campaignMessages: [ForeverCampaignMessage] = []
     @ObservationIgnored @Inject var foreverService: ForeverClient
     var viewState: ProcessingState = .loading
+
+    /// Loads the referral data and the campaign messages side by side. The referral data drives the screen state on
+    /// its own, so it shows as soon as it arrives, whatever happens to the campaign messages.
+    func reload() async {
+        async let campaignMessages: Void = fetchCampaignMessages()
+        await fetchForeverData()
+        await campaignMessages
+    }
+
+    /// The campaign messages are decoration on top of the referral data: any failure only hides them, and never
+    /// touches `viewState`.
+    func fetchCampaignMessages() async {
+        do {
+            campaignMessages = try await foreverService.getCampaignMessages()
+        } catch {
+            campaignMessages = []
+        }
+    }
 
     func fetchForeverData() async {
         if foreverData == nil {
