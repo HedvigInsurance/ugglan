@@ -99,3 +99,25 @@ public enum ForeverChangeCodeError: Error, LocalizedError, Equatable {
         }
     }
 }
+
+public struct ForeverCampaignMessage: Equatable, Identifiable, Sendable {
+    public let id: String
+    public let message: String
+    public let linkInfo: LinkInfo?
+
+    public init(id: String, message: String, linkInfo: LinkInfo?) {
+        self.id = id
+        self.message = message
+        self.linkInfo = linkInfo
+    }
+
+    public struct LinkInfo: Equatable, Sendable {
+        public let url: URL
+        public let buttonText: String
+
+        public init(url: URL, buttonText: String) {
+            self.url = url
+            self.buttonText = buttonText
+        }
+    }
+}
