@@ -62,10 +62,6 @@ public struct hForm<Content: View>: View, KeyboardReadable {
                                 .accessibilityHidden(true)
                         case .transparent:
                             Color.clear
-                        case let .custom(view):
-                            view
-                                .allowsHitTesting(false)
-                                .accessibilityHidden(true)
                         case .default:
                             if #available(iOS 26.0, *), contentPosition == .compact {
                                 Color.clear
@@ -110,8 +106,6 @@ public struct hForm<Content: View>: View, KeyboardReadable {
                                     } else if case .aiPoweredGradient = bottomBackgroundStyle {
                                         Color.clear
                                     } else if case .transparent = bottomBackgroundStyle {
-                                        Color.clear
-                                    } else if case .custom = bottomBackgroundStyle {
                                         Color.clear
                                     } else {
                                         hBackgroundColor.primary
@@ -359,7 +353,6 @@ public enum hFormBottomBackgroundStyle {
     case aiPoweredGradient
     /// Draws nothing, for a form shown over its own backdrop.
     case transparent
-    case custom(AnyView)
 }
 
 public enum HFormTitleSpacingType {
@@ -453,10 +446,6 @@ extension View {
 extension View {
     public func hFormBottomBackgroundColor(_ style: hFormBottomBackgroundStyle) -> some View {
         environment(\.hFormBottomBackgroundStyle, style)
-    }
-
-    public func hFormBottomBackground<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        environment(\.hFormBottomBackgroundStyle, .custom(AnyView(content())))
     }
 }
 
