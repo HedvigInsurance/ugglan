@@ -132,14 +132,6 @@
             "ProfileUI/frameworks",
             "ProfileUITests/frameworks",
           ],
-        }, {
-          "path": "<PRODUCTS>/YearInReviewCore.framework",
-          "type": "wrapper.framework",
-          "index": false,
-          "target-membership": [
-            "ProfileUI/frameworks",
-            "ProfileUITests/frameworks",
-          ],
         },
       ],
     }, {
