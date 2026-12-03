@@ -447,6 +447,9 @@ private final class StoryVideoPlayerView: UIView {
                 onVideoSizeChange(size)
             }
         }
+        // Even muted, a playing AVPlayer activates the audio session, which with the default category stops the
+        // member's own music. Set before playback starts, like the login video does, so it mixes in instead
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: .mixWithOthers)
         player.play()
     }
 
