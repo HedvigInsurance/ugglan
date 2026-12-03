@@ -474,12 +474,6 @@ type BundleYearlySavings {
   bundleDiscountCoversFullPeriod: Boolean!
 }
 
-"""Where in the app a campaign message is shown"""
-enum CampaignMessagePlacement {
-  """The Forever (referrals) screen"""
-  FOREVER
-}
-
 """
 SHA-256-hashed user data for Facebook Conversions API (CAPI).
 All non-null field values are hex-encoded SHA-256 hashes of the normalized plaintext.
@@ -3400,12 +3394,6 @@ type Member {
   in service or outage announcements.
   """
   importantMessages: [MemberImportantMessage!]!
-
-  """
-  Campaign messages to show to the member on the given placement in the app, such as an ongoing
-  referral campaign on the Forever screen. Empty when there is nothing to show.
-  """
-  campaignMessages(placement: CampaignMessagePlacement!): [MemberCampaignMessage!]!
   partnerData: PartnerData
 
   """
@@ -3586,17 +3574,6 @@ type MemberBundleDiscountInfo {
   False if some contracts have future start dates (discount doesn't apply until all are active).
   """
   bundleDiscountCoversFullPeriod: Boolean!
-}
-
-"""A campaign message shown to the member on a given placement in the app"""
-type MemberCampaignMessage {
-  id: ID!
-
-  """The text of the message"""
-  message: String!
-
-  """Optional link shown as a button on the message"""
-  linkInfo: LinkInfo
 }
 
 """Upcoming charge info, null in case of pending or fully settled members"""
