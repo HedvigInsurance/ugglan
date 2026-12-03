@@ -19,6 +19,8 @@ UI-free data layer for Year in review: the story models, the client protocol, th
   that `stories` isn't empty.
 - `fetchStories()` fetches once per session (the `@Transient hasFetched`, reset when the flag turns off or the fetch
   fails), so calling it again from Home or a deep link doesn't reload. A failed fetch keeps the persisted stories.
+- The stories are localized by the backend, so the store drops them (persisted ones too) and fetches again when
+  `Localization.Locale.currentLocale` changes; nothing else needs to react to a language change.
 - `stories` is persisted so entry points can show on a cold start, which is why `Story` and its nested types are
   `Codable` and `Sendable`.
 - The articles from the API have no id, so `YearInReviewClientOctopus` uses each one's position as `Story.id`.
