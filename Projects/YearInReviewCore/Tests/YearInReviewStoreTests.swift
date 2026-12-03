@@ -33,14 +33,12 @@ extension YearInReviewDependencySuite {
                 let mockClient = MockData.createMockYearInReviewClient(fetchStories: { stories })
                 sut = mockClient
 
-                let store = YearInReviewStore()
-                self.store = store
-                await withYearInReviewFlag(enabled: true) {
+                await withStore(flagEnabled: true) { store in
                     await store.fetchStories()
-                }
 
-                #expect(store.stories == stories)
-                #expect(mockClient.events == [.getStories])
+                    #expect(store.stories == stories)
+                    #expect(mockClient.events == [.getStories])
+                }
             }
 
             await expectStoreAndClientReleased()
@@ -52,14 +50,12 @@ extension YearInReviewDependencySuite {
                 let mockClient = MockData.createMockYearInReviewClient(fetchStories: { [Self.makeStory(id: "1")] })
                 sut = mockClient
 
-                let store = YearInReviewStore()
-                self.store = store
-                await withYearInReviewFlag(enabled: false) {
+                await withStore(flagEnabled: false) { store in
                     await store.fetchStories()
-                }
 
-                #expect(store.stories == [])
-                #expect(mockClient.events.isEmpty)
+                    #expect(store.stories == [])
+                    #expect(mockClient.events.isEmpty)
+                }
             }
 
             await expectStoreAndClientReleased()
@@ -74,14 +70,12 @@ extension YearInReviewDependencySuite {
                 )
                 sut = mockClient
 
-                let store = YearInReviewStore()
-                self.store = store
-                await withYearInReviewFlag(enabled: true) {
+                await withStore(flagEnabled: true) { store in
                     await store.fetchStories()
-                }
 
-                #expect(store.stories.isEmpty)
-                #expect(mockClient.events == [.getStories])
+                    #expect(store.stories.isEmpty)
+                    #expect(mockClient.events == [.getStories])
+                }
             }
 
             await expectStoreAndClientReleased()
@@ -95,15 +89,13 @@ extension YearInReviewDependencySuite {
                 let mockClient = MockData.createMockYearInReviewClient(fetchStories: { stories })
                 sut = mockClient
 
-                let store = YearInReviewStore()
-                self.store = store
-                await withYearInReviewFlag(enabled: true) {
+                await withStore(flagEnabled: true) { store in
                     await store.fetchStories()
                     await store.fetchStories()
-                }
 
-                #expect(store.stories == stories)
-                #expect(mockClient.events == [.getStories])
+                    #expect(store.stories == stories)
+                    #expect(mockClient.events == [.getStories])
+                }
             }
 
             await expectStoreAndClientReleased()
@@ -121,16 +113,53 @@ extension YearInReviewDependencySuite {
                 })
                 sut = mockClient
 
-                let store = YearInReviewStore()
-                self.store = store
-                await withYearInReviewFlag(enabled: true) {
+                await withStore(flagEnabled: true) { store in
                     await store.fetchStories()
                     shouldFail = false
                     await store.fetchStories()
-                }
 
-                #expect(store.stories == stories)
-                #expect(mockClient.events == [.getStories, .getStories])
+                    #expect(store.stories == stories)
+                    #expect(mockClient.events == [.getStories, .getStories])
+                }
+            }
+
+            await expectStoreAndClientReleased()
+        }
+
+        /// A deep link arriving while Home's fetch is in flight waits for that fetch instead of starting another
+        /// or returning while the stories are still empty.
+        @Test
+        func fetchStoriesWhileOneIsInFlightAwaitsItInsteadOfStartingAnother() async {
+            do {
+                let stories = [Self.makeStory(id: "1")]
+                let (release, releaser) = AsyncStream<Void>.makeStream()
+                let mockClient = MockData.createMockYearInReviewClient(fetchStories: {
+                    for await _ in release { break }
+                    return stories
+                })
+                sut = mockClient
+
+                await withStore(flagEnabled: true) { store in
+                    let first = Task { await store.fetchStories() }
+                    await waitUntil(description: "the first fetch is in flight") {
+                        mockClient.events == [.getStories]
+                    }
+
+                    var secondHasReturned = false
+                    let second = Task {
+                        await store.fetchStories()
+                        secondHasReturned = true
+                    }
+                    await delay(0.05)
+                    #expect(!secondHasReturned, "the second call waits for the fetch in flight")
+                    #expect(mockClient.events == [.getStories], "the second call does not start a fetch of its own")
+
+                    releaser.yield()
+                    await second.value
+                    #expect(store.stories == stories, "the second call returns with the fetched stories")
+                    await first.value
+                    #expect(mockClient.events == [.getStories])
+                }
             }
 
             await expectStoreAndClientReleased()
@@ -143,17 +172,14 @@ extension YearInReviewDependencySuite {
                 let mockClient = MockData.createMockYearInReviewClient(fetchStories: { [Self.makeStory(id: "1")] })
                 sut = mockClient
 
-                let store = YearInReviewStore()
-                self.store = store
-                await withYearInReviewFlag(enabled: true) {
+                await withStore(flagEnabled: true) { store in
                     await store.fetchStories()
-                }
-                #expect(store.stories.count == 1)
+                    #expect(store.stories.count == 1)
 
-                await withYearInReviewFlag(enabled: false) {
+                    Dependencies.featureFlags().data = .allOff(showYearInReview: false)
                     await store.fetchStories()
+                    #expect(store.stories == [])
                 }
-                #expect(store.stories == [])
             }
 
             await expectStoreAndClientReleased()
@@ -212,9 +238,7 @@ extension YearInReviewDependencySuite {
                 })
                 sut = mockClient
 
-                let store = YearInReviewStore()
-                self.store = store
-                await withYearInReviewFlag(enabled: true) {
+                await withStore(flagEnabled: true) { store in
                     await store.fetchStories()
                     #expect(store.stories == swedishStories)
 
@@ -222,18 +246,22 @@ extension YearInReviewDependencySuite {
                     await waitUntil(description: "Stories are fetched again in the new language") {
                         store.stories == englishStories
                     }
+                    #expect(mockClient.events == [.getStories, .getStories])
                 }
-                #expect(mockClient.events == [.getStories, .getStories])
             }
             Localization.Locale.currentLocale = previousLocale
 
             await expectStoreAndClientReleased()
         }
 
-        private func withYearInReviewFlag(enabled: Bool, _ body: () async -> Void) async {
+        /// Sets the flag before creating the store, so the store's own flag subscription, which reacts to changes
+        /// only, does not start fetches of its own while `body` runs. Restores the flag afterwards.
+        private func withStore(flagEnabled: Bool, _ body: (YearInReviewStore) async -> Void) async {
             let previous = Dependencies.featureFlags().data
-            Dependencies.featureFlags().data = .allOff(showYearInReview: enabled)
-            await body()
+            Dependencies.featureFlags().data = .allOff(showYearInReview: flagEnabled)
+            let store = YearInReviewStore()
+            self.store = store
+            await body(store)
             Dependencies.featureFlags().data = previous
         }
 
