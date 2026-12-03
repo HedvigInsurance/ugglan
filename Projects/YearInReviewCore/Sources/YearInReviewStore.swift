@@ -25,6 +25,25 @@ public final class YearInReviewStore: AppStore {
             .removeDuplicates()
             .sink { [weak self] _ in Task { await self?.fetchStories() } }
             .store(in: &cancellables)
+
+        // The stories come localized from the backend, so a language change throws them away and fetches them
+        // again. Received on the main run loop so the Accept-Language header, which the app updates the same way
+        // but subscribed earlier, is already in place when the fetch runs.
+        Localization.Locale.currentLocale
+            .dropFirst()
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                Task { await self?.resetStories() }
+            }
+            .store(in: &cancellables)
+    }
+
+    /// Drops the stories, persisted ones included, and fetches them again.
+    private func resetStories() async {
+        stories = []
+        hasFetched = false
+        await fetchStories()
     }
 
     /// Gated by the flag in the data layer, and fetched once per session, so Home appearing again or a deep link

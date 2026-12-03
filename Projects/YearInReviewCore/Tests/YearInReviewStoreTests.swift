@@ -198,6 +198,38 @@ extension YearInReviewDependencySuite {
             await expectStoreAndClientReleased()
         }
 
+        /// The stories are localized, so changing language throws them away and fetches them again, even though
+        /// they were already fetched this session.
+        @Test
+        func storiesAreFetchedAgainWhenTheLocaleChanges() async {
+            let previousLocale = Localization.Locale.currentLocale
+            Localization.Locale.currentLocale = .init(.sv_SE)
+            do {
+                let swedishStories = [Self.makeStory(id: "sv")]
+                let englishStories = [Self.makeStory(id: "en")]
+                let mockClient = MockData.createMockYearInReviewClient(fetchStories: {
+                    Localization.Locale.currentLocale.value == .sv_SE ? swedishStories : englishStories
+                })
+                sut = mockClient
+
+                let store = YearInReviewStore()
+                self.store = store
+                await withYearInReviewFlag(enabled: true) {
+                    await store.fetchStories()
+                    #expect(store.stories == swedishStories)
+
+                    Localization.Locale.currentLocale.send(.en_SE)
+                    await waitUntil(description: "Stories are fetched again in the new language") {
+                        store.stories == englishStories
+                    }
+                }
+                #expect(mockClient.events == [.getStories, .getStories])
+            }
+            Localization.Locale.currentLocale = previousLocale
+
+            await expectStoreAndClientReleased()
+        }
+
         private func withYearInReviewFlag(enabled: Bool, _ body: () async -> Void) async {
             let previous = Dependencies.featureFlags().data
             Dependencies.featureFlags().data = .allOff(showYearInReview: enabled)
