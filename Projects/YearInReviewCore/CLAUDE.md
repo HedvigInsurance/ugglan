@@ -6,15 +6,13 @@ UI-free data layer for Year in review: the story models, the client protocol, th
 ## Key Files
 - `Sources/Models/Story.swift` — `Story`, `StoryAction`, `StoryMedia` (the media kind comes from the file extension),
   `YearInReviewStories` (the `Identifiable` wrapper `modally(item:)` presents)
-- `Sources/Models/YearInReviewChipState.swift` — `UserDefaults` key for whether the Home chip has been tapped
 - `Sources/Service/Protocols/YearInReviewClient.swift` — `YearInReviewClient`
 - `Sources/Service/DemoImplementation/YearInReviewClientDemo.swift` — demo client; its `stories` feed the previews
 - `Sources/YearInReviewStore.swift` — `YearInReviewStore` (`@PersistableStore` `AppStore`), `fetchStories()`
 
 ## Dependencies
 - hCore
-- Depended on by: YearInReviewUI, Home (chip, navigation), Profile (dev settings toggle), App
-  (`YearInReviewClientOctopus`, DI, deep link)
+- Depended on by: YearInReviewUI, Home (chip, navigation), App (`YearInReviewClientOctopus`, DI, deep link)
 
 ## Gotchas
 - The stories are gated by the `showYearInReview` flag in the store, not in the views: `fetchStories()` empties them

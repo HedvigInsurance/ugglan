@@ -6,7 +6,7 @@ let project = Project.framework(
     targets: Set([.framework, .tests]),
     projects: [
         "hCore", "hCoreUI", "Home", "Claims", "ContractsCore", "TravelCertificateUI", "Market", "AuthenticationCore",
-        "AuthenticationUI", "InsuranceEvidence", "YearInReviewCore",
+        "AuthenticationUI", "InsuranceEvidence",
     ],
     sdks: []
 )
