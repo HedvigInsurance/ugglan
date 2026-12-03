@@ -1,0 +1,16 @@
+name: UmbrellaPin
+
+# Red while the PR pins a pre-release of the umbrella (HedvigShared), see scripts/check-umbrella-pin.sh.
+# No path filter on purpose: a required check that never runs leaves the PR waiting forever.
+on:
+  pull_request:
+
+jobs:
+  check:
+    name: Umbrella pin is a release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - run: scripts/check-umbrella-pin.sh
