@@ -1,6 +1,7 @@
 import Combine
 import Observation
 import UIKit
+import hCore
 
 /// Manages scroll behavior and positioning for the claim chat interface
 @MainActor
@@ -17,7 +18,7 @@ final class ClaimChatScrollCoordinator {
     var shouldMergeInputWithContent = false
     /// While a new step is presented, its docked input is laid out (and measured) but kept hidden, without the
     /// scroll down arrow, until the chat has scrolled to make room for it. Cleared as soon as the member scrolls.
-    var isInputRevealPending = false {
+    private(set) var isInputRevealPending = false {
         didSet { checkForScrollOffset() }
     }
 
@@ -49,6 +50,7 @@ final class ClaimChatScrollCoordinator {
     }
 
     @ObservationIgnored private var scrollCancellable: AnyCancellable?
+    @ObservationIgnored private var inputRevealTask: Task<Void, Never>?
 
     // MARK: - Dependencies
     @ObservationIgnored private var totalStepsHeight: (() -> CGFloat)?
@@ -95,8 +97,40 @@ final class ClaimChatScrollCoordinator {
         isInputScrolledOffScreen = isOffScreen && !isInputRevealPending
     }
 
+    // MARK: - Input Reveal
+
+    /// Keeps the docked input of a newly presented step hidden until its text is revealed and the input is
+    /// laid out. If the input doesn't fit below the steps then, `scrollToInput` makes room before it slides in.
+    func revealInput(of step: ClaimIntentStepHandler, scrollToInput: @escaping () -> Void) {
+        cancelInputReveal()
+        isInputRevealPending = true
+        inputRevealTask = Task { [weak self, weak step] in
+            while let step, !step.state.showInput {
+                await delay(ClaimChatConstants.Timing.minimalDelay)
+                if Task.isCancelled { return }
+            }
+            guard let step, let self else { return }
+            // Wait for the input to be laid out, single select options only appear a moment after it
+            let optionRevealDelay = step is SubmitClaimSingleSelectStep ? ClaimChatConstants.Timing.optionReveal : 0
+            await delay(optionRevealDelay + ClaimChatConstants.Timing.layoutUpdate)
+            if Task.isCancelled { return }
+            if self.isPendingInputCutOff {
+                scrollToInput()
+                await delay(ClaimChatConstants.Timing.inputRevealScroll)
+                if Task.isCancelled { return }
+            }
+            self.isInputRevealPending = false
+        }
+    }
+
+    func cancelInputReveal() {
+        inputRevealTask?.cancel()
+        inputRevealTask = nil
+        isInputRevealPending = false
+    }
+
     /// Whether the pending input doesn't fit below the steps at the current scroll position
-    var isPendingInputCutOff: Bool {
+    private var isPendingInputCutOff: Bool {
         guard isInputRevealPending, !shouldMergeInputWithContent,
             let scrollView,
             let getTotalHeight = totalStepsHeight,

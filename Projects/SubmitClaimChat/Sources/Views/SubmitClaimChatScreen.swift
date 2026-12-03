@@ -73,13 +73,7 @@ public struct SubmitClaimChatScreen: View {
                     .animation(.easeInOut(duration: 0.3), value: viewModel.shouldShowAIDisclaimer)
 
                     if verticalSizeClass == .regular && !scrollCoordinator.shouldMergeInputWithContent {
-                        let inputSpaceHeight = viewModel.currentStepInputHeight + scrollCoordinator.topPadding
-                        VStack(spacing: 0) {
-                            // Scrolled to the bottom to fit the docked input right below the steps
-                            Color.clear.frame(height: inputSpaceHeight)
-                                .id(ClaimChatConstants.currentInputViewId)
-                            Color.clear.frame(height: max(0, viewModel.calculatePaddingHeight() - inputSpaceHeight))
-                        }
+                        dockedInputSpace
                     }
                 }
                 .hFormContentPosition(.top)
@@ -114,6 +108,17 @@ public struct SubmitClaimChatScreen: View {
             floatingCardView
         }
         .environment(viewModel.alertVm)
+    }
+
+    /// Space below the steps that the docked input overlays
+    private var dockedInputSpace: some View {
+        let inputSpaceHeight = viewModel.currentStepInputHeight + scrollCoordinator.topPadding
+        return VStack(spacing: 0) {
+            // Scrolled to the bottom to fit the docked input right below the steps
+            Color.clear.frame(height: inputSpaceHeight)
+                .id(ClaimChatConstants.currentInputViewId)
+            Color.clear.frame(height: max(0, viewModel.calculatePaddingHeight() - inputSpaceHeight))
+        }
     }
 
     @ViewBuilder
@@ -463,7 +468,6 @@ final class SubmitClaimChatViewModel {
     }
 
     @ObservationIgnored var totalStepsHeight: CGFloat = 0
-    @ObservationIgnored private var inputRevealTask: Task<Void, Never>?
     var lastStepContentHeight: CGFloat = 0
     var currentStepInputHeight: CGFloat = 0 {
         didSet {
@@ -562,7 +566,7 @@ final class SubmitClaimChatViewModel {
         case let .regret(currentClaimIntent, newClaimIntent):
             handleRegretStep(currentClaimIntent: currentClaimIntent, newClaimIntent: newClaimIntent)
         case let .outcome(model):
-            cancelInputReveal()
+            scrollCoordinator.cancelInputReveal()
             router.push(model)
             withAnimation {
                 self.removeSteps(where: { _ in true })
@@ -616,7 +620,7 @@ final class SubmitClaimChatViewModel {
         let isFirstCall = !hasHandledGoToNextStep
         hasHandledGoToNextStep = true
         Task { @MainActor in
-            cancelInputReveal()
+            scrollCoordinator.cancelInputReveal()
             if let currentStep = currentStep {
                 if currentStep is SubmitClaimTaskStep && handler is SubmitClaimTaskStep {
                     removeSteps { step in
@@ -628,16 +632,16 @@ final class SubmitClaimChatViewModel {
                 currentStep = nil
             }
             self.allSteps.append(handler)
-            if !isFirstCall {
-                await delay(ClaimChatConstants.Timing.standardAnimation)
-            } else {
-                await delay(ClaimChatConstants.Timing.standardAnimation / 2)
+            let standardAnimation = ClaimChatConstants.Timing.standardAnimation
+            await delay(isFirstCall ? standardAnimation / 2 : standardAnimation)
+            if currentVerticalSizeClass == .regular {
+                scrollCoordinator.revealInput(of: handler) { [weak self] in
+                    self?.scrollTarget = .init(id: ClaimChatConstants.currentInputViewId, anchor: .bottom)
+                }
             }
-            scrollCoordinator.isInputRevealPending = currentVerticalSizeClass == .regular
             currentStep = handler
             currentStepId = handler.id
             scrollTarget = .init(id: topScrollTargetId(fallback: "result_\(previousStepId)"), anchor: .top)
-            revealInputOnceShown(of: handler)
         }
     }
 
@@ -645,7 +649,7 @@ final class SubmitClaimChatViewModel {
         let handler = createStepHandler(for: newClaimIntent)
         self.progress = newClaimIntent.progress
         Task { @MainActor in
-            cancelInputReveal()
+            scrollCoordinator.cancelInputReveal()
             if let indexToRemove = allSteps.firstIndex(where: { $0.id == currentClaimIntent.currentStep.id }) {
                 if indexToRemove > 0 {
                     let stepIdToScrollTo = allSteps[indexToRemove - 1].id
@@ -672,34 +676,6 @@ final class SubmitClaimChatViewModel {
             }
             currentStepId = handler.id
         }
-    }
-
-    /// Once the step's text is revealed and its (hidden) input laid out, scrolls just enough for the input
-    /// to fit if scrolling to the previous step left no room for it, then slides the input in
-    private func revealInputOnceShown(of step: ClaimIntentStepHandler) {
-        inputRevealTask = Task { [weak self, weak step] in
-            while let step, !step.state.showInput {
-                await delay(ClaimChatConstants.Timing.minimalDelay)
-                if Task.isCancelled { return }
-            }
-            guard let step, let self else { return }
-            // Wait for the input to be laid out, single select options only appear a moment after it
-            let optionRevealDelay = step is SubmitClaimSingleSelectStep ? ClaimChatConstants.Timing.optionReveal : 0
-            await delay(optionRevealDelay + ClaimChatConstants.Timing.layoutUpdate)
-            if Task.isCancelled { return }
-            if self.scrollCoordinator.isPendingInputCutOff {
-                self.scrollTarget = .init(id: ClaimChatConstants.currentInputViewId, anchor: .bottom)
-                await delay(ClaimChatConstants.Timing.inputRevealScroll)
-                if Task.isCancelled { return }
-            }
-            self.scrollCoordinator.isInputRevealPending = false
-        }
-    }
-
-    private func cancelInputReveal() {
-        inputRevealTask?.cancel()
-        inputRevealTask = nil
-        scrollCoordinator.isInputRevealPending = false
     }
 
     /// Scrolling to the top of the conversation means the AI disclaimer whenever it is
