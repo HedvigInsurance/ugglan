@@ -1,10 +1,12 @@
 import Forever
 import Foundation
+@preconcurrency import HedvigShared
 import hCore
 import hGraphQL
 
 class ForeverClientOctopus: ForeverClient {
     @Inject var octopus: hOctopus
+    @Inject private var graph: IosGraphHolder
 
     func getMemberReferralInformation() async throws -> ForeverData {
         let query = OctopusGraphQL.MemberReferralInformationQuery()
@@ -48,17 +50,17 @@ class ForeverClientOctopus: ForeverClient {
     }
 
     func getCampaignMessages() async throws -> [ForeverCampaignMessage] {
-        let query = OctopusGraphQL.ForeverCampaignMessagesQuery()
-        let data = try await octopus.client.fetch(query: query)
-        return data.currentMember.campaignMessages.map { message in
-            let linkInfo: ForeverCampaignMessage.LinkInfo? = {
-                if let linkInfo = message.linkInfo, let url = URL(string: linkInfo.url) {
-                    return .init(url: url, buttonText: linkInfo.buttonText)
-                }
-                return nil
-            }()
-            return ForeverCampaignMessage(id: message.id, message: message.message, linkInfo: linkInfo)
+        try await kotlinRead { graph.foreverService().campaignMessages() }
+            .map(ForeverCampaignMessage.init(item:))
+    }
+}
+
+extension ForeverCampaignMessage {
+    fileprivate init(item: ForeverCampaignMessageItem) {
+        let linkInfo = item.link.flatMap { link in
+            URL(string: link.url).map { LinkInfo(url: $0, buttonText: link.buttonText) }
         }
+        self.init(id: item.id, message: item.message, linkInfo: linkInfo)
     }
 }
 
