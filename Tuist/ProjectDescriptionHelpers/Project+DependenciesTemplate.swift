@@ -87,7 +87,7 @@ public enum ExternalDependencies: CaseIterable {
         case .umbrella:
             if isLocalUmbrellaMode { return [] }
             return [
-                .package(url: "https://github.com/HedvigInsurance/umbrella.git", .exact("0.0.20261130141526"))
+                .package(url: "https://github.com/HedvigInsurance/umbrella.git", .exact("0.0.20261203155446-feat-forever-campaign-message-kmp"))
             ]
         case .kmpNativeCoroutines:
             return [

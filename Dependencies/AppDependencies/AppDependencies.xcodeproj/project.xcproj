@@ -22,7 +22,7 @@
       "kind": "remote",
       "repository": "https://github.com/HedvigInsurance/umbrella.git",
       "version": {
-        "version": "0.0.20261130141526",
+        "version": "0.0.20261203155446-feat-forever-campaign-message-kmp",
       },
     }, {
       "kind": "remote",
