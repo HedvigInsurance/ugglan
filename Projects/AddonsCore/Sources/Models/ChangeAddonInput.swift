@@ -22,8 +22,10 @@ public struct ChangeAddonInput: Identifiable, Equatable, Sendable {
 }
 
 public enum AddonAnalyticsOrigin: String, Codable, Sendable {
-    /// The cross-sell sheet shown after a finished flow (coverage level change, move, add-on purchase, closed claim).
+    /// The sheet shown after a finished flow (coverage level change, move, add-on purchase, closed claim).
     case smartCrossSell = "smart_x_sell"
+    /// The sheet opened from the home screen.
+    case homeCrossSell = "home"
 }
 
 public enum AddonSource: String, Codable, Sendable {
