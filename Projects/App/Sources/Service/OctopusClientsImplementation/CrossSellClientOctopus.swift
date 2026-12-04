@@ -111,6 +111,7 @@ extension CrossSellSource {
         case .homeXSell: .homeXSell
         case .closedClaim: .smartXSell
         case .changeTier: .smartXSell
+        case .changeMileage: .smartXSell
         case .addon: .smartXSell
         case .movingFlow: .smartXSell
         case .home: .home
@@ -125,6 +126,7 @@ extension CrossSellSource {
         case .homeXSell: nil
         case .closedClaim: .closedClaim
         case .changeTier: .changeTier
+        case .changeMileage: .changeMileage
         case .addon: .addon
         case .movingFlow: .moving
         case .home: nil
@@ -136,7 +138,7 @@ extension CrossSellSource {
 
     private var contractId: String? {
         switch self {
-        case let .changeTier(contractId), let .movingFlow(contractId): contractId
+        case let .changeTier(contractId), let .changeMileage(contractId), let .movingFlow(contractId): contractId
         case let .closedClaim(_, contractId): contractId
         case .homeXSell, .addon, .home, .insurances, .onboarding, .inChat: nil
         }

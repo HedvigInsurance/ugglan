@@ -2658,6 +2658,7 @@ enum FlowSource {
   ADDON
   EDIT_COINSURED
   MOVING
+  CHANGE_MILEAGE
 }
 
 interface FlowStep {
@@ -3479,9 +3480,10 @@ type Member {
 
   """
   Year in review articles, in the language of the request locale (Swedish or English).
-  If the member has been insured with us for at least one day, the first article shows how many days that is.
-  The remaining articles come from Storyblok, sorted by their configured order, and are picked by the member's
-  active insurances: pet articles for pet members, otherwise car articles for car members, otherwise fallback articles.
+  Articles come from Storyblok, sorted by their configured order, and are picked by the member's active insurances,
+  prioritized as dog, cat, car and then fallback articles. Members whose active insurances are all trial or Qasa
+  insurances don't get articles marked as excluded for trials. "{days}" in a description is replaced with the number
+  of days the member has been insured with us, and articles containing it are hidden until that is at least one day.
   """
   yearInReview: [YearInReviewArticle!]!
 

@@ -1,4 +1,5 @@
 import ChangeMileageCore
+import CrossSellCore
 import SwiftUI
 import hCore
 import hCoreUI
@@ -21,6 +22,14 @@ struct ChangeMileageProcessingScreen: View {
         .onChange(of: vm.commitState) { _, state in
             if state == .success {
                 NotificationCenter.default.post(name: .mileageChanged, object: nil)
+            }
+        }
+        .onDeinit { [weak vm] in
+            if let vm, vm.commitState == .success {
+                NotificationCenter.default.post(
+                    name: .openCrossSell,
+                    object: CrossSellInfo(type: .changeMileage(contractId: vm.contract.contractId))
+                )
             }
         }
     }
