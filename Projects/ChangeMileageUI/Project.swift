@@ -3,7 +3,10 @@ import ProjectDescriptionHelpers
 
 let project = Project.framework(
     name: "ChangeMileageUI",
-    targets: Set([.framework]),
+    targets: Set([.framework, .tests]),
     projects: ["hCore", "hCoreUI", "ChangeMileageCore"],
-    sdks: []
+    sdks: [],
+    sharedTestSources: [
+        "Projects/ChangeMileageCore/Tests/MockData.swift",
+    ]
 )

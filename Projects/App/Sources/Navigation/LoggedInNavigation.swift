@@ -1106,6 +1106,13 @@ class LoggedInNavigationViewModel {
 
         NotificationCenter.default.addObserver(
             self,
+            selector: #selector(tierChanged),
+            name: .mileageChanged,
+            object: nil
+        )
+
+        NotificationCenter.default.addObserver(
+            self,
             selector: #selector(claimCreated),
             name: .claimCreated,
             object: nil
