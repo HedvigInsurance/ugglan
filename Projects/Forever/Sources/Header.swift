@@ -5,13 +5,16 @@ import hCoreUI
 
 struct HeaderView: View {
     @State var vm: HeaderViewModel
+    let hasContentAbove: Bool
     let didPressInfo: () -> Void
 
     init(
         foreverNavigationVm: ForeverNavigationViewModel,
+        hasContentAbove: Bool = false,
         didPressInfo: @escaping () -> Void
     ) {
         _vm = State(wrappedValue: .init(foreverData: foreverNavigationVm.foreverData))
+        self.hasContentAbove = hasContentAbove
         self.didPressInfo = didPressInfo
     }
 
@@ -58,7 +61,7 @@ struct HeaderView: View {
                     }
                 }
             }
-            .padding(.top, .padding64)
+            .padding(.top, hasContentAbove ? .padding32 : .padding64)
         }
         .sectionContainerStyle(.transparent)
         .accessibilityElement(children: .combine)

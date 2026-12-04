@@ -19,4 +19,8 @@ public class ForeverClientDemo: ForeverClient {
         try await Task.sleep(for: .seconds(1))
         self.code = code
     }
+
+    public func getCampaignMessages() async throws -> [ForeverCampaignMessage] {
+        []
+    }
 }
