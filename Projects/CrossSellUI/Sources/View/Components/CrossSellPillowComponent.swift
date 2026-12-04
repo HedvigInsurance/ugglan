@@ -156,6 +156,7 @@ struct CrossSellPillowComponent: View {
         crossSell: .addon(
             .init(
                 id: "id",
+                source: .addon,
                 title: "Travel Insurance Plus",
                 description: "For a safer trip abroad",
                 buttonText: "button title",

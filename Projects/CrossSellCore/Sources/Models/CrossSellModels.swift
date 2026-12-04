@@ -74,6 +74,8 @@ public enum RecommendedCrossSell: Codable, Equatable, Hashable, Sendable, Identi
 
 public struct AddonCrossSell: Codable, Equatable, Hashable, Sendable {
     public let id: String
+    /// The flow this offer was fetched for.
+    public let source: CrossSellSource
     public let title: String
     public let description: String
     public let buttonText: String
@@ -86,6 +88,7 @@ public struct AddonCrossSell: Codable, Equatable, Hashable, Sendable {
 
     public init(
         id: String,
+        source: CrossSellSource,
         title: String,
         description: String,
         buttonText: String,
@@ -95,6 +98,7 @@ public struct AddonCrossSell: Codable, Equatable, Hashable, Sendable {
         imageUrl: URL?
     ) {
         self.id = id
+        self.source = source
         self.title = title
         self.description = description
         self.buttonText = buttonText
@@ -102,6 +106,27 @@ public struct AddonCrossSell: Codable, Equatable, Hashable, Sendable {
         self.bannerText = bannerText
         self.benefits = benefits
         self.imageUrl = imageUrl
+    }
+}
+
+extension AddonCrossSell {
+    enum CodingKeys: String, CodingKey {
+        case id, source, title, description, buttonText, deepLink, bannerText, benefits, imageUrl
+    }
+
+    /// Add-ons persisted by an app version without `source` decode as `.homeXSell`, which reports no add-on origin,
+    /// instead of failing and dropping the whole persisted store.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        source = try container.decodeIfPresent(CrossSellSource.self, forKey: .source) ?? .homeXSell
+        title = try container.decode(String.self, forKey: .title)
+        description = try container.decode(String.self, forKey: .description)
+        buttonText = try container.decode(String.self, forKey: .buttonText)
+        deepLink = try container.decode(String.self, forKey: .deepLink)
+        bannerText = try container.decodeIfPresent(String.self, forKey: .bannerText)
+        benefits = try container.decode([String].self, forKey: .benefits)
+        imageUrl = try container.decodeIfPresent(URL.self, forKey: .imageUrl)
     }
 }
 

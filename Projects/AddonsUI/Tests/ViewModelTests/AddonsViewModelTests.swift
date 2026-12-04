@@ -111,6 +111,55 @@ extension AddonsDependencySuite {
             expectEverythingReleased()
         }
 
+        @Test(
+            arguments: [
+                (AddonSource.deeplink, AddonAnalyticsOrigin?.none, "deeplink"),
+                (.homeCrossSellSheet, nil, "home"),
+                (.deeplink, .smartCrossSell, "smart_x_sell"),
+                (.homeCrossSellSheet, .smartCrossSell, "smart_x_sell"),
+            ]
+        )
+        func analyticsOriginOverridesTheUserFlowOfTheSource(
+            source: AddonSource,
+            origin: AddonAnalyticsOrigin?,
+            userFlow: String
+        ) async {
+            await recordingErrors {
+                let mockService = MockData.createMockAddonsService(addonsSubmit: { _, _ in })
+                let mockEventTracker = MockData.createMockEventTrackingClient()
+
+                sut = mockService
+                eventTracker = mockEventTracker
+
+                // The offer opened from a single contract goes through the navigation view model.
+                let navigationVm = ChangeAddonNavigationViewModel(
+                    offer: testTravelOfferNoActive.with(source: source),
+                    analyticsOrigin: origin
+                )
+                #expect(navigationVm.input.addonSource == source)
+                #expect(navigationVm.input.analyticsOrigin == origin)
+                let model = try #require(navigationVm.changeAddonVm)
+
+                vm = model
+
+                await model.submitAddons()
+
+                try #require(mockEventTracker.trackedEvents.count == 1)
+                assertAddonPurchased(
+                    mockEventTracker.trackedEvents[0],
+                    userFlow: userFlow,
+                    addonType: "travel",
+                    contractId: "travelContractId",
+                    price: 59,
+                    currency: "SEK",
+                    quoteId: "quoteId1",
+                    purchaseType: "new"
+                )
+            }
+
+            expectEverythingReleased()
+        }
+
         @Test
         func submitToggleableAddonsNextToActiveOneTracksNewPurchasePerAddon() async {
             await recordingErrors {
