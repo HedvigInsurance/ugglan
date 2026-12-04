@@ -12,6 +12,7 @@ public enum CrossSellSource: Codable, Hashable, Sendable {
     case homeXSell
     case closedClaim(claimId: String, contractId: String?)
     case changeTier(contractId: String)
+    case changeMileage(contractId: String)
     case addon
     case movingFlow(contractId: String)
     case home
@@ -24,6 +25,7 @@ public enum CrossSellSource: Codable, Hashable, Sendable {
         case .homeXSell: "homeXSell"
         case .closedClaim: "closedClaim"
         case .changeTier: "changeTier"
+        case .changeMileage: "changeMileage"
         case .addon: "addon"
         case .movingFlow: "movingFlow"
         case .home: "home"
