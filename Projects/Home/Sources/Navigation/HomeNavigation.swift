@@ -8,6 +8,7 @@ import Foundation
 import Payment
 import SubmitClaimChat
 import SwiftUI
+import YearInReviewCore
 import hCore
 import hCoreUI
 
@@ -94,6 +95,8 @@ public class HomeNavigationViewModel {
     public var claimsAutomationStartInput: StartClaimInput?
     public var isAddonPresented: ChangeAddonInput?
     public var isHelpCenterPresented = false
+    /// Set with the stories to play; the screen never loads them itself
+    public var yearInReview: YearInReviewStories?
     public var isPayoutMethodPresented = false
     public var isAddPaymentMethodPresented = false
     public var isPaymentMethodsPresented = false

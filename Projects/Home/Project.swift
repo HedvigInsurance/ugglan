@@ -8,6 +8,7 @@ let project = Project.framework(
         "hCore", "hCoreUI", "AddonsCore", "TerminateContractsCore", "TerminateContractsUI",
         "Payment", "ChatUI", "Claims", "SubmitClaimChat", "CrossSellCore", "CrossSellUI", "EditStakeholdersCore",
         "EditStakeholdersUI", "ChangeTierCore", "ChangeTierUI", "ContractsCore", "ContractsUI",
+        "YearInReviewCore",
     ],
     sdks: []
 )

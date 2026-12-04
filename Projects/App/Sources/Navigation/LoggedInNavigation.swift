@@ -29,6 +29,8 @@ import SwiftUI
 @_spi(Advanced) import SwiftUIIntrospect
 import TerminateContractsUI
 import TravelCertificateUI
+import YearInReviewCore
+import YearInReviewUI
 import hCore
 import hCoreUI
 
@@ -314,6 +316,21 @@ class DeepLinkHandler {
             viewModel?.homeNavigationVm.isPaymentMethodsPresented = true
         case .connectSwish:
             viewModel?.homeNavigationVm.payinSetupProvider = .swish
+        case .yearInReview:
+            handleYearInReview()
+        }
+    }
+
+    /// Opens the stories only when there are some: the store's fetch checks the flag and is a no-op once they
+    /// are loaded, and a member without stories gets nothing rather than an empty screen.
+    private func handleYearInReview() {
+        Task { [weak viewModel] in
+            let yearInReviewStore: YearInReviewStore = globalAppStateContainer.get()
+            await yearInReviewStore.fetchStories()
+            let stories = yearInReviewStore.stories
+            guard !stories.isEmpty else { return }
+            dismissAndSelectTab(0)
+            viewModel?.homeNavigationVm.yearInReview = .init(stories: stories)
         }
     }
 
@@ -881,6 +898,11 @@ struct HomeTab: View {
                 .navigationTitle(L10n.paymentsUpcomingPayment)
                 .withDismissButton()
                 .embededInNavigation(tracking: String(describing: PaymentDetailsView.self))
+        }
+        .modally(item: $homeNavigationVm.yearInReview) { yearInReview in
+            StoriesScreen(stories: yearInReview.stories)
+                .withDismissButton()
+                .embededInNavigation(tracking: String(describing: StoriesScreen.self))
         }
         .environment(\.toolbarTransitionNamespace, toolbarTransitionNamespace)
     }
