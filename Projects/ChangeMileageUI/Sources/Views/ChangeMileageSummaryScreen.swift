@@ -19,9 +19,12 @@ struct ChangeMileageSummaryScreen: View {
         .hFormAttachToBottom {
             hSection {
                 VStack(spacing: .padding16) {
-                    hText(L10n.changeMileageSummaryFooter, style: .label)
-                        .foregroundColor(hTextColor.Translucent.secondary)
-                        .multilineTextAlignment(.center)
+                    hText(
+                        L10n.summaryTotalPriceSubtitle(vm.intent?.activationDate.displayDateDDMMMYYYYFormat ?? ""),
+                        style: .label
+                    )
+                    .foregroundColor(hTextColor.Translucent.secondary)
+                    .multilineTextAlignment(.center)
                     VStack(spacing: .padding8) {
                         hButton(.large, .primary, content: .init(title: L10n.confirmChangesTitle)) {
                             navigationVm.router.push(ChangeMileageRouterActionsWithoutBackButton.processing)

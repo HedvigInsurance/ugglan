@@ -102,7 +102,7 @@ extension CrossSellSource {
     var analyticsUserFlow: String {
         switch self {
         case .homeXSell: "home_x_sell"
-        case .closedClaim, .changeTier, .addon, .movingFlow: "smart_x_sell"
+        case .closedClaim, .changeTier, .changeMileage, .addon, .movingFlow: "smart_x_sell"
         case .home: "home"
         case .insurances: "insurances"
         case .onboarding: "onboarding"
@@ -115,7 +115,7 @@ extension CrossSellSource {
     public var addonAnalyticsOrigin: AddonAnalyticsOrigin? {
         switch self {
         case .homeXSell: .homeCrossSell
-        case .closedClaim, .changeTier, .addon, .movingFlow: .smartCrossSell
+        case .closedClaim, .changeTier, .changeMileage, .addon, .movingFlow: .smartCrossSell
         case .home, .insurances, .onboarding, .inChat: nil
         }
     }
