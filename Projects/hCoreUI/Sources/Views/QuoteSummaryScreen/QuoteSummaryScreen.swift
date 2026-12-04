@@ -3,6 +3,7 @@ import hCore
 
 public struct QuoteSummaryScreen: View {
     let quoteSummary: QuoteSummary
+    let confirmButtonTitle: String
     let onDocumentTap: (hPDFDocument) -> Void
     let onConfirm: () -> Void
 
@@ -13,10 +14,12 @@ public struct QuoteSummaryScreen: View {
 
     public init(
         quoteSummary: QuoteSummary,
+        confirmButtonTitle: String = L10n.changeAddressAcceptOffer,
         onDocumentTap: @escaping (hPDFDocument) -> Void,
         onConfirm: @escaping () -> Void
     ) {
         self.quoteSummary = quoteSummary
+        self.confirmButtonTitle = confirmButtonTitle
         self.onDocumentTap = onDocumentTap
         self.onConfirm = onConfirm
     }
@@ -50,6 +53,7 @@ public struct QuoteSummaryScreen: View {
                     }
                     PriceSummarySection(
                         quoteSummary: quoteSummary,
+                        confirmButtonTitle: confirmButtonTitle,
                         isConfirmChangesPresented: $isConfirmChangesPresented
                     )
                 }
@@ -165,7 +169,7 @@ private struct ContractCardView: View {
             if !contract.priceBreakdownItems.isEmpty {
                 VStack(spacing: .padding4) {
                     ForEach(contract.priceBreakdownItems, id: \.displayTitle) { disocuntItem in
-                        QuoteDisplayItemView(displayItem: disocuntItem)
+                        QuoteDisplayItemView(displayItem: disocuntItem, verticalPadding: 0)
                     }
                 }
                 .hWithoutHorizontalPadding([.row])
@@ -178,7 +182,7 @@ private struct ContractCardView: View {
             if let premium = contract.premium {
                 PriceField(
                     viewModel: .init(
-                        initialValue: premium.gross,
+                        initialValue: contract.previousPremium?.net ?? premium.gross,
                         newValue: premium.net
                     )
                 )
@@ -207,6 +211,7 @@ private struct ContractCardView: View {
 
 private struct PriceSummarySection: View {
     let quoteSummary: QuoteSummary
+    let confirmButtonTitle: String
     @Binding var isConfirmChangesPresented: Bool
     @State private var isCancelAlertPresented = false
 
@@ -248,7 +253,7 @@ private struct PriceSummarySection: View {
                         .large,
                         .primary,
                         content: .init(
-                            title: L10n.changeAddressAcceptOffer
+                            title: confirmButtonTitle
                         )
                     ) { isConfirmChangesPresented = true }
 

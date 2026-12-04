@@ -68,7 +68,7 @@ struct ChangeMileageLandingScreen: View {
                     PriceField(
                         viewModel: .init(
                             initialValue: nil,
-                            newValue: selectedQuote.totalCost.net,
+                            newValue: selectedQuote.totalCost.premium.net,
                             title: L10n.tierFlowTotal,
                             subTitle: previousPriceSubtitle
                         )

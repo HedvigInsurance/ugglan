@@ -21,7 +21,7 @@ public class ChangeMileageClientDemo: ChangeMileageClient {
                     id: "demo-mileage-quote-\(index)",
                     displayName: band.name,
                     isCurrent: isCurrent,
-                    totalCost: .init(gross: .sek(band.price), net: .sek(band.price)),
+                    totalCost: .init(premium: .init(gross: .sek(band.price), net: .sek(band.price)), discounts: []),
                     displayItems: [
                         .init(
                             title: "Körsträcka per år",
