@@ -3,10 +3,20 @@
 The Year in review stories screen, built on YearInReviewCore.
 
 ## Key Files
-- `Sources/Screens/StoriesScreen.swift` — `StoriesScreen(stories:)`, the story content and media views, `StoryConstants`
-  (durations, reveal delays, media sizes)
+- `Sources/Screens/StoriesScreen.swift` — `StoriesScreen(stories:)`: the form, bottom-attached button, progress bar in
+  the toolbar and the tap/hold gesture
 - `Sources/Screens/StoriesScreenViewModel.swift` — `StoriesScreenViewModel`: playback, progress bars, step-by-step
   reveal and fade-out, tap/hold handling and opening a story's action
+- `Sources/StoryConstants.swift` — `StoryConstants`: durations, reveal and fade-out delays, media size caps
+- `Sources/Views/StoryContentView.swift` — media, title and description; `HStack` in landscape, `StoryPortraitLayout`
+  in portrait
+- `Sources/Views/StoryPortraitLayout.swift` — `Layout` that gives the media the height the texts leave over, and the
+  `StoryMediaRole` layout value marking the media
+- `Sources/Views/StoryMediaView.swift` — gif/image/video media with the size cap for the size class, aspect-ratio
+  sizing and GIF pause/resume
+- `Sources/Views/StoryVideoPlayer.swift` — `UIViewRepresentable` around a muted `AVPlayer` that reports the video's size
+- `Sources/Views/StoryButtonsView.swift` — the story's action button, hidden until revealed
+- `Sources/Views/StoryProgressBar.swift` — one progress bar per story
 
 ## Dependencies
 - hCore, hCoreUI, YearInReviewCore
