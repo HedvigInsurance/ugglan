@@ -72,7 +72,7 @@ struct MileagePickerScreen: View {
             HStack {
                 hText(quote.displayName)
                 Spacer()
-                hPill(text: quote.totalCost.net.formattedAmountPerMonth, color: .grey, colorLevel: .two)
+                hPill(text: quote.totalCost.premium.net.formattedAmountPerMonth, color: .grey, colorLevel: .two)
                     .hFieldSize(.small)
             }
             if quote.isCurrent {
