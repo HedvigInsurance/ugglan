@@ -4,47 +4,41 @@ import hCoreUI
 
 struct CampaignMessagesView: View {
     let campaignMessages: [ForeverCampaignMessage]
+    @State private var scrollVm = InfoCardScrollViewModel(spacing: .padding16)
 
     var body: some View {
         if !campaignMessages.isEmpty {
-            hSection {
-                VStack(spacing: .padding8) {
-                    ForEach(campaignMessages) { campaignMessage in
-                        CampaignMessageView(campaignMessage: campaignMessage)
-                    }
-                }
-            }
-            .sectionContainerStyle(.transparent)
-            .padding(.top, .padding8)
+            hSection { cards }
+                .sectionContainerStyle(.transparent)
+                .padding(.top, .padding8)
         }
     }
-}
 
-private struct CampaignMessageView: View {
-    let campaignMessage: ForeverCampaignMessage
-    @State private var showSafariView = false
-    @State private var urlLink: URL?
+    /// Several messages page sideways, as the info cards do on the home tab.
+    @ViewBuilder private var cards: some View {
+        if campaignMessages.count == 1, let campaignMessage = campaignMessages.first {
+            card(for: campaignMessage)
+        } else {
+            InfoCardScrollView(items: .constant(campaignMessages), vm: scrollVm) { campaignMessage in
+                card(for: campaignMessage)
+            }
+        }
+    }
 
-    var body: some View {
-        if let linkInfo = campaignMessage.linkInfo {
-            InfoCard(text: campaignMessage.message, type: .campaign)
-                .buttons(
+    private func card(for campaignMessage: ForeverCampaignMessage) -> some View {
+        InfoCard(text: campaignMessage.message, type: .campaign)
+            .buttons(
+                campaignMessage.linkInfo.map { linkInfo in
                     [
                         .init(
                             buttonTitle: linkInfo.buttonText,
                             buttonAction: {
-                                urlLink = linkInfo.url
-                                showSafariView = true
+                                NotificationCenter.default.post(name: .openDeepLink, object: linkInfo.url)
                             }
                         )
                     ]
-                )
-                .sheet(isPresented: $showSafariView) {
-                    SafariView(url: $urlLink)
-                }
-        } else {
-            InfoCard(text: campaignMessage.message, type: .campaign)
-        }
+                } ?? []
+            )
     }
 }
 
@@ -72,7 +66,7 @@ private struct CampaignMessageView: View {
     )
 }
 
-#Preview("Long text, stacked") {
+#Preview("Long text, several") {
     CampaignMessagesView(
         campaignMessages: [
             .init(
@@ -85,7 +79,7 @@ private struct CampaignMessageView: View {
             ),
             .init(
                 id: "second",
-                message: "A second campaign stacks under the first one.",
+                message: "A second campaign pages in next to the first one.",
                 linkInfo: nil
             ),
         ]
