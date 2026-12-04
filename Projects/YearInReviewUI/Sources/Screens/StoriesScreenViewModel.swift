@@ -1,28 +1,23 @@
+import Foundation
 import Kingfisher
-import SwiftUI
 import YearInReviewCore
 import hCore
-
-/// Which parts of the current story are visible; they fade in one after another, top to bottom
-struct StoryReveal {
-    var media = false
-    var title = false
-    var description = false
-    var action = false
-}
 
 @MainActor
 @Observable
 class StoriesScreenViewModel {
     let stories: [Story]
     private(set) var currentIndex = 0
-    private(set) var reveal = StoryReveal()
-    /// How full each story's progress bar is, from 0 to 1
-    private(set) var barProgress: [Double]
+    /// Animates the content reveal, fade-out and the progress bars
+    private let animator: StoryAnimator
     /// True while a finger is held on the story
-    private var isHeld = false
+    private var isHeld = false {
+        didSet { animator.isPaused = isPaused }
+    }
     /// True while the story's action URL is being opened
-    private var isPausedForAction = false
+    private var isPausedForAction = false {
+        didSet { animator.isPaused = isPaused }
+    }
     /// Freezes progress, content reveal, GIFs and videos
     var isPaused: Bool {
         isHeld || isPausedForAction
@@ -33,18 +28,26 @@ class StoriesScreenViewModel {
     var bottomAttachedHeight: CGFloat = 0
 
     @ObservationIgnored private var touchStartDate: Date?
-    /// Holds playback like a pause while the bars animate towards the next story
-    @ObservationIgnored private var isSwitchingStory = false
 
     init(stories: [Story]) {
         self.stories = stories
-        self.barProgress = Array(repeating: 0, count: stories.count)
+        self.animator = StoryAnimator(storyCount: stories.count)
         ImagePrefetcher(urls: stories.compactMap(\.media?.prefetchableUrl), options: [.targetCache(ImageCache.default)])
             .start()
     }
 
     var currentStory: Story {
         stories[currentIndex]
+    }
+
+    /// Which parts of the current story are visible
+    var reveal: StoryReveal {
+        animator.reveal
+    }
+
+    /// How full each story's progress bar is, from 0 to 1
+    var barProgress: [Double] {
+        animator.barProgress
     }
 
     /// Whether a touch landed on the visible action button, which must not count as a tap or hold on the story
@@ -57,95 +60,21 @@ class StoriesScreenViewModel {
     /// Reveals the current story's content while filling its progress bar, then moves on to the next story.
     /// Runs in the screen's `.task(id:)`, which cancels it whenever the story changes.
     func playCurrentStory() async {
-        async let revealing: Void = revealContent()
-        async let progressing: Void = fillProgress()
         do {
-            try await revealing
-            try await progressing
+            try await animator.play(storyAt: currentIndex)
         } catch {
             return  // Cancelled
         }
         await goToStory(at: currentIndex + 1)
     }
 
-    private func revealContent() async throws {
-        try await sleep(for: StoryConstants.Reveal.mediaDelay)
-        withAnimation { reveal.media = true }
-
-        try await sleep(for: StoryConstants.Reveal.titleDelay)
-        withAnimation { reveal.title = true }
-
-        try await sleep(for: StoryConstants.Reveal.descriptionDelay)
-        withAnimation { reveal.description = true }
-
-        try await sleep(for: StoryConstants.Reveal.actionDelay)
-        withAnimation { reveal.action = true }
-    }
-
-    private func fillProgress() async throws {
-        let increment = StoryConstants.tickInterval / StoryConstants.storyDuration
-        while barProgress[currentIndex] < 1 {
-            try await sleep(for: StoryConstants.tickInterval)
-            barProgress[currentIndex] = min(barProgress[currentIndex] + increment, 1)
-        }
-    }
-
-    /// Like `Task.sleep`, but time spent paused or switching story does not count towards `duration`
-    private func sleep(for duration: TimeInterval) async throws {
-        var remaining = duration
-        while remaining > 0 {
-            let tick = min(StoryConstants.tickInterval, remaining)
-            try await Task.sleep(for: .seconds(tick))
-            if !isPaused && !isSwitchingStory {
-                remaining -= tick
-            }
-        }
-    }
-
-    /// Animates the bars one at a time before switching: going forward the current bar fills up,
-    /// going back the current bar empties and then the previous one does, so that story starts over.
-    /// Does nothing past either end, or while already switching.
+    /// Switches only once the current story has animated out. Does nothing past either end, or while
+    /// already switching.
     private func goToStory(at index: Int) async {
-        guard stories.indices.contains(index), !isSwitchingStory else { return }
-        isSwitchingStory = true
-        defer { isSwitchingStory = false }
-
-        // Fades the current story's content out while the bars animate; hiding it before switching also makes
-        // the new story's views start hidden
-        async let hiding: Void = hideContent()
+        guard stories.indices.contains(index), !animator.isSwitching else { return }
         actionButtonFrame = .zero
-
-        let isGoingForward = index > currentIndex
-        await animateBar(at: currentIndex, to: isGoingForward ? 1 : 0)
-        if !isGoingForward {
-            await animateBar(at: index, to: 0)
-        }
-
-        // Switch only once the old content has fully faded out
-        await hiding
+        await animator.animateSwitch(from: currentIndex, to: index)
         currentIndex = index
-    }
-
-    /// Fades out the visible parts of the current story one after another, in the reverse order they appeared
-    private func hideContent() async {
-        let steps: [WritableKeyPath<StoryReveal, Bool>] = [\.action, \.description, \.title, \.media]
-        for (offset, step) in steps.filter({ reveal[keyPath: $0] }).enumerated() {
-            if offset > 0 {
-                try? await Task.sleep(for: .seconds(StoryConstants.ContentFadeOut.stepDelay))
-            }
-            withAnimation(.easeOut(duration: StoryConstants.ContentFadeOut.duration)) {
-                reveal[keyPath: step] = false
-            }
-        }
-        try? await Task.sleep(for: .seconds(StoryConstants.ContentFadeOut.duration))
-    }
-
-    private func animateBar(at index: Int, to value: Double) async {
-        guard barProgress[index] != value else { return }
-        withAnimation(.easeInOut(duration: StoryConstants.barTransitionDuration)) {
-            barProgress[index] = value
-        }
-        try? await Task.sleep(for: .seconds(StoryConstants.barTransitionDuration))
     }
 
     // MARK: Action
