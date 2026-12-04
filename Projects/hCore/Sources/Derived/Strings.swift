@@ -239,29 +239,29 @@ public enum L10n {
   public static var changeInsuranceAmountProcessing: String { L10n.tr("Localizable", "CHANGE_INSURANCE_AMOUNT_PROCESSING") }
   /// Current
   public static var changeMileageCurrentLabel: String { L10n.tr("Localizable", "CHANGE_MILEAGE_CURRENT_LABEL") }
-  /// You have no car insurance where the mileage can be changed
+  /// None of your insurances have mileage you can change
   public static var changeMileageEmptyState: String { L10n.tr("Localizable", "CHANGE_MILEAGE_EMPTY_STATE") }
-  /// How far do I drive?
+  /// How is mileage calculated?
   public static var changeMileageInfoButton: String { L10n.tr("Localizable", "CHANGE_MILEAGE_INFO_BUTTON") }
-  /// Include all driving over a year, by everyone who drives the car. It may help to compare the odometer reading with the one from last year's inspection.
+  /// Include all driving over a year, whoever's driving. To check, compare the odometer today with the reading from the last inspection.
   public static var changeMileageInfoText: String { L10n.tr("Localizable", "CHANGE_MILEAGE_INFO_TEXT") }
-  /// Mileage per year
+  /// Mileage
   public static var changeMileageLabel: String { L10n.tr("Localizable", "CHANGE_MILEAGE_LABEL") }
-  /// Fetching mileage options...
+  /// Getting prices…
   public static var changeMileageLoadingState: String { L10n.tr("Localizable", "CHANGE_MILEAGE_LOADING_STATE") }
-  /// If the car is driven further than you have chosen, the compensation can be lower in case of damage. You can change the mileage whenever you want.
+  /// If the car is driven further than this, a claim payout could be lower. You can update your mileage anytime.
   public static var changeMileageNotice: String { L10n.tr("Localizable", "CHANGE_MILEAGE_NOTICE") }
-  /// How far the car is driven per year
+  /// How far the car is driven each year
   public static var changeMileageOptionSubtitle: String { L10n.tr("Localizable", "CHANGE_MILEAGE_OPTION_SUBTITLE") }
   /// Change mileage
   public static var changeMileageOptionTitle: String { L10n.tr("Localizable", "CHANGE_MILEAGE_OPTION_TITLE") }
-  /// How far the car is driven per year, by everyone who drives it
+  /// All driving counts, whoever's behind the wheel
   public static var changeMileagePickerSubtitle: String { L10n.tr("Localizable", "CHANGE_MILEAGE_PICKER_SUBTITLE") }
-  /// Choose how far the car is driven per year
+  /// Pick what fits best
   public static var changeMileageScreenSubtitle: String { L10n.tr("Localizable", "CHANGE_MILEAGE_SCREEN_SUBTITLE") }
-  /// Your mileage will be %@ from %@, and your new price is %@.
-  public static func changeMileageSuccess(_ p1: String, _ p2: String, _ p3: String) -> String {
-    return L10n.tr("Localizable", "CHANGE_MILEAGE_SUCCESS", p1, p2, p3)
+  /// Your updates will be effective from %@.
+  public static func changeMileageSuccess(_ p1: String) -> String {
+    return L10n.tr("Localizable", "CHANGE_MILEAGE_SUCCESS", p1)
   }
   /// Your new price will be charged from your next payment.
   public static var changeMileageSummaryFooter: String { L10n.tr("Localizable", "CHANGE_MILEAGE_SUMMARY_FOOTER") }
