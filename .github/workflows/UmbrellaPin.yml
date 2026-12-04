@@ -1,6 +1,6 @@
 name: UmbrellaPin
 
-# Red while the PR pins a pre-release of the umbrella (HedvigShared), see scripts/check-umbrella-pin.sh.
+# Red while the PR pins a pre-release of the umbrella (HedvigShared).
 # No path filter on purpose: a required check that never runs leaves the PR waiting forever.
 on:
   pull_request:
@@ -13,4 +13,30 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v5
-      - run: scripts/check-umbrella-pin.sh
+      # A pre-release is published from an unmerged Android branch and is named 0.0.<timestamp>-<branch>, so
+      # that an iOS PR can build against Kotlin that is still in review. It must not reach master: the Kotlin
+      # it was built from may still change or never merge. The pin lives in two committed files. A pin that
+      # cannot be read fails too, so that a change of format cannot turn this check into one that always passes.
+      - name: Check the pinned umbrella version
+        run: |
+          template=Tuist/ProjectDescriptionHelpers/Project+DependenciesTemplate.swift
+          project=Dependencies/AppDependencies/AppDependencies.xcodeproj/project.xcproj
+          template_pin="$(sed -nE 's/.*umbrella\.git", \.exact\("([^"]+)"\).*/\1/p' "$template" | head -n1)"
+          project_pin="$(grep -A3 'HedvigInsurance/umbrella\.git' "$project" \
+            | sed -nE 's/.*"version": "([^"]+)".*/\1/p' | head -n1 || true)"
+
+          failed=0
+          check() {
+            if [[ -z "$2" ]]; then
+              echo "::error file=$1::Could not find the pinned umbrella version"
+              failed=1
+            elif [[ "$2" == *-* ]]; then
+              echo "::error file=$1::Pins the umbrella pre-release $2. Merge the Android PR, publish the umbrella from develop, then run scripts/bump-umbrella.sh."
+              failed=1
+            else
+              echo "ok: $1 pins $2"
+            fi
+          }
+          check "$template" "$template_pin"
+          check "$project" "$project_pin"
+          exit "$failed"
