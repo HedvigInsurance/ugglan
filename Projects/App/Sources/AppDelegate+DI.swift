@@ -126,6 +126,7 @@ enum DI {
             let petChipIdClient = PetChipIdClientOctopus()
             let onboardingClient = OnboardingClientOctopus()
             let puppyGuideClient = PuppyGuideClientOctopus()
+            Dependencies.shared.add(module: Module { () -> ChangeMileageClient in changeMileageClient })
             switch Environment.current {
             case .staging:
                 Dependencies.shared.add(module: Module { () -> FeatureFlagsClient in featureFlagsClientUnleash })
@@ -149,7 +150,6 @@ enum DI {
                 Dependencies.shared.add(module: Module { () -> ConversationClient in conversationClient })
                 Dependencies.shared.add(module: Module { () -> ConversationsClient in conversationsClient })
                 Dependencies.shared.add(module: Module { () -> ChangeTierClient in changeTierClient })
-                Dependencies.shared.add(module: Module { () -> ChangeMileageClient in changeMileageClient })
                 Dependencies.shared.add(module: Module { () -> AddonsClient in addonClient })
                 Dependencies.shared.add(module: Module { () -> hFetchClaimDetailsClient in fetchClaimDetailsClient })
                 Dependencies.shared.add(module: Module { () -> CrossSellClient in crossSellClient })
@@ -182,7 +182,6 @@ enum DI {
                 Dependencies.shared.add(module: Module { () -> ConversationClient in conversationClient })
                 Dependencies.shared.add(module: Module { () -> ConversationsClient in conversationsClient })
                 Dependencies.shared.add(module: Module { () -> ChangeTierClient in changeTierClient })
-                Dependencies.shared.add(module: Module { () -> ChangeMileageClient in changeMileageClient })
                 Dependencies.shared.add(module: Module { () -> AddonsClient in addonClient })
                 Dependencies.shared.add(module: Module { () -> hFetchClaimDetailsClient in fetchClaimDetailsClient })
                 Dependencies.shared.add(module: Module { () -> CrossSellClient in crossSellClient })
