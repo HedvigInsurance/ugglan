@@ -242,6 +242,20 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "A41EEC2E1B8A80E2CD6F06D3"
+               BuildableName = "ChangeMileageUI.framework"
+               BlueprintName = "ChangeMileageUI"
+               ReferencedContainer = "container:Projects/ChangeMileageUI/ChangeMileageUI.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "BF8902098A7B49F5E90DD101"
                BuildableName = "ChangeTierCore.framework"
                BlueprintName = "ChangeTierCore"
