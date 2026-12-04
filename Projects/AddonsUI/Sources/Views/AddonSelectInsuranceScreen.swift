@@ -64,7 +64,7 @@ class AddonSelectInsuranceScreenViewModel {
     }
 
     func navigateToAddonLandingScreen(offer: AddonOffer) {
-        navigationVm.changeAddonVm = .init(offer: offer)
+        navigationVm.changeAddonVm = .init(offer: offer, analyticsOrigin: navigationVm.input.analyticsOrigin)
         navigationVm.router.push(ChangeAddonRouterActions.addonLandingScreen)
     }
 

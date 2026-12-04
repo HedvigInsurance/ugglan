@@ -13,9 +13,15 @@ public class ChangeAddonViewModel {
     var fetchingCostState: ProcessingState = .success
     private var selectedAddonIds: Set<String> = []
     let offer: AddonOffer
+    private let analyticsOrigin: AddonAnalyticsOrigin?
 
-    init(offer: AddonOffer, preselectedAddonTitle: String? = nil) {
+    init(
+        offer: AddonOffer,
+        preselectedAddonTitle: String? = nil,
+        analyticsOrigin: AddonAnalyticsOrigin? = nil
+    ) {
         self.offer = offer
+        self.analyticsOrigin = analyticsOrigin
         switch offer.quote.addonOfferContent {
         case let .selectable(data):
             if let first = data.quotes.first {
@@ -209,7 +215,7 @@ extension ChangeAddonViewModel {
             eventTrackingClient.trackEvent(
                 name: "addon_purchased",
                 parameters: [
-                    "user_flow": offer.source.analyticsUserFlow,
+                    "user_flow": analyticsOrigin?.rawValue ?? offer.source.analyticsUserFlow,
                     "addon_type": addon.addonVariant.product,
                     "contract_id": offer.contractInfo.contractId,
                     "price": Double(price.amount) ?? 0,

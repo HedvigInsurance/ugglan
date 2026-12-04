@@ -33,9 +33,13 @@ class ChangeAddonNavigationViewModel {
         self.input = input
     }
 
-    init(offer: AddonOffer, preselectedAddonTitle: String? = nil) {
-        self.input = .init(addonSource: offer.source)
-        changeAddonVm = .init(offer: offer, preselectedAddonTitle: preselectedAddonTitle)
+    init(offer: AddonOffer, preselectedAddonTitle: String? = nil, analyticsOrigin: AddonAnalyticsOrigin? = nil) {
+        self.input = .init(addonSource: offer.source, analyticsOrigin: analyticsOrigin)
+        changeAddonVm = .init(
+            offer: offer,
+            preselectedAddonTitle: preselectedAddonTitle,
+            analyticsOrigin: analyticsOrigin
+        )
     }
 }
 
@@ -50,8 +54,12 @@ struct ChangeAddonNavigation: View {
     init(input: ChangeAddonInput) {
         changeAddonNavigationVm = .init(input: input)
     }
-    init(offer: AddonOffer, preselectedAddonTitle: String? = nil) {
-        changeAddonNavigationVm = .init(offer: offer, preselectedAddonTitle: preselectedAddonTitle)
+    init(offer: AddonOffer, preselectedAddonTitle: String? = nil, analyticsOrigin: AddonAnalyticsOrigin? = nil) {
+        changeAddonNavigationVm = .init(
+            offer: offer,
+            preselectedAddonTitle: preselectedAddonTitle,
+            analyticsOrigin: analyticsOrigin
+        )
     }
 
     var body: some View {

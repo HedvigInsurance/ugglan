@@ -1,3 +1,4 @@
+import AddonsCore
 import Foundation
 import TestDependencies
 import Testing
@@ -192,6 +193,7 @@ extension CrossSellDependencySuite {
         func shownTrackerIgnoresAddonRecommendations() async {
             let addon = AddonCrossSell(
                 id: "addon-id",
+                source: .homeXSell,
                 title: "Travel Plus",
                 description: "description",
                 buttonText: "See price",
@@ -204,6 +206,85 @@ extension CrossSellDependencySuite {
             #expect(eventTracker.trackedEvents.isEmpty)
 
             await expectTrackerReleased()
+        }
+
+        @Test
+        func addonsBoughtFromACrossSellSheetAreReportedAsThatSheets() async {
+            let origins: [(CrossSellSource, AddonAnalyticsOrigin?)] = [
+                (.home, nil),
+                (.homeXSell, .homeCrossSell),
+                (.insurances, nil),
+                (.onboarding, nil),
+                (.inChat, nil),
+                (.movingFlow(contractId: "c"), .smartCrossSell),
+                (.changeTier(contractId: "c"), .smartCrossSell),
+                (.addon, .smartCrossSell),
+                (.closedClaim(claimId: "claim", contractId: nil), .smartCrossSell),
+            ]
+            for (source, origin) in origins {
+                #expect(source.addonAnalyticsOrigin == origin, "\(source)")
+            }
+
+            await expectTrackerReleased()
+        }
+
+        @Test(arguments: [
+            (CrossSellSource.changeTier(contractId: "c"), "smart_x_sell"),
+            (.homeXSell, "home"),
+        ])
+        func addonDeepLinkFromACrossSellSheetCarriesItsUserFlowAsSource(
+            source: CrossSellSource,
+            userFlow: String
+        ) async {
+            let addon = makeAddon(
+                source: source,
+                deepLink: "https://hedvig.com/deeplink/travel-addon?contractId=c&source=old"
+            )
+
+            let url = addon.deepLinkURL
+            #expect(url?.path == "/deeplink/travel-addon")
+            #expect(url?.getParameter(property: .contractId) == "c")
+            #expect(url?.getParameter(property: .source) == userFlow)
+            #expect(url?.getParameter(property: .source).flatMap(AddonAnalyticsOrigin.init(rawValue:)) != nil)
+            #expect(url.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false) }?.queryItems?.count == 2)
+
+            await expectTrackerReleased()
+        }
+
+        @Test
+        func addonDeepLinkOutsideACrossSellSheetIsLeftAsIs() async {
+            let link = "https://hedvig.com/deeplink/travel-addon?contractId=c"
+
+            #expect(makeAddon(source: .inChat, deepLink: link).deepLinkURL == URL(string: link))
+
+            await expectTrackerReleased()
+        }
+
+        @Test
+        func addonPersistedWithoutSourceDecodesWithNoSource() async throws {
+            let json = """
+                {"id":"addon-id","title":"Travel Plus","description":"description","buttonText":"See price",
+                "deepLink":"https://hedvig.com/deeplink/travel-addon?contractId=c","benefits":[]}
+                """
+            let addon = try JSONDecoder().decode(AddonCrossSell.self, from: Data(json.utf8))
+
+            #expect(addon.id == "addon-id")
+            #expect(addon.source == nil)
+            #expect(addon.deepLinkURL == URL(string: "https://hedvig.com/deeplink/travel-addon?contractId=c"))
+
+            await expectTrackerReleased()
+        }
+
+        private func makeAddon(source: CrossSellSource, deepLink: String) -> AddonCrossSell {
+            AddonCrossSell(
+                id: "addon-id",
+                source: source,
+                title: "Travel Plus",
+                description: "description",
+                buttonText: "See price",
+                deepLink: deepLink,
+                imageUrl: nil
+            )
         }
 
         /// Builds a store link from its percent-encoded query; only the query is read by the tracking code.
