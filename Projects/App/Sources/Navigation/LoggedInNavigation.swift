@@ -1328,6 +1328,7 @@ class LoggedInNavigationViewModel {
 
     /// Opens the flow for the given contract, or lets the member choose among the contracts that support it.
     func handleChangeMileage(contractId: String?) {
+        guard Dependencies.featureFlags().isChangeMileageEnabled else { return }
         let eligibleContracts = contractStore.activeContracts.filter(\.supportsChangeMileage)
         guard !eligibleContracts.isEmpty else {
             Toasts.shared.displayToastBar(toast: .init(type: .info, text: L10n.changeMileageEmptyState))
