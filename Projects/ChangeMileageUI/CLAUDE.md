@@ -15,9 +15,11 @@ review the summary, commit.
   `ChangeMileageProcessingScreen` in `Sources/Views/`
 
 ## Dependencies
-- Imports: hCore, hCoreUI, ChangeMileageCore
+- Imports: hCore, hCoreUI, ChangeMileageCore, CrossSellCore
 - Depended on by: ContractsUI (edit contract sheet), App (`change-mileage` deep link)
 
 ## Gotchas
 - The lower-mileage notice is decided on the client (`isLowerThanCurrentSelected`), the API has no message for it.
 - A successful commit posts `.mileageChanged`, which App observes to refetch contracts.
+- Closing the processing screen after a successful commit posts `.openCrossSell` with
+  `.changeMileage(contractId:)`, so the cross-sell sheet can recommend addons for that car.
