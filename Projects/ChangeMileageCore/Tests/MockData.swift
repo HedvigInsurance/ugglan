@@ -50,7 +50,7 @@ enum MileageFixtures {
         id: "lower",
         displayName: "1 000 mil",
         isCurrent: false,
-        totalCost: .init(gross: .sek(371), net: .sek(371)),
+        totalCost: .init(premium: .init(gross: .sek(371), net: .sek(371)), discounts: []),
         displayItems: [.init(title: "Körsträcka per år", value: "1 000 mil", previousValue: "1 500 mil")]
     )
 
@@ -58,7 +58,7 @@ enum MileageFixtures {
         id: "current",
         displayName: "1 500 mil",
         isCurrent: true,
-        totalCost: .init(gross: .sek(412), net: .sek(412)),
+        totalCost: .init(premium: .init(gross: .sek(412), net: .sek(412)), discounts: []),
         displayItems: [.init(title: "Körsträcka per år", value: "1 500 mil", previousValue: nil)]
     )
 
@@ -66,7 +66,7 @@ enum MileageFixtures {
         id: "higher",
         displayName: "2 000 mil",
         isCurrent: false,
-        totalCost: .init(gross: .sek(449), net: .sek(449)),
+        totalCost: .init(premium: .init(gross: .sek(449), net: .sek(449)), discounts: []),
         displayItems: [.init(title: "Körsträcka per år", value: "2 000 mil", previousValue: "1 500 mil")]
     )
 

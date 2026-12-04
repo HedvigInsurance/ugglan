@@ -24,6 +24,8 @@ public struct QuoteSummary: Equatable {
         let title: String
         let subtitle: String
         public let premium: Premium?
+        /// When set, the card compares this net price with the new net price instead of gross with net.
+        let previousPremium: Premium?
         let displayItems: [QuoteDisplayItem]
         let documents: [hPDFDocument]
         let insuranceLimits: [InsurableLimits]
@@ -40,12 +42,14 @@ public struct QuoteSummary: Equatable {
             displayItems: [QuoteDisplayItem],
             insuranceLimits: [InsurableLimits],
             typeOfContract: TypeOfContract?,
-            priceBreakdownItems: [QuoteDisplayItem]
+            priceBreakdownItems: [QuoteDisplayItem],
+            previousPremium: Premium? = nil
         ) {
             self.id = id
             self.title = title
             self.subtitle = subtitle
             self.premium = premium
+            self.previousPremium = previousPremium
             self.documents = documents
             self.displayItems = displayItems
             self.insuranceLimits = insuranceLimits
@@ -67,16 +71,20 @@ public struct QuoteDisplayItem: Identifiable, Equatable, Sendable {
     public let displayTitle: String
     public let displayValue: String
     let crossDisplayTitle: Bool
+    /// Shown struck through before `displayValue` when the quote changes this item.
+    let previousDisplayValue: String?
 
     public init(
         title displayTitle: String,
         value displayValue: String,
         crossDisplayTitle: Bool = false,
+        previousValue previousDisplayValue: String? = nil,
         id: String? = nil,
     ) {
         self.displayTitle = displayTitle
         self.displayValue = displayValue
         self.crossDisplayTitle = crossDisplayTitle
+        self.previousDisplayValue = previousDisplayValue
         self.id = id ?? UUID().uuidString
     }
 }
