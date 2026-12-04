@@ -1,7 +1,7 @@
 import AVKit
 import SwiftUI
 
-/// Plays a story's video muted and once through, without controls, and pauses it while the story is held.
+/// Plays a story's video muted and looping forever, without controls, and pauses it while the story is held.
 /// Fits the video in whatever frame it is given; `onVideoSizeChange` reports the video's dimensions so
 /// the caller can size that frame.
 struct StoryVideoPlayer: UIViewRepresentable {
@@ -19,25 +19,27 @@ struct StoryVideoPlayer: UIViewRepresentable {
 }
 
 final class StoryVideoPlayerView: UIView {
-    /// Plays the item once and then stays on its last frame (`actionAtItemEnd` defaults to `.pause`)
-    private let player: AVPlayer
+    private let player: AVQueuePlayer
+    /// Keeps re-queueing the item so the video loops seamlessly; released together with the view
+    private let looper: AVPlayerLooper
     private var sizeObservation: NSKeyValueObservation?
 
     override static var layerClass: AnyClass { AVPlayerLayer.self }
 
     init(url: URL, onVideoSizeChange: @escaping @MainActor (CGSize) -> Void) {
         let item = AVPlayerItem(url: url)
-        player = AVPlayer(playerItem: item)
+        player = AVQueuePlayer()
+        looper = AVPlayerLooper(player: player, templateItem: item)
         super.init(frame: .zero)
         player.isMuted = true
         let playerLayer = layer as? AVPlayerLayer
         playerLayer?.player = player
         playerLayer?.videoGravity = .resizeAspect
         // `presentationSize` is zero until the item is ready to play and already accounts for the track's
-        // rotation, so it is the size the video is actually shown at
-        sizeObservation = item.observe(\.presentationSize, options: [.initial, .new]) { item, _ in
-            let size = item.presentationSize
-            guard size.width > 0, size.height > 0 else { return }
+        // rotation, so it is the size the video is actually shown at. The looper plays copies of the template
+        // item and swaps them as it loops, so observe through the player's current item rather than the template
+        sizeObservation = player.observe(\.currentItem?.presentationSize, options: [.initial, .new]) { player, _ in
+            guard let size = player.currentItem?.presentationSize, size.width > 0, size.height > 0 else { return }
             Task { @MainActor in
                 onVideoSizeChange(size)
             }
