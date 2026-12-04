@@ -117,6 +117,9 @@
          location = "group:TravelCertificateUI/TravelCertificateUI.xcodeproj">
       </FileRef>
       <FileRef
+         location = "group:YearInReviewCore/YearInReviewCore.xcodeproj">
+      </FileRef>
+      <FileRef
          location = "group:hCore/hCore.xcodeproj">
       </FileRef>
       <FileRef
