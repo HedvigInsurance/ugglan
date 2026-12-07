@@ -32,7 +32,7 @@ public struct ForeverView: View {
                 .init(
                     actionButton: .init(buttonAction: {
                         Task {
-                            await foreverNavigationVm.fetchForeverData()
+                            await foreverNavigationVm.reload()
                         }
                     }),
                     dismissButton: nil
@@ -40,7 +40,7 @@ public struct ForeverView: View {
             )
             .onAppear {
                 Task {
-                    await foreverNavigationVm.fetchForeverData()
+                    await foreverNavigationVm.reload()
                 }
             }
             .toolbar {
@@ -90,7 +90,7 @@ public struct ForeverView: View {
             }
             .onPullToRefresh {
                 Task { @MainActor in
-                    await foreverNavigationVm.fetchForeverData()
+                    await foreverNavigationVm.reload()
                 }
             }
         }
@@ -107,9 +107,17 @@ public struct ForeverView: View {
         )
     }
 
+    /// The campaign messages are measured as part of the header, so `recalculateHeight` keeps the discount code
+    /// section below them, also when they arrive after the referral data.
     private var headerView: some View {
-        HeaderView(foreverNavigationVm: foreverNavigationVm) {
-            scrollTo = 2
+        VStack(spacing: 0) {
+            CampaignMessagesView(campaignMessages: foreverNavigationVm.campaignMessages)
+            HeaderView(
+                foreverNavigationVm: foreverNavigationVm,
+                hasContentAbove: !foreverNavigationVm.campaignMessages.isEmpty
+            ) {
+                scrollTo = 2
+            }
         }
         .id(0)
         .padding(.bottom, .padding16)
