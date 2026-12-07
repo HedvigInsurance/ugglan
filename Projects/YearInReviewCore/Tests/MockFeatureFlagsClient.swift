@@ -10,8 +10,13 @@ final class MockFeatureFlagsClient: FeatureFlagsClient, @unchecked Sendable {
         subject.eraseToAnyPublisher()
     }
 
-    func setup(with _: [String: String]) async throws {}
-    func updateContext(context _: [String: String]) {}
+    func setup(with _: [String: String]) async throws {
+        // Tests push feature data through `send(_:)`, so there's nothing to set up
+    }
+
+    func updateContext(context _: [String: String]) {
+        // Tests push feature data through `send(_:)`, so the context is unused
+    }
 
     func send(_ data: FeatureData) {
         subject.send(data)
