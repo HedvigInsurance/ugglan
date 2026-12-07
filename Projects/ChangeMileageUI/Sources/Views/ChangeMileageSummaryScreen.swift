@@ -36,15 +36,14 @@ extension ChangeMileageViewModel {
                         },
                         insuranceLimits: [],
                         typeOfContract: contract.typeOfContract,
-                        priceBreakdownItems: priceBreakdownItems(for: quote),
-                        previousPremium: intent?.currentTotalCost
+                        priceBreakdownItems: priceBreakdownItems(for: quote)
                     )
                 ]
             } ?? []
 
         let totalPrice: QuoteSummary.TotalPrice =
-            if let current = intent?.currentTotalCost.net, let new = selectedQuote?.totalCost.premium.net {
-                .comparison(old: current, new: new)
+            if let premium = selectedQuote?.totalCost.premium {
+                .comparison(old: premium.gross, new: premium.net)
             } else {
                 .none
             }
