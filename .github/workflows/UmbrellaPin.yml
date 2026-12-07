@@ -1,9 +1,14 @@
 name: UmbrellaPin
 
 # Red while the PR pins a pre-release of the umbrella (HedvigShared).
-# No path filter on purpose: a required check that never runs leaves the PR waiting forever.
+# Runs only on a PR that touches one of the two files holding the pin, so it is absent from every other PR.
+# For that reason it must not be made a required check: a required check that never runs leaves a PR waiting.
 on:
   pull_request:
+    paths:
+      - Tuist/ProjectDescriptionHelpers/Project+DependenciesTemplate.swift
+      - Dependencies/AppDependencies/AppDependencies.xcodeproj/project.xcproj
+      - .github/workflows/UmbrellaPin.yml
 
 jobs:
   check:
