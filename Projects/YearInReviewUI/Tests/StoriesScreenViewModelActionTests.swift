@@ -104,5 +104,26 @@ extension YearInReviewUIDependencySuite {
 
             await expectReleased()
         }
+
+        @Test
+        func adjacentStoryMovesForwardAndBack() async {
+            await recordingErrors {
+                let viewModel = try makeViewModel()
+
+                viewModel.goToAdjacentStory(forward: true)
+                await waitUntil(description: "moves to the next story") { viewModel.currentIndex == 1 }
+                #expect(viewModel.currentIndex == 1)
+
+                viewModel.goToAdjacentStory(forward: true)
+                await waitPastStorySwitch()
+                #expect(viewModel.currentIndex == 1, "there is no story past the last one")
+
+                viewModel.goToAdjacentStory(forward: false)
+                await waitUntil(description: "moves back to the first story") { viewModel.currentIndex == 0 }
+                #expect(viewModel.currentIndex == 0)
+            }
+
+            await expectReleased()
+        }
     }
 }

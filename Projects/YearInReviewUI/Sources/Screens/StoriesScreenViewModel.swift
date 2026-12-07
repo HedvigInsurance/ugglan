@@ -27,7 +27,7 @@ class StoriesScreenViewModel {
     /// Height of the view attached below the form content in portrait, which the content has to leave room for
     var bottomAttachedHeight: CGFloat = 0
 
-    @ObservationIgnored private var touchStartDate: Date?
+    @ObservationIgnored private var touchStartTime: Date?
 
     init(stories: [Story]) {
         self.stories = stories
@@ -90,8 +90,8 @@ class StoriesScreenViewModel {
     // MARK: Touch handling
 
     func touchBegan() {
-        guard touchStartDate == nil else { return }
-        touchStartDate = Date()
+        guard touchStartTime == nil else { return }
+        touchStartTime = Date()
         isHeld = true
     }
 
@@ -100,16 +100,21 @@ class StoriesScreenViewModel {
     func touchEnded(isOnLeadingHalf: Bool) {
         let wasPausedForAction = isPausedForAction
         defer {
-            touchStartDate = nil
+            touchStartTime = nil
             isHeld = false
             isPausedForAction = false
         }
-        guard !wasPausedForAction, let touchStartDate,
-            Date().timeIntervalSince(touchStartDate) < StoryConstants.tapThreshold
+        guard !wasPausedForAction, let touchStartTime,
+            Date().timeIntervalSince(touchStartTime) < StoryConstants.tapThreshold
         else {
             return
         }
-        let index = isOnLeadingHalf ? currentIndex - 1 : currentIndex + 1
+        goToAdjacentStory(forward: !isOnLeadingHalf)
+    }
+
+    /// Used by a tap and by VoiceOver's adjustable action, which stands in for tapping either half
+    func goToAdjacentStory(forward: Bool) {
+        let index = forward ? currentIndex + 1 : currentIndex - 1
         Task { await goToStory(at: index) }
     }
 }
