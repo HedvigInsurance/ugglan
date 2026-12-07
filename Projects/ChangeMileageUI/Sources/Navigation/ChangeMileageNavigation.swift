@@ -11,6 +11,6 @@ public struct ChangeMileageNavigation: View {
     }
 
     public var body: some View {
-        hForm {}
+        hForm { /* Empty screen until the change mileage flow is built */  }
     }
 }
