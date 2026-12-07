@@ -11,7 +11,7 @@ struct ChangeMileageSummaryScreen: View {
         QuoteSummaryScreen(
             quoteSummary: vm.asQuoteSummary(),
             confirmButtonTitle: L10n.confirmChangesTitle,
-            onDocumentTap: { _ in }
+            onDocumentTap: { _ in /* Mileage quotes have no documents */ }
         ) { [weak vm, weak navigationVm] in
             navigationVm?.router.push(ChangeMileageRouterActionsWithoutBackButton.processing)
             vm?.commit()

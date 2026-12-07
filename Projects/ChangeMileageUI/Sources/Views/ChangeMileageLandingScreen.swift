@@ -26,7 +26,7 @@ struct ChangeMileageLandingScreen: View {
     }
 
     private var successView: some View {
-        hForm {}
+        hForm { /* The content is in the form title and the bottom attachment */  }
             .hFormTitle(
                 title: .init(.small, .body2, L10n.changeMileageOptionTitle, alignment: .leading),
                 subTitle: .init(.small, .body2, L10n.changeMileageScreenSubtitle)
