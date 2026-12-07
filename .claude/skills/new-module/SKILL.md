@@ -57,8 +57,9 @@ on its own.
 ```bash
 scripts/generate.sh        # not bare `tuist generate`: this also normalizes schemes
 ```
-Commit the generated `*.xcodeproj/project.xcproj`, `Ugglan.xcworkspace` and `Ugglan-Workspace.xcscheme` changes. The
-`Verify generated files` CI job fails if they're stale. Don't commit a generation made in local-umbrella mode or with
+Commit the generated `*.xcodeproj/project.xcproj`, `Ugglan.xcworkspace` and `Ugglan-Workspace.xcscheme` changes, and
+check `git diff` is clean after a second `scripts/generate.sh` (the `Verify generated files` CI job that does this is in
+a workflow that's currently disabled). Don't commit a generation made in local-umbrella mode or with
 `TUIST_ENABLE_REVEAL=1` (the pre-commit hook rejects it).
 
 Build the `Ugglan` scheme, then run the new test targets (commands in the root `CLAUDE.md` → Verifying Changes).
@@ -70,4 +71,5 @@ stops listing it.
 
 - Root `CLAUDE.md`: split the module's "Module Gotchas" entry (if it has one) into `<Name>Core` and `<Name>UI`
   entries by where the code now lives. Don't add per-module CLAUDE.md files.
-- Run `scripts/check-claude-docs.py`; it fails CI if a doc still names a moved or deleted file.
+- Run `scripts/check-claude-docs.py`; the `ClaudeDocsCheck.yml` workflow fails the PR if a doc still names a moved or
+  deleted file or type.

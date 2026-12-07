@@ -7,13 +7,11 @@ repo="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}"
 
 # Only feature/design-system sources — the checker skips tests itself, and generated code isn't ours to fix.
 case "$file" in
+    */Derived/*) exit 0 ;;
     "$repo"/Projects/*/Sources/*.swift) ;;
     *) exit 0 ;;
 esac
-case "$file" in
-    */Derived/*) exit 0 ;;
-esac
-[ -f "$file" ] || exit 0
+[[ -f "$file" ]] || exit 0
 
 # The checker writes accessibility-report.md into the working directory, so run it from a scratch dir.
 tmp=$(mktemp -d)

@@ -22,9 +22,11 @@ scripts/codegen.sh --update-schema  # Pull the latest dev GraphQL schema — com
 - Don't commit a generation made in local-umbrella mode or with `TUIST_ENABLE_REVEAL=1`.
 - `Package.resolved` isn't committed: Swift packages resolve from the version rules in the Tuist manifests, so
   builds can pick up newer versions within those rules.
-- CI builds the committed files as is; the `Verify generated files` job fails if Tuist/SwiftGen output is stale.
-- The same job runs `scripts/check-claude-docs.py`, which fails if a CLAUDE.md, agent or rule references a file that
-  no longer exists. When you rename or delete a file, update the docs that mention it.
+- CI builds the committed files as is. `RunTestsArm64.yml` has a `Verify generated files` job for stale Tuist/SwiftGen
+  output, but that workflow is disabled in Actions at the moment, so regenerate and check `git diff` locally.
+- `ClaudeDocsCheck.yml` runs `scripts/check-claude-docs.py` on every PR; it fails if a CLAUDE.md, agent, rule
+  or skill references a file or Swift symbol that no longer exists. When you rename or delete something, update the
+  docs that mention it.
 - GraphQL: `scripts/codegen.sh` generates `Projects/hGraphQL/Sources/Derived/GraphQL/` (gitignored) from
   `Projects/hGraphQL/GraphQL/schema.graphqls` and the `.graphql` files, and skips the work when none of them
   changed. The schemes run it as a pre-action; the hGraphQL target's "Check GraphQL code" phase fails the build
