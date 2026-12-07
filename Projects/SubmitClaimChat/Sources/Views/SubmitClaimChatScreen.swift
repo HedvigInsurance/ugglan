@@ -73,9 +73,7 @@ public struct SubmitClaimChatScreen: View {
                     .animation(.easeInOut(duration: 0.3), value: viewModel.shouldShowAIDisclaimer)
 
                     if verticalSizeClass == .regular && !scrollCoordinator.shouldMergeInputWithContent {
-                        Color.clear.frame(
-                            height: viewModel.calculatePaddingHeight()
-                        )
+                        dockedInputSpace
                     }
                 }
                 .hFormContentPosition(.top)
@@ -112,6 +110,17 @@ public struct SubmitClaimChatScreen: View {
         .environment(viewModel.alertVm)
     }
 
+    /// Space below the steps that the docked input overlays
+    private var dockedInputSpace: some View {
+        let inputSpaceHeight = viewModel.currentStepInputHeight + scrollCoordinator.topPadding
+        return VStack(spacing: 0) {
+            // Scrolled to the bottom to fit the docked input right below the steps
+            Color.clear.frame(height: inputSpaceHeight)
+                .id(ClaimChatConstants.currentInputViewId)
+            Color.clear.frame(height: max(0, viewModel.calculatePaddingHeight() - inputSpaceHeight))
+        }
+    }
+
     @ViewBuilder
     private var aiDisclaimerView: some View {
         if viewModel.shouldShowAIDisclaimer {
@@ -140,14 +149,18 @@ public struct SubmitClaimChatScreen: View {
         .background {
             if let currentStep = viewModel.currentStep {
                 HiddenWhileFloatingCard(step: currentStep) {
-                    ClaimChatInputBlurBackground(isOffScreen: viewModel.shouldHideCurrentInput)
+                    ClaimChatInputBlurBackground(isOffScreen: isInputBackgroundOffScreen)
                 }
             } else {
-                ClaimChatInputBlurBackground(isOffScreen: viewModel.shouldHideCurrentInput)
+                ClaimChatInputBlurBackground(isOffScreen: isInputBackgroundOffScreen)
             }
         }
         .animation(.default, value: viewModel.currentStep?.id)
         .animation(.easeInOut(duration: 0.5), value: scrollCoordinator.isInputScrolledOffScreen)
+    }
+
+    private var isInputBackgroundOffScreen: Bool {
+        viewModel.shouldHideCurrentInput || scrollCoordinator.isInputRevealPending
     }
 }
 
@@ -180,8 +193,13 @@ private struct ClaimChatDockedInputView: View {
                 }
                 .frame(maxHeight: viewModel.currentStepInputHeight)
                 .scrollBounceBehavior(.basedOnSize)
+                // Laid out (and measured) but kept below the screen until the chat has scrolled for it
+                .offset(y: scrollCoordinator.isInputRevealPending ? 1000 : 0)
+                .allowsHitTesting(!scrollCoordinator.isInputRevealPending)
+                .accessibilityHidden(scrollCoordinator.isInputRevealPending)
                 .transition(.offset(x: 0, y: 1000))
                 .animation(.easeInOut(duration: 0.5), value: viewModel.shouldHideCurrentInput)
+                .animation(.easeInOut(duration: 0.5), value: scrollCoordinator.isInputRevealPending)
                 .accessibilityFocused($isCurrentStepFocused)
                 .dismissKeyboard()
             }
@@ -424,6 +442,7 @@ final class SubmitClaimChatViewModel {
     let alertVm = SubmitClaimChatScreenAlertViewModel()
     let scrollCoordinator = ClaimChatScrollCoordinator()
     @ObservationIgnored private var previousTitle: String?
+    @ObservationIgnored private var hasHandledGoToNextStep = false
     var title: String {
         if let newTitle = currentStep?.claimIntent.displayName {
             previousTitle = newTitle
@@ -547,6 +566,7 @@ final class SubmitClaimChatViewModel {
         case let .regret(currentClaimIntent, newClaimIntent):
             handleRegretStep(currentClaimIntent: currentClaimIntent, newClaimIntent: newClaimIntent)
         case let .outcome(model):
+            scrollCoordinator.cancelInputReveal()
             router.push(model)
             withAnimation {
                 self.removeSteps(where: { _ in true })
@@ -596,7 +616,11 @@ final class SubmitClaimChatViewModel {
         default:
             self.progress = claimIntent.progress
         }
+        // The first call has no outgoing step to animate away, so it doesn't need to wait
+        let isFirstCall = !hasHandledGoToNextStep
+        hasHandledGoToNextStep = true
         Task { @MainActor in
+            scrollCoordinator.cancelInputReveal()
             if let currentStep = currentStep {
                 if currentStep is SubmitClaimTaskStep && handler is SubmitClaimTaskStep {
                     removeSteps { step in
@@ -608,10 +632,16 @@ final class SubmitClaimChatViewModel {
                 currentStep = nil
             }
             self.allSteps.append(handler)
-            await delay(ClaimChatConstants.Timing.standardAnimation)
+            let standardAnimation = ClaimChatConstants.Timing.standardAnimation
+            await delay(isFirstCall ? standardAnimation / 2 : standardAnimation)
+            if currentVerticalSizeClass == .regular {
+                scrollCoordinator.revealInput(of: handler) { [weak self] in
+                    self?.scrollTarget = .init(id: ClaimChatConstants.currentInputViewId, anchor: .bottom)
+                }
+            }
             currentStep = handler
-            scrollTarget = .init(id: topScrollTargetId(fallback: "result_\(previousStepId)"), anchor: .top)
             currentStepId = handler.id
+            scrollTarget = .init(id: topScrollTargetId(fallback: "result_\(previousStepId)"), anchor: .top)
         }
     }
 
@@ -619,6 +649,7 @@ final class SubmitClaimChatViewModel {
         let handler = createStepHandler(for: newClaimIntent)
         self.progress = newClaimIntent.progress
         Task { @MainActor in
+            scrollCoordinator.cancelInputReveal()
             if let indexToRemove = allSteps.firstIndex(where: { $0.id == currentClaimIntent.currentStep.id }) {
                 if indexToRemove > 0 {
                     let stepIdToScrollTo = allSteps[indexToRemove - 1].id

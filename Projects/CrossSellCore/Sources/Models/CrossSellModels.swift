@@ -74,6 +74,8 @@ public enum RecommendedCrossSell: Codable, Equatable, Hashable, Sendable, Identi
 
 public struct AddonCrossSell: Codable, Equatable, Hashable, Sendable {
     public let id: String
+    /// The flow this offer was fetched for. Nil for offers persisted by an app version that did not store it.
+    public let source: CrossSellSource?
     public let title: String
     public let description: String
     public let buttonText: String
@@ -86,6 +88,7 @@ public struct AddonCrossSell: Codable, Equatable, Hashable, Sendable {
 
     public init(
         id: String,
+        source: CrossSellSource,
         title: String,
         description: String,
         buttonText: String,
@@ -95,6 +98,7 @@ public struct AddonCrossSell: Codable, Equatable, Hashable, Sendable {
         imageUrl: URL?
     ) {
         self.id = id
+        self.source = source
         self.title = title
         self.description = description
         self.buttonText = buttonText

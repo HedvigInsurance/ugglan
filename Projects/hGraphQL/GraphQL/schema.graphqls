@@ -474,7 +474,7 @@ type BundleYearlySavings {
   bundleDiscountCoversFullPeriod: Boolean!
 }
 
-"""Where in the app a campaign message is shown"""
+"""Where in the apps a campaign message is shown."""
 enum CampaignMessagePlacement {
   """The Forever (referrals) screen"""
   FOREVER
@@ -605,9 +605,10 @@ type ChangeMileageIntent {
 
 type ChangeMileageQuote {
   """
-  The quote id. For the quote with isCurrent = true no quote is created, and this is the id of the agreement that is changed.
+  The quote id to pass to changeMileageCommitIntent. Null for the current mileage (isCurrent = true), there is no
+  quote for it since it is nothing to change to.
   """
-  id: ID!
+  id: ID
 
   """ The mileage option, ex. "1 000 mil", "Över 2 500 mil" """
   displayName: String!
@@ -618,6 +619,11 @@ type ChangeMileageQuote {
 
   """ Total monthly contract cost if this mileage is chosen (incl. addons) """
   totalCost: ItemCost!
+
+  """
+  Breakdown of totalCost: the insurance premium, the premium of each addon and the discounts.
+  """
+  costBreakdown: [MidtermChangePriceDetailItem!]!
 
   """ Summary rows, ex. mileage, registration number and coverage level """
   displayItems: [ChangeMileageDisplayItem!]!
@@ -1739,15 +1745,15 @@ type Contract {
   supportsChangeTier: Boolean!
 
   """
-  Whether the yearly mileage on this contract can be changed through the 'ChangeMileage' API.
-  """
-  supportsChangeMileage: Boolean!
-
-  """
   Whether or not this contract can still be withdrawn from (cancelled with right of withdrawal): it was created
   within the last 14 days, the member can terminate it, it hasn't ended yet and it wasn't already withdrawn.
   """
   supportsWithdrawal: Boolean!
+
+  """
+  Whether the yearly mileage on this contract can be changed through the 'ChangeMileage' API.
+  """
+  supportsChangeMileage: Boolean!
 
   """Whether or not this contract can be terminated by user"""
   supportsTermination: Boolean!
@@ -2664,6 +2670,7 @@ enum FlowSource {
   ADDON
   EDIT_COINSURED
   MOVING
+  CHANGE_MILEAGE
 }
 
 interface FlowStep {
@@ -3402,8 +3409,8 @@ type Member {
   importantMessages: [MemberImportantMessage!]!
 
   """
-  Campaign messages to show to the member on the given placement in the app, such as an ongoing
-  referral campaign on the Forever screen. Empty when there is nothing to show.
+  Temporary promotional messages for the given placement in the apps, such as a referral campaign on the
+  Forever screen. These are distinct from `importantMessages` and clients render them in the campaign style.
   """
   campaignMessages(placement: CampaignMessagePlacement!): [MemberCampaignMessage!]!
   partnerData: PartnerData
@@ -3491,9 +3498,10 @@ type Member {
 
   """
   Year in review articles, in the language of the request locale (Swedish or English).
-  If the member has been insured with us for at least one day, the first article shows how many days that is.
-  The remaining articles come from Storyblok, sorted by their configured order, and are picked by the member's
-  active insurances: pet articles for pet members, otherwise car articles for car members, otherwise fallback articles.
+  Articles come from Storyblok, sorted by their configured order, and are picked by the member's active insurances,
+  prioritized as dog, cat, car and then fallback articles. Members whose active insurances are all trial or Qasa
+  insurances don't get articles marked as excluded for trials. "{days}" in a description is replaced with the number
+  of days the member has been insured with us, and articles containing it are hidden until that is at least one day.
   """
   yearInReview: [YearInReviewArticle!]!
 
@@ -3588,14 +3596,12 @@ type MemberBundleDiscountInfo {
   bundleDiscountCoversFullPeriod: Boolean!
 }
 
-"""A campaign message shown to the member on a given placement in the app"""
+"""
+A temporary promotional message, distinct from an important message. Clients render it in the campaign style.
+"""
 type MemberCampaignMessage {
   id: ID!
-
-  """The text of the message"""
   message: String!
-
-  """Optional link shown as a button on the message"""
   linkInfo: LinkInfo
 }
 
