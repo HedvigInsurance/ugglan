@@ -11,7 +11,7 @@ enum MockData {
     @discardableResult
     static func createMockChangeMileage(
         createIntent: @escaping CreateMileageIntent = { _ in MileageFixtures.intent },
-        commitIntent: @escaping CommitMileageIntent = { _ in }
+        commitIntent: @escaping CommitMileageIntent = { _ in /* Succeeds without doing anything */ }
     ) -> MockChangeMileageClient {
         let client = MockChangeMileageClient(createIntent: createIntent, commitIntent: commitIntent)
         Dependencies.shared.add(module: Module { () -> ChangeMileageClient in client })

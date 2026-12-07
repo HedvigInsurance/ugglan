@@ -41,5 +41,7 @@ public class ChangeMileageClientDemo: ChangeMileageClient {
         )
     }
 
-    public func commitIntent(quoteId _: String) async throws {}
+    public func commitIntent(quoteId _: String) async throws {
+        // The demo client has nothing to commit
+    }
 }
