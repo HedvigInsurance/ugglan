@@ -154,7 +154,11 @@ class PushNotificationHandler {
         }
     }
 
-    func handleAddon(type: AddonBanner.AddonType, contractId: String?) async {
+    func handleAddon(
+        type: AddonBanner.AddonType,
+        contractId: String?,
+        analyticsOrigin: AddonAnalyticsOrigin? = nil
+    ) async {
         do {
             let client: FetchContractsClient = Dependencies.shared.resolve()
 
@@ -174,7 +178,8 @@ class PushNotificationHandler {
                 let contractInfos = addonContracts.map(\.asAddonContractInfo)
                 viewModel?.isAddonPresented = .init(
                     addonSource: .deeplink,
-                    contractInfos: contractInfos
+                    contractInfos: contractInfos,
+                    analyticsOrigin: analyticsOrigin
                 )
             }
         } catch {
@@ -219,6 +224,16 @@ class PushNotificationHandler {
 class DeepLinkHandler {
     weak var viewModel: LoggedInNavigationViewModel?
     private let contractStore: ContractStore = globalAppStateContainer.get()
+
+    /// The cross-sell sheets tag their add-on link with `source`, so the purchase is reported as that sheet's.
+    /// The flow itself still runs as for any add-on deep link.
+    private func handleAddonDeeplink(_ url: URL, type: AddonBanner.AddonType) {
+        let contractId = url.getParameter(property: .contractId)
+        let analyticsOrigin = url.getParameter(property: .source).flatMap(AddonAnalyticsOrigin.init(rawValue:))
+        Task { [weak viewModel] in
+            await viewModel?.handleAddon(type: type, contractId: contractId, analyticsOrigin: analyticsOrigin)
+        }
+    }
     func handle(_ deepLinkUrl: URL?) {
         guard let url = deepLinkUrl else { return }
         guard let deepLink = DeepLink.getType(from: url) else {
@@ -272,13 +287,9 @@ class DeepLinkHandler {
         case .changeTier:
             viewModel?.handleChangeTier(contractId: url.getParameter(property: .contractId))
         case .travelAddon:
-            Task { [weak viewModel] in
-                await viewModel?.handleAddon(type: .travelPlus, contractId: url.getParameter(property: .contractId))
-            }
+            handleAddonDeeplink(url, type: .travelPlus)
         case .carPlusAddon:
-            Task { [weak viewModel] in
-                await viewModel?.handleAddon(type: .carPlus, contractId: url.getParameter(property: .contractId))
-            }
+            handleAddonDeeplink(url, type: .carPlus)
 
         case .editCoInsured:
             handleEditStakeholders(url: url)
@@ -735,9 +746,15 @@ struct HomeTab: View {
 
     /// Add-on rows in the cross-sell sheets open the purchase flow rather than a store URL,
     /// and the flow's input needs contract data the CrossSell module cannot reach.
-    private func presentAddon(for banner: AddonBanner) {
+    /// The detent only opens with other cross-sells, all fetched for the sheet's source, so the first one tells
+    /// which sheet purchases are reported as.
+    private func presentAddon(for banner: AddonBanner, from crossSells: CrossSells) {
         let contractInfos = contractStore.getAddonContractInfosFor(contractIds: banner.contractIds)
-        homeNavigationVm.isAddonPresented = .init(addonSource: .homeCrossSellSheet, contractInfos: contractInfos)
+        homeNavigationVm.isAddonPresented = .init(
+            addonSource: .homeCrossSellSheet,
+            contractInfos: contractInfos,
+            analyticsOrigin: crossSells.others.first?.source.addonAnalyticsOrigin
+        )
     }
 
     var body: some View {
@@ -806,7 +823,7 @@ struct HomeTab: View {
                 addons: crossSellStore.addonBanners,
                 onAddonTap: { banner in
                     homeNavigationVm.navBarItems.isNewOfferPresentedDetent = nil
-                    presentAddon(for: banner)
+                    presentAddon(for: banner, from: crossSells)
                 }
             )
         }
@@ -1297,8 +1314,12 @@ class LoggedInNavigationViewModel {
         pushNotificationHandler.handleChangeTier(contractId: contractId)
     }
 
-    func handleAddon(type: AddonBanner.AddonType, contractId: String?) async {
-        await pushNotificationHandler.handleAddon(type: type, contractId: contractId)
+    func handleAddon(
+        type: AddonBanner.AddonType,
+        contractId: String?,
+        analyticsOrigin: AddonAnalyticsOrigin? = nil
+    ) async {
+        await pushNotificationHandler.handleAddon(type: type, contractId: contractId, analyticsOrigin: analyticsOrigin)
     }
 
     func handleInsuranceEvidence() {

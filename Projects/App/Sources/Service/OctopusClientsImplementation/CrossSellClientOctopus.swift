@@ -20,7 +20,7 @@ class CrossSellClientOctopus: CrossSellClient {
             // Addon recommendations take priority: the backend returns at most one of them and only
             // for the contract in `input.contractId`, so a present addon is the single recommendation.
             if let addon = crossSells.currentMember.crossSellV2.recommendedAddon {
-                return .addon(AddonCrossSell(addon))
+                return .addon(AddonCrossSell(addon, source: source))
             }
             if let crossSellFragment = crossSells.currentMember.crossSellV2.recommendedCrossSell,
                 let crossSell = CrossSell(crossSellFragment, source: source)
@@ -77,9 +77,13 @@ extension CrossSell {
 }
 
 extension AddonCrossSell {
-    init(_ data: OctopusGraphQL.CrossSellQuery.Data.CurrentMember.CrossSellV2.RecommendedAddon) {
+    init(
+        _ data: OctopusGraphQL.CrossSellQuery.Data.CurrentMember.CrossSellV2.RecommendedAddon,
+        source: CrossSellSource
+    ) {
         self.init(
             id: data.id,
+            source: source,
             title: data.title,
             description: data.description,
             buttonText: data.buttonText,

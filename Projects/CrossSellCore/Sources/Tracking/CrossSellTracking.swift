@@ -1,3 +1,4 @@
+import AddonsCore
 import Foundation
 import hCore
 
@@ -107,5 +108,29 @@ extension CrossSellSource {
         case .onboarding: "onboarding"
         case .inChat: "in_chat_x_sell"
         }
+    }
+
+    /// Set for the cross-sell sheets, so add-ons bought from their banner and their add-on list are reported
+    /// alike. The add-on flow still fetches its offers as it would without it.
+    public var addonAnalyticsOrigin: AddonAnalyticsOrigin? {
+        switch self {
+        case .homeXSell: .homeCrossSell
+        case .closedClaim, .changeTier, .addon, .movingFlow: .smartCrossSell
+        case .home, .insurances, .onboarding, .inChat: nil
+        }
+    }
+}
+
+extension AddonCrossSell {
+    /// The deep link the button opens. When the sheet reports add-on purchases under its own `user_flow`, the link
+    /// carries it as `source`, since the deep link handler otherwise reports them as `deeplink`.
+    public var deepLinkURL: URL? {
+        guard var components = URLComponents(string: deepLink) else { return nil }
+        if let origin = source?.addonAnalyticsOrigin {
+            var queryItems = (components.queryItems ?? []).filter { $0.name != DeeplinkProperty.source.rawValue }
+            queryItems.append(URLQueryItem(name: DeeplinkProperty.source.rawValue, value: origin.rawValue))
+            components.queryItems = queryItems
+        }
+        return components.url
     }
 }

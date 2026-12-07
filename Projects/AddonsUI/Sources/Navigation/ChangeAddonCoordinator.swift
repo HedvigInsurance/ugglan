@@ -18,7 +18,11 @@ private struct ChangeAddonCoordinator: ViewModifier {
         content
             .modally(item: $multipleContractsInput, options: $options) { ChangeAddonNavigation(input: $0) }
             .modally(item: $offerInput, options: $options) {
-                ChangeAddonNavigation(offer: $0.offer, preselectedAddonTitle: $0.preselectedAddonTitle)
+                ChangeAddonNavigation(
+                    offer: $0.offer,
+                    preselectedAddonTitle: $0.preselectedAddonTitle,
+                    analyticsOrigin: $0.analyticsOrigin
+                )
             }
             .detent(item: $deflect) { DeflectView(deflect: $0) }
             .onChange(of: input) { _, input in
@@ -44,7 +48,8 @@ private struct ChangeAddonCoordinator: ViewModifier {
                             self.input = nil
                             switch data {
                             case .deflect(let deflect): self.deflect = deflect
-                            case .offer(let offer): self.offerInput = .init(offer, input.preselectedAddonTitle)
+                            case .offer(let offer):
+                                self.offerInput = .init(offer, input.preselectedAddonTitle, input.analyticsOrigin)
                             }
                         }
                     } catch {
@@ -69,9 +74,11 @@ struct OfferInput: Equatable, Identifiable {
     var id: UUID { offer.id }
     let offer: AddonOffer
     let preselectedAddonTitle: String?
+    let analyticsOrigin: AddonAnalyticsOrigin?
 
-    init(_ offer: AddonOffer, _ preselectedAddonTitle: String?) {
+    init(_ offer: AddonOffer, _ preselectedAddonTitle: String?, _ analyticsOrigin: AddonAnalyticsOrigin?) {
         self.offer = offer
         self.preselectedAddonTitle = preselectedAddonTitle
+        self.analyticsOrigin = analyticsOrigin
     }
 }

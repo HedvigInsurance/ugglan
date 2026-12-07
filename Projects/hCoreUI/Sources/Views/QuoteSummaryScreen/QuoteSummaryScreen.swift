@@ -101,7 +101,7 @@ public struct QuoteSummaryScreen: View {
         return
             confirmChangesView
             .embededInNavigation(
-                tracking: confirmChangesView
+                tracking: String(describing: ConfirmChangesScreen.self)
             )
     }
 
