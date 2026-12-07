@@ -28,10 +28,14 @@ class ChangeMileageClientOctopus: ChangeMileageClient {
             currentTotalCost: .init(fragment: intent.currentTotalCost.fragments.itemCostFragment),
             quotes: intent.quotes.map { quote in
                 MileageQuote(
-                    id: quote.id,
+                    id: quote.id ?? contractId,
                     displayName: quote.displayName,
                     isCurrent: quote.isCurrent,
                     totalCost: .init(fragment: quote.totalCost.fragments.itemCostFragment),
+                    costBreakdown: quote.costBreakdown.map {
+                        let item = $0.fragments.midtermChangePriceDetailItemFragment
+                        return .init(title: item.displayName, value: item.displayValue)
+                    },
                     displayItems: quote.displayItems.map {
                         .init(title: $0.displayTitle, value: $0.displayValue, previousValue: $0.previousDisplayValue)
                     }

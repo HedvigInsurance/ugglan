@@ -13,6 +13,9 @@ mutation ChangeMileageCreateIntent($contractId: ID!) {
         totalCost {
           ...ItemCostFragment
         }
+        costBreakdown {
+          ...MidtermChangePriceDetailItemFragment
+        }
         displayItems {
           displayTitle
           displayValue

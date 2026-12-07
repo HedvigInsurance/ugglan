@@ -16,11 +16,12 @@ public struct ChangeMileageIntent: Equatable, Sendable {
 }
 
 public struct MileageQuote: Equatable, Hashable, Identifiable, Sendable {
-    /// For the current quote this is the id of the agreement being changed, not a quote that can be committed.
+    /// The current quote has no quote id, so this is the contract id and it can't be committed.
     public let id: String
     public let displayName: String
     public let isCurrent: Bool
     public let totalCost: ItemCost
+    public let costBreakdown: [MileageCostItem]
     public let displayItems: [MileageDisplayItem]
 
     public init(
@@ -28,13 +29,25 @@ public struct MileageQuote: Equatable, Hashable, Identifiable, Sendable {
         displayName: String,
         isCurrent: Bool,
         totalCost: ItemCost,
+        costBreakdown: [MileageCostItem],
         displayItems: [MileageDisplayItem]
     ) {
         self.id = id
         self.displayName = displayName
         self.isCurrent = isCurrent
         self.totalCost = totalCost
+        self.costBreakdown = costBreakdown
         self.displayItems = displayItems
+    }
+}
+
+public struct MileageCostItem: Equatable, Hashable, Sendable {
+    public let title: String
+    public let value: String
+
+    public init(title: String, value: String) {
+        self.title = title
+        self.value = value
     }
 }
 

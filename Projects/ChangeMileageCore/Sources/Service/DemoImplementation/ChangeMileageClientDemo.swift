@@ -22,6 +22,9 @@ public class ChangeMileageClientDemo: ChangeMileageClient {
                     displayName: band.name,
                     isCurrent: isCurrent,
                     totalCost: .init(premium: .init(gross: .sek(band.price), net: .sek(band.price)), discounts: []),
+                    costBreakdown: [
+                        .init(title: "Bilförsäkring Helförsäkring", value: "\(Int(band.price)) kr/mån")
+                    ],
                     displayItems: [
                         .init(
                             title: "Körsträcka per år",
