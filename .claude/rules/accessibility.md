@@ -27,7 +27,8 @@ paths:
 
 ## CI rules
 
-`scripts/accessibility/check-accessibility.sh` enforces five rules. It runs on every PR that touches Swift
+`scripts/accessibility/check-accessibility.sh` checks five rules; rules 1–4 fail the check, rule 5 is only reported
+as a suggestion. It runs on every PR that touches Swift
 (`AccessibilityCheck.yml`), every Friday on all of `Projects/` (`WeeklyAccessibilityAudit.yml`, which also opens an
 auto-fix PR and an issue for the rest), and after each edit Claude makes to a file in `Projects/*/Sources/`
 (`.claude/hooks/accessibility-check.sh`). It skips test files and anything after the first `PreviewProvider`.
@@ -46,7 +47,8 @@ auto-fix PR and an issue for the rest), and after each edit Claude makes to a fi
    within 15 lines. Decorative images (icons next to text, backgrounds) are hidden; informative ones get a label.
 4. **`LongPressGesture`, `DragGesture`, `.gesture(`** need `.accessibilityAction()` or
    `.accessibilityAdjustableAction()` within 25 lines before or 60 after.
-5. **`Toggle(` / `Picker(`** (not `DatePicker`) need `.accessibilityLabel()` within 5 lines.
+5. **`Toggle(` / `Picker(`** (not `DatePicker`) should have `.accessibilityLabel()` within 5 lines (advisory: doesn't
+   fail the check).
 
 The rules match text, not types, so a finding can be a false positive (e.g. the label is applied by a parent). Fix it
 if it's real; otherwise say why it doesn't apply.
@@ -62,5 +64,5 @@ The auto-fixer only handles rule 1: it adds `.accessibilityAddTraits(.isButton)`
 and the tap is unconditional. Conditional taps are reported for a manual fix. It skips previews and backs files up
 before changing them.
 
-The `@accessibility-agent` subagent goes beyond these mechanical checks (labels, reading order, focus handling). Use
-it when building or substantially changing a screen.
+The `@accessibility-agent` subagent goes beyond these mechanical checks (labels, reading order, focus handling). Run
+it on request or before a PR that adds or substantially changes a screen.

@@ -50,8 +50,9 @@ values (pure model tests) share nothing and stay top level, where they keep runn
 
 ## Mock Pattern
 
-Use a `MockData` factory struct per module with `@discardableResult` static methods. Each method creates a mock service,
-registers it in DI, and returns it.
+Each module's tests have one factory struct with `@discardableResult` static methods — `MockData` in most modules,
+`MockPaymentData`, `MockCampaignData` and `MockTerminationData` in Payment, CampaignCore and TerminateContracts. Each
+method creates a mock service, registers it in DI, and returns it.
 
 ```swift
 @MainActor
@@ -191,7 +192,25 @@ private func expectStoreReleased() {
 - Services: returned data, error handling, and the client calls made
 - Stores: async methods and resulting properties
 - Bug fixes: a test that reproduces the bug before the fix
-- Not views: UI isn't unit tested
+- Not views, as a rule. The one exception, `SubmitClaimSummaryViewSnapshotTests`, renders with
+  `UIGraphicsImageRenderer` because the repo's SnapshotTesting helpers can't be imported into a `.tests` target
+
+## When a Test Fails
+
+- **Crash on `@Inject` / unexpected nil**: the mock wasn't registered (call `MockData.createMock…()` before creating
+  the ViewModel or store) or was registered for the wrong protocol. Removing a client while a ViewModel's `init` Task
+  still resolves it also fatalErrors — wait for the release first.
+- **`#expect(sut == nil)` fails**: a local still owns the object (scope the body with `do {}` / `recordingErrors {}`),
+  a closure captures `self` strongly, a registered protocol wasn't removed, or a Task still holds it (`waitUntil`
+  instead of a fixed delay). Check `sut = mockService` was set at all.
+- **Passes alone, fails in the full run**: the suite touches shared globals but isn't nested under
+  `<Module>DependencySuite`, or a throwing test skipped its teardown (wrap it in `recordingErrors`).
+- **State not updated yet**: `await` the ViewModel method; for work a fire-and-forget Task finishes later use
+  `waitUntil(description:)`. Both the suite and the code under test must be `@MainActor`.
+- **`events` mismatch**: the code calls methods in another order or more than once (e.g. a fetch on appear).
+
+Fix the cause, run the single test, then the module's tests. To run one suite, filter by its full path — nested
+suites include the parent: `-only-testing:'<Module>Tests/<Module>DependencySuite/<Suite>Tests'`.
 
 ## Test Naming Conventions
 

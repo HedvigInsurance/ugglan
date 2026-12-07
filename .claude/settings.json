@@ -13,5 +13,13 @@
         ]
       }
     ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(scripts/generate.sh:*)",
+      "Bash(scripts/codegen.sh:*)",
+      "Bash(scripts/check-claude-docs.py:*)",
+      "Bash(scripts/accessibility/check-accessibility.sh:*)"
+    ]
   }
 }

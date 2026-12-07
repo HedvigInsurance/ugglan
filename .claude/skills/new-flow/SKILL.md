@@ -106,8 +106,7 @@ Loading and error states use `ProcessingStateView` / `GenericErrorView` / `.trac
 
 ## 5. Finish
 
-- Run `@accessibility-agent` on the new screens. The edit hook already runs the mechanical checks.
-- Run `@test-agent` for the ViewModels. Add a deallocation test for the navigation VM if it holds subscriptions or
-  `Task`s (see `OnboardingNavigationRetainTests`).
-- Add the entry point to the module's `CLAUDE.md` under "Entry points".
+- Test the ViewModels per `.claude/rules/testing.md`, plus a deallocation test for the navigation VM if it holds
+  subscriptions or `Task`s (see `OnboardingNavigationRetainTests`).
+- Before the PR, offer `@accessibility-agent` for the new screens (the edit hook already ran the mechanical checks).
 - Check it renders: build, and use `RenderPreview` or run the app in demo mode.

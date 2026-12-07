@@ -1,6 +1,6 @@
 ---
 name: new-module
-description: Create a new feature module or split an existing one into <Name>Core (UI-free models, client protocol, service, demo) and <Name>UI (views, navigation, ViewModels) — Tuist manifests, App wiring, regeneration, moving code and tests, and updating every CLAUDE.md that mentions it. Use when adding a module or doing a Core/UI split like the Addons, Contracts or MoveFlow splits.
+description: Create a new feature module or split an existing one into <Name>Core (UI-free models, client protocol, service, demo) and <Name>UI (views, navigation, ViewModels) — Tuist manifests, App wiring, regeneration, moving code and tests, and updating the root CLAUDE.md. Use when adding a module or doing a Core/UI split like the Addons, Contracts or MoveFlow splits.
 ---
 
 # Create or split a module
@@ -61,15 +61,13 @@ Commit the generated `*.xcodeproj/project.xcproj`, `Ugglan.xcworkspace` and `Ugg
 `Verify generated files` CI job fails if they're stale. Don't commit a generation made in local-umbrella mode or with
 `TUIST_ENABLE_REVEAL=1` (the pre-commit hook rejects it).
 
-Build the `Ugglan` scheme, then run the new test targets (see `@test-agent` for the commands).
+Build the `Ugglan` scheme, then run the new test targets (commands in the root `CLAUDE.md` → Verifying Changes).
 
 A split leaves the old `Projects/<Name>/` folder on disk with untracked `xcuserdata`. Delete it locally so Xcode
 stops listing it.
 
 ## 4. Docs
 
-- `Projects/<Name>Core/CLAUDE.md`: short. UI-free scope, what's here, dependencies, gotchas.
-- `Projects/<Name>UI/CLAUDE.md` (renamed from the old doc): architecture, entry points, dependencies, gotchas.
-- Root `CLAUDE.md` module index: replace the old row with Core and UI rows.
-- Docs of modules that depend on it: update their dependency lines, and "Depended on by" in the new docs.
+- Root `CLAUDE.md`: split the module's "Module Gotchas" entry (if it has one) into `<Name>Core` and `<Name>UI`
+  entries by where the code now lives. Don't add per-module CLAUDE.md files.
 - Run `scripts/check-claude-docs.py`; it fails CI if a doc still names a moved or deleted file.

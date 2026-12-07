@@ -95,5 +95,6 @@ Add a factory to the module's `Tests/MockData.swift` and a mock client that reco
 ## 8. Finish
 
 - If the module's `Project.swift` gained a dependency, run `scripts/generate.sh` and commit the generated projects.
-- Update the module's `CLAUDE.md` if the new client changes its architecture or entry points.
+- If the new client has a non-obvious gotcha, add it to the module's entry under "Module Gotchas" in the root
+  `CLAUDE.md`.
 - Build the `Ugglan` scheme to verify everything compiles.

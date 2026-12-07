@@ -8,12 +8,44 @@ paths:
 
 # hCoreUI design system
 
-<!-- Moved out of Projects/hCoreUI/CLAUDE.md so it loads when editing views in any module, not only inside hCoreUI.
+<!-- Kept as a path-scoped rule so it loads when editing views in any module, not only inside hCoreUI.
      Keep it to "what exists and which one to pick"; signatures are in the source. -->
 
-Every public type has the `h` prefix; use them instead of raw SwiftUI (see the table in the root CLAUDE.md).
+Every public type has the `h` prefix; use them instead of raw SwiftUI (`hForm` not `Form`/`ScrollView`, `hSection` not
+`Section`, `hText` not `Text`, `hButton` not `Button`).
 Configuration goes through environment modifiers, e.g. `.hFieldSize(.large)`, `.sectionContainerStyle(.opaque)`,
 `.hButtonIsLoading(true)`.
+
+## A typical screen
+
+```swift
+hForm {
+    hSection {
+        // content
+    }
+    .sectionContainerStyle(.transparent)
+}
+.hFormTitle(title: .init(.standard, .heading1, L10n.someTitle))   // optional subTitle:
+.hFormContentPosition(.compact)
+.hFormAttachToBottom {
+    hSection {
+        hButton(.large, .primary, content: .init(title: L10n.generalContinueButton)) { vm.next() }
+    }
+    .sectionContainerStyle(.transparent)
+}
+```
+
+**Which one to pick**
+- Content position: `.compact` for most screens, `.center` for a single message or state, `.bottom` when the content
+  belongs next to the bottom actions, `.top` rarely.
+- Section style: `.transparent` for content laid directly on the screen (the common case); `.opaque` for grouped rows
+  shown as a card. `.hWithoutHorizontalPadding([.section])` or `([.row, .divider])` for edge-to-edge content.
+- Buttons: the screen's main action is `hButton(.large, .primary, …)` in `hFormAttachToBottom`; alternatives under it
+  are `.secondary` or `.ghost`. Use `.medium` for buttons inside the content (e.g. side by side). Prefer
+  `hContinueButton` / `hCancelButton` / `hCloseButton` / `hSaveButton` when the label is the standard one.
+- Feedback: `InfoCard` for context that stays on screen; a toast for the transient result of an action (e.g. a failed
+  tap); `GenericErrorView` / `.trackErrorState` when the whole screen failed to load; `ProcessingStateView` for a
+  submit with loading → success / error steps.
 
 ## Components
 
@@ -46,16 +78,15 @@ Configuration goes through environment modifiers, e.g. `.hFieldSize(.large)`, `.
 **Feedback & state**
 - `ProcessingStateView`, `SuccessScreen`, `GenericErrorView`, `StateView` — loading/success/error/empty screens
 - `InfoCard` — info/attention/campaign/error/neutral/escalation card with optional buttons
-- `Toasts.shared` / `ToastBar` — top toasts (attention/info/neutral)
+- `Toasts.shared.displayToastBar(toast:)` / `ToastBar` — top toasts, typed by `NotificationType` (`.error`,
+  `.info`, …)
 - `Shimmer`, `BlurredProgressOverlay`, `ActivityIndicator` — loading placeholders
 
-**Presentation** (see `CLAUDE-architecture.md` → Navigation)
-- `hNavigationStack` + `NavigationRouter`, `.routerDestination(for:)`
-- `.detent(...)` — bottom sheets; options `.alwaysOpenOnTop`, `.withoutGrabber`, `.disableDismissOnScroll`
-- `.modally(...)` — full-screen modal; `.withDismissButton()` — dismiss button (apply before `.embededInNavigation`)
+**Presentation** — `hNavigationStack`, `NavigationRouter`, `.detent`, `.modally`, `.embededInNavigation`: see
+`.claude/rules/navigation.md`
 
 **Visual & misc**
-- `hPill` (colors green…grey/clear × intensity one/two/three), `hRoundedRectangle` (per-corner radius)
+- `hPill` (`PillColor` green…grey/clear × `PillColorLevel` one/two/three), `hRoundedRectangle` (per-corner radius)
 - `.hShadow(type:)`, `.withGradientBorder(shape:)`, `AccordionView`, `CardView` / `CardStack`, `AddonPillowView`
 - `hPagerDots`, `ScrollableSegmentedView`, `MarqueeText`, `ListItem`
 - Animations: `.expandAppearAnimation()`, `.slideUpAppearAnimation()`, `.slideUpFadeAppearAnimation()`, `.rotate(...)`
@@ -69,23 +100,27 @@ Configuration goes through environment modifiers, e.g. `.hFieldSize(.large)`, `.
 **Colors** — `hColor` types adapt to light/dark and base/elevated levels:
 - `hTextColor.{Opaque,Translucent}`: primary, negative, secondary, tertiary, disabled, white, black, accordion;
   `hTextColor.Color`: action, link
-- `hFillColor.Opaque`: primary, secondary, disabled, negative, black, white; `.Translucent`: primary, secondary,
-  tertiary, disabled
-- `hSurfaceColor`, `hBackgroundColor` (primary, negative, clear), `hBorderColor` (primary, secondary)
-- `hSignalColor.{Green,Amber,Red,Blue}`: element, fill, highlight, text — semantic status
+- `hFillColor.{Opaque,Translucent}`: primary, secondary, tertiary, disabled, negative, black, white
+- `hSurfaceColor.{Opaque,Translucent}`: primary, secondary (Translucent also `highLight`);
+  `hBackgroundColor`: primary, negative, frosted, black, white, clear; `hBorderColor`: primary, secondary, highlight
+- `hSignalColor.{Green,Amber,Red,Blue}`: element, fill, highlight, text — semantic status. Amber and Blue spell it
+  `highLight`; `Grey` has only `element`; `Blue.firstVet` is the FirstVet brand color
 - `hHighlightColor.<Group>`: fillOne/Two/Three — for pills and tags
-- `hButtonColor`: Primary, PrimaryAlt, Secondary, SecondaryAlt, Ghost (resting/hover/disabled)
+- Button palettes `Primary`, `PrimaryAlt`, `Secondary`, `SecondaryAlt`, `Ghost` are top-level structs conforming to
+  `hButtonColor` (resting/hover/disabled); `hButtonConfigurationType` picks one, so views never reference them
 
 **Spacing** — `CGFloat` statics `.padding2` … `.padding96` (e.g. `.padding8`, `.padding16`, `.padding24`).
 Use one of these rather than a literal.
 
-**Corner radius** — `.cornerRadiusXXXS` (2), `XS` (6), `S` (8), `M` (10), `L` (12), `XL` (16), `XXL` (24), `XXXL` (32).
+**Corner radius** — `.cornerRadiusXXXS` (2), `XS` (6), `S` (8), `M` (10), `L` (12), `XL` (16), `XXL` (24),
+`XXXL` (32).
 
 **Typography** — HedvigLetters-Standard for body/heading/label, HedvigLetters-Big for display. Dynamic Type scales via
 a multiplier capped at 2.5×.
 
 ## Gotchas
-- `hSection {}`'s `RowViewBuilder` supports at most 9 children; for dynamic content use `hSection(list) { ... }`.
+- For rows built from an array, use the `hSection(items) { item in ... }` initializer (`Identifiable` elements, or
+  pass `id:`).
 - `hColor` is not a SwiftUI `Color`. Resolve with `.colorFor(scheme, level).color`, or pass it straight to the
   overloaded `.foregroundColor()`.
 - `hForm` disables scroll bounce when the content fits; re-enable with `.hSetScrollBounce(to: true)`.
@@ -94,4 +129,3 @@ a multiplier capped at 2.5×.
   Setting them by hand strips the background.
 - Put a flush `hRadioOptionList` in a `.sectionContainerStyle(.transparent)` section, or you get a second card behind
   it. With non-zero `spacing` the options carry their own cards.
-- `.detent()` is a custom UIKit presentation, not SwiftUI `.sheet()`. Keep using it.
