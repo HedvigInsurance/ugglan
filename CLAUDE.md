@@ -70,8 +70,10 @@ scripts/codegen.sh --update-schema  # Pull the latest dev GraphQL schema — com
 | Market | Market/country selection |
 | MoveFlowCore | Address change models, client protocol and inputs, demo client (UI-free) |
 | MoveFlowUI | Address change flow, navigation and ViewModels (built on MoveFlowCore) |
-| NotificationService | Push notification handling |
-| Payment | Payment methods, payment history, direct debit |
+| NotificationService | Push notification service extension (two targets built from the App project) |
+| Onboarding | Post-signup onboarding flow (welcome, connect payment, phone, theme, cross-sell, invite) |
+| PaymentCore | Payment models, `PaymentStore`, client protocol, service wrapper and demo client (UI-free) |
+| PaymentUI | Payments tab, pay-in/payout setup, payment details, history and overdue screens (built on PaymentCore) |
 | Profile | User profile, settings, app info |
 | SubmitClaimChat | Claims submission flow (current, chat-based) |
 | TerminateContractsCore | Termination models, client protocol, service wrapper and demo client (UI-free) |

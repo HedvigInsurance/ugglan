@@ -4,7 +4,7 @@ import CrossSellCore
 import Forever
 import Foundation
 import Onboarding
-import Payment
+import PaymentCore
 import Profile
 import hCore
 

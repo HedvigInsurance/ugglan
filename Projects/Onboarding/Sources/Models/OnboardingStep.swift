@@ -1,7 +1,7 @@
 import AutomaticLog
 import CrossSellCore
 import Foundation
-import Payment
+import PaymentCore
 import hCoreUI
 
 public enum OnboardingStep: Hashable, Sendable {

@@ -5,7 +5,6 @@ import ContractsUI
 import CrossSellCore
 import EditStakeholdersCore
 import EditStakeholdersUI
-import Payment
 import SwiftUI
 import hCore
 import hCoreUI

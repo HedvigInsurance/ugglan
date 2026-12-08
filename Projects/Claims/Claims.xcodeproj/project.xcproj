@@ -59,14 +59,6 @@
             "Claims/frameworks",
             "ClaimsTests/frameworks",
           ],
-        }, {
-          "path": "<PRODUCTS>/Payment.framework",
-          "type": "wrapper.framework",
-          "index": false,
-          "target-membership": [
-            "Claims/frameworks",
-            "ClaimsTests/frameworks",
-          ],
         },
         { "path": "<PRODUCTS>/TestDependencies.framework", "type": "wrapper.framework", "index": false, "target-membership": [ "ClaimsTests/frameworks" ] },
       ],

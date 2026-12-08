@@ -2,7 +2,8 @@ import AppStateContainer
 import Claims
 import ContractsCore
 import CrossSellCore
-import Payment
+import PaymentCore
+import PaymentUI
 import SwiftUI
 import hCore
 import hCoreUI

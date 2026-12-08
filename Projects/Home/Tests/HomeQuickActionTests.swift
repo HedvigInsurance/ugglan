@@ -1,5 +1,5 @@
 import AppStateContainer
-import Payment
+import PaymentCore
 import SubmitClaimChat
 import Testing
 import hCore

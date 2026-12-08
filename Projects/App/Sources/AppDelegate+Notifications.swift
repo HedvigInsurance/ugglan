@@ -6,7 +6,6 @@ import CoreDependencies
 import Environment
 import Foundation
 import Home
-import Payment
 import Profile
 import SwiftUI
 @preconcurrency import UserNotifications

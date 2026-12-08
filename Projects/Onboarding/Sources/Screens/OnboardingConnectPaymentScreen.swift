@@ -1,4 +1,4 @@
-import Payment
+import PaymentUI
 import SwiftUI
 import hCore
 import hCoreUI

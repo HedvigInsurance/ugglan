@@ -1,7 +1,6 @@
 import AppStateContainer
 import Combine
 import CrossSellCore
-import Payment
 import SwiftUI
 import hCore
 import hCoreUI

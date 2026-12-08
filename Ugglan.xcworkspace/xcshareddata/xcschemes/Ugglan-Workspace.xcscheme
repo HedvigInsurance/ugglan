@@ -704,10 +704,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "D329983150604C64038D7FD8"
-               BuildableName = "Payment.framework"
-               BlueprintName = "Payment"
-               ReferencedContainer = "container:Projects/Payment/Payment.xcodeproj">
+               BlueprintIdentifier = "032E5A170F8E7AF3836CD3A5"
+               BuildableName = "PaymentCore.framework"
+               BlueprintName = "PaymentCore"
+               ReferencedContainer = "container:Projects/PaymentCore/PaymentCore.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -718,10 +718,38 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "963F8AF78FF4A53AC7A856E5"
-               BuildableName = "PaymentTests.xctest"
-               BlueprintName = "PaymentTests"
-               ReferencedContainer = "container:Projects/Payment/Payment.xcodeproj">
+               BlueprintIdentifier = "26F20992653AC9AD449B8B5D"
+               BuildableName = "PaymentCoreTests.xctest"
+               BlueprintName = "PaymentCoreTests"
+               ReferencedContainer = "container:Projects/PaymentCore/PaymentCore.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "20DBD99CB420D34F6B49BC64"
+               BuildableName = "PaymentUI.framework"
+               BlueprintName = "PaymentUI"
+               ReferencedContainer = "container:Projects/PaymentUI/PaymentUI.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "B44203AC94390A5401D66919"
+               BuildableName = "PaymentUITests.xctest"
+               BlueprintName = "PaymentUITests"
+               ReferencedContainer = "container:Projects/PaymentUI/PaymentUI.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -1214,10 +1242,21 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "963F8AF78FF4A53AC7A856E5"
-               BuildableName = "PaymentTests.xctest"
-               BlueprintName = "PaymentTests"
-               ReferencedContainer = "container:Projects/Payment/Payment.xcodeproj">
+               BlueprintIdentifier = "26F20992653AC9AD449B8B5D"
+               BuildableName = "PaymentCoreTests.xctest"
+               BlueprintName = "PaymentCoreTests"
+               ReferencedContainer = "container:Projects/PaymentCore/PaymentCore.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "B44203AC94390A5401D66919"
+               BuildableName = "PaymentUITests.xctest"
+               BlueprintName = "PaymentUITests"
+               ReferencedContainer = "container:Projects/PaymentUI/PaymentUI.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference

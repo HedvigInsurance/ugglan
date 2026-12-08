@@ -21,7 +21,8 @@ import InsuranceEvidence
 import Market
 import MoveFlowCore
 import MoveFlowUI
-import Payment
+import PaymentCore
+import PaymentUI
 import Profile
 import SafariServices
 import SubmitClaimChat
