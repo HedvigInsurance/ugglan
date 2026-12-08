@@ -3,7 +3,7 @@ import TestDependencies
 import Testing
 import hCore
 
-@testable import Claims
+@testable import ClaimsCore
 @testable import ContractsCore
 @testable import Profile
 

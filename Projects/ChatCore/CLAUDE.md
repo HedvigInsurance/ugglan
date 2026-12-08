@@ -19,7 +19,7 @@ client protocols, the chat services and the demo client. No SwiftUI or hCoreUI.
 
 ## Dependencies
 - hCore, AppStateContainer
-- Depended on by: ChatUI, Claims (`Conversation`), App (`ConversationsClientOctopus`, `ChatUploadFileClientOctopus`,
+- Depended on by: ChatUI, ClaimsCore (`Conversation`), App (`ConversationsClientOctopus`, `ChatUploadFileClientOctopus`,
   DI, `NewConversationService`)
 
 ## Gotchas

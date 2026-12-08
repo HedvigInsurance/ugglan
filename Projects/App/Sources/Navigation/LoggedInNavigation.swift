@@ -5,7 +5,8 @@ import ChangeTierCore
 import ChangeTierUI
 import ChatCore
 import ChatUI
-import Claims
+import ClaimsCore
+import ClaimsUI
 import Combine
 import ContractsCore
 import ContractsUI

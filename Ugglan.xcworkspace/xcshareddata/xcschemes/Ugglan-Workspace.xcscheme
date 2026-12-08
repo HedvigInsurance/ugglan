@@ -312,10 +312,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "33FC44F308DEED7668315739"
-               BuildableName = "Claims.framework"
-               BlueprintName = "Claims"
-               ReferencedContainer = "container:Projects/Claims/Claims.xcodeproj">
+               BlueprintIdentifier = "DCD529B5F51AB2D4489BD855"
+               BuildableName = "ClaimsCore.framework"
+               BlueprintName = "ClaimsCore"
+               ReferencedContainer = "container:Projects/ClaimsCore/ClaimsCore.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -326,10 +326,24 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "673556FAD307B16C7BF7064E"
-               BuildableName = "ClaimsTests.xctest"
-               BlueprintName = "ClaimsTests"
-               ReferencedContainer = "container:Projects/Claims/Claims.xcodeproj">
+               BlueprintIdentifier = "FA46003DE305D6DE15A4AE34"
+               BuildableName = "ClaimsCoreTests.xctest"
+               BlueprintName = "ClaimsCoreTests"
+               ReferencedContainer = "container:Projects/ClaimsCore/ClaimsCore.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "9961BE2241D4FE2D125C4976"
+               BuildableName = "ClaimsUI.framework"
+               BlueprintName = "ClaimsUI"
+               ReferencedContainer = "container:Projects/ClaimsUI/ClaimsUI.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -1143,10 +1157,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "673556FAD307B16C7BF7064E"
-               BuildableName = "ClaimsTests.xctest"
-               BlueprintName = "ClaimsTests"
-               ReferencedContainer = "container:Projects/Claims/Claims.xcodeproj">
+               BlueprintIdentifier = "FA46003DE305D6DE15A4AE34"
+               BuildableName = "ClaimsCoreTests.xctest"
+               BlueprintName = "ClaimsCoreTests"
+               ReferencedContainer = "container:Projects/ClaimsCore/ClaimsCore.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference

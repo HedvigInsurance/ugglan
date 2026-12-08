@@ -5,7 +5,7 @@ import AuthenticationCore
 import CampaignCore
 import ChangeTierCore
 import ChatCore
-import Claims
+import ClaimsCore
 import ContractsCore
 import CrossSellCore
 import EditStakeholdersCore

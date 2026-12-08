@@ -53,7 +53,8 @@ scripts/codegen.sh --update-schema  # Pull the latest dev GraphQL schema — com
 | ChangeTierUI | SwiftUI tier upgrade/downgrade flow, navigation and ViewModels (built on ChangeTierCore) |
 | ChatCore | Chat message/conversation models, `ChatStore`, services, client protocols and demo client (UI-free) |
 | ChatUI | Customer support messaging screens, inbox and ViewModels (built on ChatCore) |
-| Claims | Claims list, status tracking, claim details |
+| ClaimsCore | Claim models, `ClaimsStore`, client protocols, service wrappers and demo clients (UI-free) |
+| ClaimsUI | Active-claim cards, claim detail, file upload and claim history screens (built on ClaimsCore) |
 | Codegen | GraphQL code generation tooling |
 | ContractsCore | Contract models, `ContractStore`, client protocols, pet chip id service and demo clients (UI-free) |
 | ContractsUI | Insurance contract list, details and actions (built on ContractsCore) |

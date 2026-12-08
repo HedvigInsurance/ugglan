@@ -49,7 +49,15 @@
             "HomeTests/frameworks",
           ],
         }, {
-          "path": "<PRODUCTS>/Claims.framework",
+          "path": "<PRODUCTS>/ClaimsCore.framework",
+          "type": "wrapper.framework",
+          "index": false,
+          "target-membership": [
+            "Home/frameworks",
+            "HomeTests/frameworks",
+          ],
+        }, {
+          "path": "<PRODUCTS>/ClaimsUI.framework",
           "type": "wrapper.framework",
           "index": false,
           "target-membership": [

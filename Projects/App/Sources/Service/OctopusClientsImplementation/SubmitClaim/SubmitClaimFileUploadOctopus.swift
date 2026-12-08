@@ -1,5 +1,5 @@
 import Apollo
-import Claims
+import ClaimsCore
 import Environment
 import Foundation
 import Kingfisher

@@ -1,5 +1,5 @@
 import Apollo
-import Claims
+import ClaimsCore
 import Combine
 import ContractsCore
 import Foundation

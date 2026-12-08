@@ -2,7 +2,6 @@ import Apollo
 import AppStateContainer
 import AuthenticationCore
 import AutomaticLog
-import Claims
 import Combine
 import CoreDependencies
 import DatadogLogs

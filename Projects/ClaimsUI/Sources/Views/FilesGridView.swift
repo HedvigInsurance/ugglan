@@ -1,0 +1,202 @@
+import ClaimsCore
+import Foundation
+import Kingfisher
+import SafariServices
+import SwiftUI
+import hCore
+import hCoreUI
+
+public struct FilesGridView: View {
+    @Bindable var vm: FileGridViewModel
+    @Environment(\.hFileGridAlignment) var alignment
+
+    public init(
+        vm: FileGridViewModel
+    ) {
+        self.vm = vm
+    }
+
+    public var body: some View {
+        VStack(alignment: .trailing, spacing: .padding4) {
+            ForEach(Array(vm.rows.enumerated()), id: \.offset) { _, row in
+                HStack(spacing: .padding4) {
+                    if alignment == .trailing {
+                        Spacer()
+                    }
+                    ForEach(row) { file in
+                        ZStack(alignment: Alignment(horizontal: .trailing, vertical: .top)) {
+                            FileView(file: file) {
+                                vm.show(file: file)
+                            }
+                            .frame(maxWidth: 100, maxHeight: 100)
+                            .aspectRatio(1, contentMode: .fit)
+                            .cornerRadius(.padding12)
+                            .contentShape(Rectangle())
+                            .opacity(vm.options.contains(.loading) ? 0.5 : 1)
+                            if vm.options.contains(.delete) {
+                                Button(
+                                    action: {
+                                        vm.delete(file)
+                                    },
+                                    label: {
+                                        Circle().fill(Color.clear)
+                                            .frame(width: 30, height: 30)
+                                            .hShadow()
+                                            .overlay(
+                                                Circle().fill(hBackgroundColor.primary)
+                                                    .frame(width: 24, height: 24)
+                                                    .hShadow()
+                                                    .overlay(
+                                                        hCoreUIAssets.closeSmall.view
+                                                            .resizable()
+                                                            .frame(width: 16, height: 16)
+                                                            .foregroundColor(hTextColor.Opaque.secondary)
+                                                    )
+                                            )
+                                            .offset(.init(width: 8, height: -8))
+                                            .accessibilityLabel(L10n.General.remove + " " + file.name)
+                                    }
+                                )
+                                .zIndex(.infinity)
+                            }
+                        }
+                        .transition(.scale.combined(with: .opacity))
+                    }
+                    if alignment == .leading {
+                        Spacer()
+                    }
+                }
+            }
+        }
+        .detent(
+            item: $vm.fileModel,
+            presentationStyle: .detent(style: [.large])
+        ) { model in
+            DocumentPreview(vm: .init(type: model.type.asDocumentPreviewModelType))
+        }
+    }
+}
+
+@MainActor
+@Observable
+public class FileGridViewModel {
+    public var files: [File] {
+        didSet {
+            setColumns()
+        }
+    }
+    public var options: ClaimFilesViewModel.ClaimFilesViewOptions
+    var fileModel: FileUrlModel?
+
+    private(set) var columns: [GridItem] = []
+
+    var rows: [[File]] {
+        stride(from: 0, to: files.count, by: 3).map { Array(files[$0..<min($0 + 3, files.count)]) }
+    }
+    @ObservationIgnored public var onDelete: ((_ file: File) -> Void)?
+
+    public init(
+        files: [File],
+        options: ClaimFilesViewModel.ClaimFilesViewOptions,
+        onDelete: ((_ file: File) -> Void)? = nil
+    ) {
+        self.files = files
+        self.options = options
+        self.onDelete = onDelete
+        self.setColumns()
+    }
+
+    func delete(_ file: File) {
+        let alert = UIAlertController(
+            title: L10n.General.areYouSure,
+            message: L10n.claimsFileUploadRemoveSubtitle,
+            preferredStyle: .alert
+        )
+
+        alert.addAction(
+            UIAlertAction(
+                title: L10n.claimsFileUploadRemoveCancel,
+                style: .default,
+                handler: { _ in
+                }
+            )
+        )
+        alert.addAction(
+            UIAlertAction(
+                title: L10n.claimsFileUploadRemoveConfirm,
+                style: .default,
+                handler: { [weak self] _ in
+                    withAnimation {
+                        self?.onDelete?(file)
+                    }
+                }
+            )
+        )
+
+        UIApplication.shared.getTopViewController()?.present(alert, animated: true, completion: nil)
+    }
+
+    private func setColumns() {
+        if files.count >= 3 {
+            columns = [
+                GridItem(.flexible(), spacing: .padding8),
+                GridItem(.flexible(), spacing: .padding8),
+                GridItem(.flexible(), spacing: .padding8),
+            ]
+        } else if files.count == 2 {
+            columns = [
+                GridItem(.flexible(), spacing: .padding8),
+                GridItem(.flexible(), spacing: .padding8),
+            ]
+        } else {
+            columns = [
+                GridItem(.flexible(), spacing: .padding8)
+            ]
+        }
+    }
+
+    public func update(options: ClaimFilesViewModel.ClaimFilesViewOptions) {
+        withAnimation {
+            self.options = options
+        }
+    }
+
+    @MainActor
+    func show(file: File) {
+        switch file.source {
+        case let .localFile(results):
+            Task { @MainActor [weak self] in
+                if let data = try? await results?.itemProvider.getData().data {
+                    self?.fileModel = .init(type: .data(data: data, name: file.name, mimeType: file.mimeType))
+                }
+            }
+        case let .url(url, mimeType):
+            fileModel = .init(type: .url(url: url, name: file.name, mimeType: mimeType))
+        case let .data(data):
+            fileModel = .init(type: .data(data: data, name: file.name, mimeType: file.mimeType))
+        }
+    }
+}
+
+extension EnvironmentValues {
+    @Entry public var hFileGridAlignment: HorizontalAlignment = .trailing
+}
+
+extension View {
+    public func hFileGridAlignment(alignment: HorizontalAlignment) -> some View {
+        environment(\.hFileGridAlignment, alignment)
+    }
+}
+
+#Preview {
+    let files = FetchClaimsClientDemo.demoFiles
+    return ScrollView {
+        VStack(alignment: .leading, spacing: .padding32) {
+            FilesGridView(vm: .init(files: [files[0]], options: [.delete]))
+            FilesGridView(vm: .init(files: [files[0], files[1]], options: [.delete]))
+            FilesGridView(vm: .init(files: [files[0], files[1], files[2]], options: [.delete]))
+            FilesGridView(vm: .init(files: [files[0], files[1], files[2], files[3]], options: [.delete]))
+            FilesGridView(vm: .init(files: [files[0], files[1], files[2], files[3], files[4]], options: [.delete]))
+        }
+    }
+}
