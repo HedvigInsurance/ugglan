@@ -6,8 +6,6 @@ import hCoreUI
 /// with the title and description next to it
 struct StoryContentView: View {
     let vm: StoriesScreenViewModel
-    /// The form's visible height, so the portrait layout can keep the title and description on screen
-    let formHeight: CGFloat
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
@@ -23,10 +21,9 @@ struct StoryContentView: View {
                     }
                 }
             } else {
-                StoryPortraitLayout(availableHeight: portraitAvailableHeight, spacing: .padding16) {
+                VStack(alignment: .leading, spacing: .padding16) {
                     StoryMediaView(vm: vm)
-                        .padding(.horizontal, StoryConstants.portraitHorizontalPadding)
-                        .layoutValue(key: StoryMediaRole.self, value: true)
+                        .padding(.horizontal, .padding16)
                     texts
                         .withSectionPadding()
                         // The section's own padding is turned off above, so it is only skipped for the media
@@ -35,11 +32,6 @@ struct StoryContentView: View {
             }
         }
         .frame(maxWidth: .infinity)
-    }
-
-    /// What the form leaves for the content once the button attached below is taken
-    private var portraitAvailableHeight: CGFloat {
-        formHeight - vm.bottomAttachedHeight - StoryConstants.formBottomPadding
     }
 
     /// Title directly followed by the description, with no spacing between the two

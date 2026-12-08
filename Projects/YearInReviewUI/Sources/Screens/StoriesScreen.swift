@@ -16,7 +16,7 @@ public struct StoriesScreen: View {
         GeometryReader { proxy in
             hForm {
                 hSection {
-                    StoryContentView(vm: vm, formHeight: proxy.size.height)
+                    StoryContentView(vm: vm)
                         .id(vm.currentIndex)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                         .contentShape(Rectangle())
@@ -31,15 +31,11 @@ public struct StoriesScreen: View {
                         StoryButtonsView(vm: vm)
                             .id(vm.currentIndex)
                     }
-                    // Measured together with the button, so the content above leaves room for it too
                     .padding(.top, .padding16)
-                    .onGeometryChange(for: CGFloat.self, of: \.size.height) { height in
-                        vm.bottomAttachedHeight = height
-                    }
                 }
             }
             .sectionContainerStyle(.transparent)
-            .hFormContentPosition(.top)
+            .hFormContentPosition(.center)
             // Simultaneous so the touch is not held back until the hForm scroll view's pan gesture fails,
             // which would only deliver it on finger up and make pausing on hold impossible
             .simultaneousGesture(touchGesture(midX: proxy.frame(in: .global).midX))

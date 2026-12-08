@@ -28,9 +28,8 @@ struct StoryMediaView: View {
     }
 }
 
-/// Sizes a story's media to fit the proposed size, capped by `maxSize`, keeping its aspect ratio: it takes the
-/// whole width and the height that needs, and is scaled down when the texts leave it less height. Until its aspect
-/// ratio is known it takes the whole width as a square
+/// Sizes a story's media to the proposed width, capped by `maxSize`, keeping its aspect ratio: it takes the whole
+/// width and the height that needs. Until its aspect ratio is known it takes the whole width as a square
 private struct StoryMediaLayout: Layout {
     let maxSize: CGSize
     /// Width divided by height of the media, once it has loaded
@@ -76,7 +75,7 @@ private struct StoryMediaContent: View {
                     case let .gif(url):
                         KFAnimatedImage(url)
                             .configure { [gifPlayback] imageView in
-                                imageView.contentMode = .scaleAspectFit
+                                imageView.contentMode = .scaleAspectFill
                                 imageView.clipsToBounds = true
                                 gifPlayback.imageView = imageView
                             }
@@ -96,7 +95,7 @@ private struct StoryMediaContent: View {
                             }
                             .targetCache(ImageCache.default)
                             .resizable()
-                            .aspectRatio(contentMode: .fit)
+                            .aspectRatio(contentMode: .fill)
                     case let .video(url):
                         StoryVideoPlayer(url: url, isPaused: isPaused) { size in
                             mediaSize = size

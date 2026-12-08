@@ -30,14 +30,8 @@ enum StoryConstants {
         static let stepDelay: TimeInterval = 0.05
     }
 
-    /// What `hForm` adds below its bottom-attached view, which the portrait content has to leave room for too
-    static let formBottomPadding: CGFloat = .padding16
-
-    /// The least the media keeps from the screen's sides in portrait, where it ignores the section padding
-    static let portraitHorizontalPadding: CGFloat = .padding16
-
     /// Upper bounds for a story's media, so it doesn't grow huge on larger screens. iPhone in portrait has none:
-    /// the media takes the full screen width inside `portraitHorizontalPadding`, and the height the texts leave over
+    /// the media takes the full screen width inside `.padding16` on each side
     enum MediaSize {
         /// iPad: kept to a readable size instead of stretching over the whole screen
         static let regularMaxWidth: CGFloat = 1000

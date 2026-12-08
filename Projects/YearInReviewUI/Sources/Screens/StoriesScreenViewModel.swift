@@ -24,8 +24,6 @@ class StoriesScreenViewModel {
     }
     /// Where the current story's action button is, in global coordinates; `.zero` when there is none
     @ObservationIgnored var actionButtonFrame: CGRect = .zero
-    /// Height of the view attached below the form content in portrait, which the content has to leave room for
-    var bottomAttachedHeight: CGFloat = 0
 
     @ObservationIgnored private var touchStartTime: Date?
 
