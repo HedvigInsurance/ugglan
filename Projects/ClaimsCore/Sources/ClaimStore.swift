@@ -1,7 +1,6 @@
 import AppStateContainer
 import Combine
 import Foundation
-import SwiftUI
 import hCore
 
 @MainActor
@@ -48,10 +47,7 @@ public final class ClaimsStore: AppStore {
 
     public func fetchActiveClaims() async {
         do {
-            let activeClaims = try await fetchClaimsClient.getActiveClaims()
-            withAnimation {
-                self.activeClaims = activeClaims
-            }
+            activeClaims = try await fetchClaimsClient.getActiveClaims()
         } catch {
         }
     }
@@ -69,16 +65,11 @@ public final class ClaimsStore: AppStore {
 
     public func fetchClaimInProgress() async {
         guard Dependencies.featureFlags().isResumeClaimEnabled else {
-            withAnimation {
-                claimInProgress = nil
-            }
+            claimInProgress = nil
             return
         }
         do {
-            let claimInProgress = try await fetchClaimsClient.getClaimInProgress()
-            withAnimation {
-                self.claimInProgress = claimInProgress
-            }
+            claimInProgress = try await fetchClaimsClient.getClaimInProgress()
         } catch {
         }
     }
@@ -87,9 +78,7 @@ public final class ClaimsStore: AppStore {
         guard let id = claimInProgress?.id else { return }
         do {
             try await fetchClaimsClient.deleteClaimInProgress(id: id)
-            withAnimation {
-                self.claimInProgress = nil
-            }
+            claimInProgress = nil
         } catch {
         }
     }

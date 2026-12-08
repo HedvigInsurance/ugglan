@@ -213,6 +213,8 @@ private struct HomeSheetContent: View {
             HomeCrossSellsSection(crossSells: crossSellStore.homeCrossSells)
             HomeAddonsSection(addonBanners: crossSellStore.addonBanners)
         }
+        // ClaimsStore is UI-free, so the claim cards animate in, out and between states from here.
+        .animation(.default, value: claimsStore.allActiveClaims)
         // Keeps the first card clear of the fade band while the sheet sits at rest. Once
         // scrolled, the band travels down through the content and this no longer compensates.
         .padding(.top, contentFadeHeight)

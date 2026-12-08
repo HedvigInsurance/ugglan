@@ -39,8 +39,8 @@ fetch/detail/upload client protocols, their service wrappers and the demo client
   `.serialized` because they register clients in `Dependencies.shared`.
 
 ## Gotchas
-- **`ClaimsStore` imports SwiftUI for `withAnimation`** around its assignments. That is the one SwiftUI use in a
-  Core module here; it was kept so the split changes no behaviour. Candidates for moving the animation to the
-  views that observe the store.
+- **`ClaimsStore` doesn't animate.** It used to wrap its claim assignments in `withAnimation`; Home's section stack
+  (`HomeSheetContent` in `ActiveHomeView.swift`) now animates on `allActiveClaims` instead. Animate new claim
+  surfaces in their view, not in the store.
 - **`asCrossSellInfo` uses `ClaimStatus.title`** (a localized string) as the tracked status, so renaming the
   copy changes analytics.
