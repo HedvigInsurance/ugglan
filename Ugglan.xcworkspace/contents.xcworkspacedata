@@ -51,7 +51,10 @@
          location = "group:ChatUI/ChatUI.xcodeproj">
       </FileRef>
       <FileRef
-         location = "group:Claims/Claims.xcodeproj">
+         location = "group:ClaimsCore/ClaimsCore.xcodeproj">
+      </FileRef>
+      <FileRef
+         location = "group:ClaimsUI/ClaimsUI.xcodeproj">
       </FileRef>
       <FileRef
          location = "group:Codegen/Codegen.xcodeproj">

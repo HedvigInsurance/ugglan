@@ -36,7 +36,7 @@ The SubmitClaimChat module implements the current chat-based claims submission f
 - **Extensions**: `Extensions/AccessibilityHelpers.swift`, `Extensions/View+layoutAvailability.swift`
 
 ## Dependencies
-- **Imports**: hCore, hCoreUI, Claims (via Project.swift)
+- **Imports**: hCore, hCoreUI, ClaimsCore, ClaimsUI (via Project.swift)
 - **Depended on by**: Home (imports SubmitClaimChat for `StartClaimInput`, `handleClaimFlow`, and `SubmitClaimChatInput`), App
 
 ## Navigation

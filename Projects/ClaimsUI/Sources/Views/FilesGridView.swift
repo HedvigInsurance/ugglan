@@ -1,3 +1,4 @@
+import ClaimsCore
 import Foundation
 import Kingfisher
 import SafariServices

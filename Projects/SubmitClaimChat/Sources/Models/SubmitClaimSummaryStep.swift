@@ -1,4 +1,4 @@
-import Claims
+import ClaimsUI
 import SwiftUI
 import hCore
 import hCoreUI

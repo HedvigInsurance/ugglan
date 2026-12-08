@@ -1,4 +1,5 @@
-import Claims
+import ClaimsCore
+import ClaimsUI
 import InsuranceEvidence
 import Market
 import SwiftUI

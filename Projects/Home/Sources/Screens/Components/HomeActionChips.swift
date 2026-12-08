@@ -1,5 +1,5 @@
 import AppStateContainer
-import Claims
+import ClaimsCore
 import SwiftUI
 @_spi(Advanced) import SwiftUIIntrospect
 import hCore

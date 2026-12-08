@@ -1,6 +1,6 @@
 import hCore
 
-@testable import Claims
+@testable import ClaimsCore
 
 @MainActor
 struct MockData {
@@ -107,7 +107,7 @@ class MockFetchClaimsService: hFetchClaimsClient {
         return data
     }
 
-    func getHistoryClaims() async throws -> [Claims.ClaimModel] {
+    func getHistoryClaims() async throws -> [ClaimsCore.ClaimModel] {
         events.append(.getHistory)
         let data = try await fetchHistory()
         return data

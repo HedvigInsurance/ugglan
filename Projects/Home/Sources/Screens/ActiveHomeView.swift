@@ -1,5 +1,6 @@
 import AppStateContainer
-import Claims
+import ClaimsCore
+import ClaimsUI
 import ContractsCore
 import CrossSellCore
 import PaymentCore

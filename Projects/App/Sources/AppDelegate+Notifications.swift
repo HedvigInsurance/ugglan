@@ -1,7 +1,7 @@
 import Apollo
 import AppStateContainer
 import ChatUI
-import Claims
+import ClaimsUI
 import CoreDependencies
 import Environment
 import Foundation

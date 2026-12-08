@@ -2,8 +2,8 @@ import ProjectDescription
 import ProjectDescriptionHelpers
 
 let project = Project.framework(
-    name: "Claims",
+    name: "ClaimsCore",
     targets: Set([.framework, .tests]),
-    projects: ["hCore", "hCoreUI", "ChatCore", "CrossSellCore"],
+    projects: ["hCore", "ChatCore", "CrossSellCore"],
     sdks: []
 )

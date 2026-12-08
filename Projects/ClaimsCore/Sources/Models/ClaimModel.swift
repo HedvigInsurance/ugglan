@@ -3,7 +3,6 @@ import ChatCore
 import CrossSellCore
 import Foundation
 import hCore
-import hCoreUI
 
 @Loggable
 public struct ClaimModel: Codable, Equatable, Identifiable, Hashable, Sendable {
@@ -113,7 +112,7 @@ public struct ClaimModel: Codable, Equatable, Identifiable, Hashable, Sendable {
         case closed
         case reopened
 
-        var title: String {
+        public var title: String {
             switch self {
             case .submitted:
                 return L10n.Claim.StatusBar.submitted
@@ -127,14 +126,6 @@ public struct ClaimModel: Codable, Equatable, Identifiable, Hashable, Sendable {
                 return L10n.Home.ClaimCard.Pill.reopened
             }
         }
-
-        var pillColor: PillColor {
-            switch self {
-            case .closed: .grey
-            case .reopened: .amber
-            default: .grey
-            }
-        }
     }
 
     public enum ClaimOutcome: Codable, CaseIterable, Sendable {
@@ -143,7 +134,7 @@ public struct ClaimModel: Codable, Equatable, Identifiable, Hashable, Sendable {
         case notCovered
         case unresponsive
 
-        var text: String {
+        public var text: String {
             switch self {
             case .paid:
                 return L10n.Claim.Decision.paid
@@ -163,19 +154,13 @@ public struct ClaimModel: Codable, Equatable, Identifiable, Hashable, Sendable {
             displayTitle
         }
 
-        let displayTitle: String
-        @Masked let displayValue: String
+        public let displayTitle: String
+        @Masked public let displayValue: String
 
         public init(displayTitle: String, displayValue: String) {
             self.displayTitle = displayTitle
             self.displayValue = displayValue
         }
-    }
-}
-
-extension ClaimModel: TrackingViewNameProtocol {
-    public var nameForTracking: String {
-        .init(describing: ClaimDetailView.self)
     }
 }
 

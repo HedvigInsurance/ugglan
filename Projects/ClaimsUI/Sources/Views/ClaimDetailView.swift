@@ -1,5 +1,6 @@
 import AppStateContainer
 import ChatCore
+import ClaimsCore
 import Combine
 import Kingfisher
 import Photos

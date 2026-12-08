@@ -1,4 +1,5 @@
 import AppStateContainer
+import ClaimsCore
 import SwiftUI
 import hCore
 import hCoreUI

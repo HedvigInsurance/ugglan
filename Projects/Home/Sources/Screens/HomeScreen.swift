@@ -1,6 +1,6 @@
 import AppStateContainer
 import ChatUI
-import Claims
+import ClaimsCore
 import Combine
 import ContractsCore
 import CrossSellCore

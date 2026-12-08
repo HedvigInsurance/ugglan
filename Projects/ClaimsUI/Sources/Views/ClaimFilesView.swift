@@ -1,3 +1,4 @@
+import ClaimsCore
 import Photos
 import SwiftUI
 import hCore

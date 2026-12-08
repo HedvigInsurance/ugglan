@@ -53,7 +53,7 @@ public enum ClaimDetailsType {
     case conversation(claimId: String)
     case partnerClaim(id: String)
 
-    var claimId: String {
+    public var claimId: String {
         switch self {
         case let .claim(id):
             return id
@@ -64,7 +64,7 @@ public enum ClaimDetailsType {
         }
     }
 
-    var isPartnerClaim: Bool {
+    public var isPartnerClaim: Bool {
         if case .partnerClaim = self { return true }
         return false
     }
