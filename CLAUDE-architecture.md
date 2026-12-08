@@ -114,7 +114,7 @@ Reading a store from a SwiftUI view: `@AppObservedObject var store: SomeStore` (
 
 Reading a store from a ViewModel or non-View context: `@AppState private var store: SomeStore` (non-observing accessor) or `let store: SomeStore = globalAppStateContainer.get()`.
 
-Persistence is opt-in via `@PersistableStore`: the macro synthesises a `Snapshot` type from non-`@Transient` stored properties and writes a debounced JSON blob to Application Support. Call `globalAppStateContainer.clearPersistence()` to wipe (e.g. on logout) and `globalAppStateContainer.reset()` to drop in-memory store instances.
+Persistence is opt-in via `@PersistableStore`: the macro synthesises a `Snapshot` type from non-`@Transient` stored properties and writes a debounced JSON blob to Application Support. Each snapshot property is decoded on its own: when a persisted value no longer decodes (a model gained a required field, a case was renamed), that property falls back to the store's default and the rest of the snapshot is still restored, so no custom `init(from:)` is needed on persisted models. Call `globalAppStateContainer.clearPersistence()` to wipe (e.g. on logout) and `globalAppStateContainer.reset()` to drop in-memory store instances.
 
 ## Navigation
 

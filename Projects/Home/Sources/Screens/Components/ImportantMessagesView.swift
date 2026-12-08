@@ -12,7 +12,7 @@ struct ImportantMessageView: View {
     var body: some View {
         if importantMessage.message != "" {
             if let linkInfo = importantMessage.linkInfo {
-                InfoCard(text: importantMessage.message, type: .attention)
+                InfoCard(text: importantMessage.message, type: importantMessage.severity.notificationType)
                     .buttons(
                         [
                             .init(
@@ -34,7 +34,7 @@ struct ImportantMessageView: View {
                         SafariView(url: $urlLink)
                     }
             } else {
-                InfoCard(text: importantMessage.message, type: .attention)
+                InfoCard(text: importantMessage.message, type: importantMessage.severity.notificationType)
                     .buttons(
                         [
                             .init(
@@ -46,6 +46,16 @@ struct ImportantMessageView: View {
                         ]
                     )
             }
+        }
+    }
+}
+
+extension ImportantMessageSeverity {
+    fileprivate var notificationType: NotificationType {
+        switch self {
+        case .info: .info
+        case .warning: .attention
+        case .error: .error
         }
     }
 }

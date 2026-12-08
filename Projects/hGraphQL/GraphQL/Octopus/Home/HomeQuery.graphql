@@ -13,6 +13,7 @@ query Home {
     importantMessages {
       id
       message
+      severity
       linkInfo {
         buttonText
         url
