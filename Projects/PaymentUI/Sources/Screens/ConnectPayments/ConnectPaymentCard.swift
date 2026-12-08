@@ -48,16 +48,18 @@ public struct ConnectPaymentCardView: View {
     Dependencies.shared.add(module: Module { () -> hPaymentClient in hPaymentClientDemo() })
 
     let store: PaymentStore = globalAppStateContainer.get()
-    store.paymentStatusData = .init(
-        status: .needsSetup,
-        chargingDay: nil,
-        defaultPayinMethod: nil,
-        payinMethods: [],
-        defaultPayoutMethod: nil,
-        payoutMethods: [],
-        availableMethods: [],
-        missingConnection: .payin,
-        layout: .other
+    store.setPaymentStatusData(
+        .init(
+            status: .needsSetup,
+            chargingDay: nil,
+            defaultPayinMethod: nil,
+            payinMethods: [],
+            defaultPayoutMethod: nil,
+            payoutMethods: [],
+            availableMethods: [],
+            missingConnection: .payin,
+            layout: .other
+        )
     )
 
     return ConnectPaymentCardView(onConnectPayment: {})

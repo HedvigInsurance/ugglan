@@ -166,7 +166,7 @@ xcodebuild build-for-testing -workspace Ugglan.xcworkspace -scheme Ugglan-Worksp
 ```
 
 Modules have no schemes of their own; to build one module's tests add `-only-testing:<Module>Tests`
-(e.g. `-only-testing:PaymentTests`).
+(e.g. `-only-testing:PaymentCoreTests`).
 
 ---
 

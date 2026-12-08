@@ -90,20 +90,22 @@ extension View {
     PayoutChangeMethodScreen()
         .onAppear {
             let store: PaymentStore = globalAppStateContainer.get()
-            store.paymentStatusData = .init(
-                status: .active,
-                chargingDay: nil,
-                defaultPayinMethod: nil,
-                payinMethods: [],
-                defaultPayoutMethod: nil,
-                payoutMethods: [],
-                availableMethods: [
-                    .init(provider: .nordea, supportsPayin: false, supportsPayout: true),
-                    .init(provider: .swish, supportsPayin: false, supportsPayout: true),
-                    .init(provider: .trustly, supportsPayin: true, supportsPayout: true),
-                ],
-                missingConnection: .payout,
-                layout: .other
+            store.setPaymentStatusData(
+                .init(
+                    status: .active,
+                    chargingDay: nil,
+                    defaultPayinMethod: nil,
+                    payinMethods: [],
+                    defaultPayoutMethod: nil,
+                    payoutMethods: [],
+                    availableMethods: [
+                        .init(provider: .nordea, supportsPayin: false, supportsPayout: true),
+                        .init(provider: .swish, supportsPayin: false, supportsPayout: true),
+                        .init(provider: .trustly, supportsPayin: true, supportsPayout: true),
+                    ],
+                    missingConnection: .payout,
+                    layout: .other
+                )
             )
         }
 }

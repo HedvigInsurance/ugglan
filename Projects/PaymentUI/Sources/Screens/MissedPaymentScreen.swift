@@ -274,16 +274,18 @@ class PaymentOverdueScreenViewModel {
     )
 
     let store: PaymentStore = globalAppStateContainer.get()
-    store.paymentStatusData = .init(
-        status: .terminatingDueToMissedPayments(date: "22. maj 2026."),
-        chargingDay: 27,
-        defaultPayinMethod: nil,
-        payinMethods: [],
-        defaultPayoutMethod: nil,
-        payoutMethods: [],
-        availableMethods: [],
-        missingConnection: nil,
-        layout: .other
+    store.setPaymentStatusData(
+        .init(
+            status: .terminatingDueToMissedPayments(date: "22. maj 2026."),
+            chargingDay: 27,
+            defaultPayinMethod: nil,
+            payinMethods: [],
+            defaultPayoutMethod: nil,
+            payoutMethods: [],
+            availableMethods: [],
+            missingConnection: nil,
+            layout: .other
+        )
     )
     return MissedPaymentScreen(
         missedPaymentdata: .init(

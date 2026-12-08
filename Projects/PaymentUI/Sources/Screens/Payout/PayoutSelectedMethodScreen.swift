@@ -163,50 +163,52 @@ extension PaymentStatusData {
         .environment(NavigationRouter())
         .onAppear {
             let store: PaymentStore = globalAppStateContainer.get()
-            store.paymentStatusData = .init(
-                status: .active,
-                chargingDay: nil,
-                defaultPayinMethod: .init(
+            store.setPaymentStatusData(
+                .init(
                     status: .active,
-                    isDefault: true,
-                    method: .nordea(bankAccount: .init(account: "3300-920123132", bank: "Nordea"))
-                ),
-                payinMethods: [
-                    .init(
+                    chargingDay: nil,
+                    defaultPayinMethod: .init(
                         status: .active,
                         isDefault: true,
                         method: .nordea(bankAccount: .init(account: "3300-920123132", bank: "Nordea"))
-                    )
-                ],
-                defaultPayoutMethod: .init(
-                    status: .active,
-                    isDefault: true,
-                    method: .nordea(
-                        bankAccount: .init(
-                            account: "3300-920123132",
-                            bank: "Nordea LONG NAME LONG LONG LONG LONG l"
+                    ),
+                    payinMethods: [
+                        .init(
+                            status: .active,
+                            isDefault: true,
+                            method: .nordea(bankAccount: .init(account: "3300-920123132", bank: "Nordea"))
                         )
-                    )
-                ),
-                payoutMethods: [
-                    .init(
+                    ],
+                    defaultPayoutMethod: .init(
                         status: .active,
                         isDefault: true,
-                        method: .nordea(bankAccount: .init(account: "3300-920123132", bank: "Nordea"))
+                        method: .nordea(
+                            bankAccount: .init(
+                                account: "3300-920123132",
+                                bank: "Nordea LONG NAME LONG LONG LONG LONG l"
+                            )
+                        )
                     ),
-                    .init(
-                        status: .active,
-                        isDefault: false,
-                        method: .swish(phoneNumber: "0701231231")
-                    ),
-                ],
-                availableMethods: [
-                    .init(provider: .nordea, supportsPayin: false, supportsPayout: true),
-                    .init(provider: .swish, supportsPayin: false, supportsPayout: true),
-                    .init(provider: .trustly, supportsPayin: true, supportsPayout: true),
-                ],
-                missingConnection: .payout,
-                layout: .other
+                    payoutMethods: [
+                        .init(
+                            status: .active,
+                            isDefault: true,
+                            method: .nordea(bankAccount: .init(account: "3300-920123132", bank: "Nordea"))
+                        ),
+                        .init(
+                            status: .active,
+                            isDefault: false,
+                            method: .swish(phoneNumber: "0701231231")
+                        ),
+                    ],
+                    availableMethods: [
+                        .init(provider: .nordea, supportsPayin: false, supportsPayout: true),
+                        .init(provider: .swish, supportsPayin: false, supportsPayout: true),
+                        .init(provider: .trustly, supportsPayin: true, supportsPayout: true),
+                    ],
+                    missingConnection: .payout,
+                    layout: .other
+                )
             )
         }
 }
@@ -221,40 +223,42 @@ extension PaymentStatusData {
         .environment(NavigationRouter())
         .onAppear {
             let store: PaymentStore = globalAppStateContainer.get()
-            store.paymentStatusData = .init(
-                status: .active,
-                chargingDay: nil,
-                defaultPayinMethod: .init(
+            store.setPaymentStatusData(
+                .init(
                     status: .active,
-                    isDefault: true,
-                    method: .invoice(delivery: .kivra)
-                ),
-                payinMethods: [
-                    .init(
+                    chargingDay: nil,
+                    defaultPayinMethod: .init(
                         status: .active,
                         isDefault: true,
                         method: .invoice(delivery: .kivra)
-                    )
-                ],
-                defaultPayoutMethod: .init(
-                    status: .active,
-                    isDefault: true,
-                    method: .trustly(bankAccount: .init(account: "2343242324", bank: "LONG bANK NAME THAT IS LONG"))
-                ),
-                payoutMethods: [
-                    .init(
+                    ),
+                    payinMethods: [
+                        .init(
+                            status: .active,
+                            isDefault: true,
+                            method: .invoice(delivery: .kivra)
+                        )
+                    ],
+                    defaultPayoutMethod: .init(
                         status: .active,
                         isDefault: true,
-                        method: .trustly(bankAccount: .init(account: "3300-920123132", bank: "Nordea"))
-                    )
-                ],
-                availableMethods: [
-                    .init(provider: .nordea, supportsPayin: false, supportsPayout: true),
-                    .init(provider: .swish, supportsPayin: false, supportsPayout: true),
-                    .init(provider: .trustly, supportsPayin: true, supportsPayout: true),
-                ],
-                missingConnection: nil,
-                layout: .other
+                        method: .trustly(bankAccount: .init(account: "2343242324", bank: "LONG bANK NAME THAT IS LONG"))
+                    ),
+                    payoutMethods: [
+                        .init(
+                            status: .active,
+                            isDefault: true,
+                            method: .trustly(bankAccount: .init(account: "3300-920123132", bank: "Nordea"))
+                        )
+                    ],
+                    availableMethods: [
+                        .init(provider: .nordea, supportsPayin: false, supportsPayout: true),
+                        .init(provider: .swish, supportsPayin: false, supportsPayout: true),
+                        .init(provider: .trustly, supportsPayin: true, supportsPayout: true),
+                    ],
+                    missingConnection: nil,
+                    layout: .other
+                )
             )
         }
 }

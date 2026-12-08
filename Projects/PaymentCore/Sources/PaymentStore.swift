@@ -13,7 +13,7 @@ public final class PaymentStore: AppStore {
     public internal(set) var paymentData: PaymentData?
     public internal(set) var paymentDataFetchedAt: Date?
     public internal(set) var ongoingPaymentData: [PaymentData] = []
-    public var paymentStatusData: PaymentStatusData?
+    public internal(set) var paymentStatusData: PaymentStatusData?
     public internal(set) var showsRetryChargeNotice: Bool = false
     public internal(set) var showsPaymentBadge: Bool = false
     public internal(set) var paymentHistory: [PaymentHistoryListData] = []
@@ -196,5 +196,10 @@ public final class PaymentStore: AppStore {
 
     public func setMissedPaymentData(_ data: MissedPaymentData?) {
         missedPaymentData = data
+    }
+
+    /// Seeds the status directly, for previews that render a payment state without fetching it.
+    public func setPaymentStatusData(_ data: PaymentStatusData?) {
+        paymentStatusData = data
     }
 }

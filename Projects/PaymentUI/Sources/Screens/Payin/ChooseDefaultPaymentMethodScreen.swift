@@ -81,36 +81,38 @@ extension PaymentDirection {
 
 #Preview {
     let store: PaymentStore = globalAppStateContainer.get()
-    store.paymentStatusData = .init(
-        status: .active,
-        chargingDay: 27,
-        defaultPayinMethod: .init(
+    store.setPaymentStatusData(
+        .init(
             status: .active,
-            isDefault: true,
-            method: .trustly(bankAccount: .init(account: "account", bank: "bank"))
-        ),
-        payinMethods: [
-            .init(
+            chargingDay: 27,
+            defaultPayinMethod: .init(
                 status: .active,
                 isDefault: true,
                 method: .trustly(bankAccount: .init(account: "account", bank: "bank"))
             ),
-            .init(
-                status: .active,
-                isDefault: false,
-                method: .swish(phoneNumber: "0701231231")
-            ),
-            .init(
-                status: .pending,
-                isDefault: false,
-                method: .invoice(delivery: .kivra)
-            ),
-        ],
-        defaultPayoutMethod: nil,
-        payoutMethods: [],
-        availableMethods: [],
-        missingConnection: nil,
-        layout: .other
+            payinMethods: [
+                .init(
+                    status: .active,
+                    isDefault: true,
+                    method: .trustly(bankAccount: .init(account: "account", bank: "bank"))
+                ),
+                .init(
+                    status: .active,
+                    isDefault: false,
+                    method: .swish(phoneNumber: "0701231231")
+                ),
+                .init(
+                    status: .pending,
+                    isDefault: false,
+                    method: .invoice(delivery: .kivra)
+                ),
+            ],
+            defaultPayoutMethod: nil,
+            payoutMethods: [],
+            availableMethods: [],
+            missingConnection: nil,
+            layout: .other
+        )
     )
     Localization.Locale.currentLocale.send(.en_SE)
     Dependencies.shared.add(module: Module { () -> DateService in DateService() })

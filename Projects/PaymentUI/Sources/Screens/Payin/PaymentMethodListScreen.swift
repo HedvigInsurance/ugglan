@@ -77,31 +77,33 @@ struct PaymentMethodListScreen: View {
 
 #Preview {
     let store: PaymentStore = globalAppStateContainer.get()
-    store.paymentStatusData = .init(
-        status: .active,
-        chargingDay: 27,
-        defaultPayinMethod: .init(
+    store.setPaymentStatusData(
+        .init(
             status: .active,
-            isDefault: true,
-            method: .trustly(bankAccount: .init(account: "account", bank: "bank"))
-        ),
-        payinMethods: [
-            .init(
+            chargingDay: 27,
+            defaultPayinMethod: .init(
                 status: .active,
                 isDefault: true,
                 method: .trustly(bankAccount: .init(account: "account", bank: "bank"))
             ),
-            .init(
-                status: .active,
-                isDefault: false,
-                method: .swish(phoneNumber: "0701231231")
-            ),
-        ],
-        defaultPayoutMethod: nil,
-        payoutMethods: [],
-        availableMethods: [],
-        missingConnection: nil,
-        layout: .other
+            payinMethods: [
+                .init(
+                    status: .active,
+                    isDefault: true,
+                    method: .trustly(bankAccount: .init(account: "account", bank: "bank"))
+                ),
+                .init(
+                    status: .active,
+                    isDefault: false,
+                    method: .swish(phoneNumber: "0701231231")
+                ),
+            ],
+            defaultPayoutMethod: nil,
+            payoutMethods: [],
+            availableMethods: [],
+            missingConnection: nil,
+            layout: .other
+        )
     )
     Localization.Locale.currentLocale.send(.en_SE)
     Dependencies.shared.add(module: Module { () -> DateService in DateService() })
@@ -109,31 +111,33 @@ struct PaymentMethodListScreen: View {
         .environment(PaymentsNavigationViewModel())
         .task {
             await delay(3)
-            store.paymentStatusData = .init(
-                status: .active,
-                chargingDay: 27,
-                defaultPayinMethod: .init(
+            store.setPaymentStatusData(
+                .init(
                     status: .active,
-                    isDefault: true,
-                    method: .swish(phoneNumber: "0701231231")
-                ),
-                payinMethods: [
-                    .init(
-                        status: .active,
-                        isDefault: false,
-                        method: .trustly(bankAccount: .init(account: "account", bank: "bank"))
-                    ),
-                    .init(
+                    chargingDay: 27,
+                    defaultPayinMethod: .init(
                         status: .active,
                         isDefault: true,
                         method: .swish(phoneNumber: "0701231231")
                     ),
-                ],
-                defaultPayoutMethod: nil,
-                payoutMethods: [],
-                availableMethods: [],
-                missingConnection: nil,
-                layout: .other
+                    payinMethods: [
+                        .init(
+                            status: .active,
+                            isDefault: false,
+                            method: .trustly(bankAccount: .init(account: "account", bank: "bank"))
+                        ),
+                        .init(
+                            status: .active,
+                            isDefault: true,
+                            method: .swish(phoneNumber: "0701231231")
+                        ),
+                    ],
+                    defaultPayoutMethod: nil,
+                    payoutMethods: [],
+                    availableMethods: [],
+                    missingConnection: nil,
+                    layout: .other
+                )
             )
         }
 }

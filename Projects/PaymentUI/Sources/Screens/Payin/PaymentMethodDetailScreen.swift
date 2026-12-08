@@ -113,26 +113,28 @@ struct PaymentMethodDetailScreen: View {
 fileprivate struct PreviewData {
     func getStoreAndInitiateDependancies(for method: PaymentMethod) -> PaymentStore {
         let store: PaymentStore = globalAppStateContainer.get()
-        store.paymentStatusData = .init(
-            status: .active,
-            chargingDay: 27,
-            defaultPayinMethod: .init(
+        store.setPaymentStatusData(
+            .init(
                 status: .active,
-                isDefault: true,
-                method: method
-            ),
-            payinMethods: [
-                .init(
+                chargingDay: 27,
+                defaultPayinMethod: .init(
                     status: .active,
                     isDefault: true,
                     method: method
-                )
-            ],
-            defaultPayoutMethod: nil,
-            payoutMethods: [],
-            availableMethods: [],
-            missingConnection: nil,
-            layout: .other
+                ),
+                payinMethods: [
+                    .init(
+                        status: .active,
+                        isDefault: true,
+                        method: method
+                    )
+                ],
+                defaultPayoutMethod: nil,
+                payoutMethods: [],
+                availableMethods: [],
+                missingConnection: nil,
+                layout: .other
+            )
         )
         Localization.Locale.currentLocale.send(.en_SE)
         Dependencies.shared.add(module: Module { () -> DateService in DateService() })

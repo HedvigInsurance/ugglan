@@ -135,20 +135,22 @@ extension View {
 @MainActor
 private func setUpPreviewStore() {
     let store: PaymentStore = globalAppStateContainer.get()
-    store.paymentStatusData = .init(
-        status: .needsSetup,
-        chargingDay: 27,
-        defaultPayinMethod: nil,
-        payinMethods: [],
-        defaultPayoutMethod: nil,
-        payoutMethods: [],
-        availableMethods: [
-            .init(provider: .trustly, supportsPayin: true, supportsPayout: true),
-            .init(provider: .swish, supportsPayin: true, supportsPayout: true),
-            .init(provider: .invoice, supportsPayin: true, supportsPayout: false),
-        ],
-        missingConnection: .payin,
-        layout: .other
+    store.setPaymentStatusData(
+        .init(
+            status: .needsSetup,
+            chargingDay: 27,
+            defaultPayinMethod: nil,
+            payinMethods: [],
+            defaultPayoutMethod: nil,
+            payoutMethods: [],
+            availableMethods: [
+                .init(provider: .trustly, supportsPayin: true, supportsPayout: true),
+                .init(provider: .swish, supportsPayin: true, supportsPayout: true),
+                .init(provider: .invoice, supportsPayin: true, supportsPayout: false),
+            ],
+            missingConnection: .payin,
+            layout: .other
+        )
     )
     Localization.Locale.currentLocale.send(.en_SE)
     Dependencies.shared.add(module: Module { () -> DateService in DateService() })
