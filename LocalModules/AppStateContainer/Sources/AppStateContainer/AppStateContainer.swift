@@ -79,13 +79,17 @@ public final class AppStateContainer {
         observe(persistable)
     }
 
+    /// The store still holds its initial values here, so its current snapshot is the per-property fallback a
+    /// `@PersistableStore` decoder uses when one persisted value no longer decodes (see `decodePersisted`).
     private func restore<S: PersistableAppStore>(_ store: S) {
         let data =
             (try? Data(contentsOf: Self.url(for: S.self)))
             ?? (try? Data(contentsOf: Self.legacyURL(for: S.self)))
+        let decoder = JSONDecoder()
+        decoder.userInfo[.snapshotDefaults] = store.snapshot
         guard
             let data,
-            let snapshot = try? JSONDecoder().decode(S.Snapshot.self, from: data)
+            let snapshot = try? decoder.decode(S.Snapshot.self, from: data)
         else { return }
         store.apply(snapshot: snapshot)
     }
@@ -188,3 +192,32 @@ public macro PersistableStore() =
 @attached(peer)
 public macro Transient() =
     #externalMacro(module: "AppStateContainerMacros", type: "TransientMacro")
+
+extension CodingUserInfoKey {
+    /// A `Snapshot` with the values a store starts from. `AppStateContainer` sets it when restoring, and the
+    /// decoder `@PersistableStore` generates reads it to fall back per property instead of failing as a whole.
+    public static let snapshotDefaults = CodingUserInfoKey(rawValue: "AppStateContainer.snapshotDefaults")!
+}
+
+extension KeyedDecodingContainer {
+    /// Decodes one persisted property, keeping the rest of the snapshot usable when this one has gone stale.
+    ///
+    /// Model changes (a new non-optional field, a renamed case) would otherwise fail the whole snapshot and
+    /// reset every property of the store. An absent key for an optional property is `nil`, as synthesized
+    /// `Decodable` has it; any other failure returns `fallback` when there is one and rethrows otherwise, so
+    /// decoding without `.snapshotDefaults` stays strict.
+    public func decodePersisted<T: Decodable>(_ type: T.Type, forKey key: Key, fallback: T?) throws -> T {
+        do {
+            return try decode(type, forKey: key)
+        } catch {
+            if case DecodingError.keyNotFound = error,
+                let nilType = T.self as? any ExpressibleByNilLiteral.Type,
+                let value = nilType.init(nilLiteral: ()) as? T
+            {
+                return value
+            }
+            if let fallback { return fallback }
+            throw error
+        }
+    }
+}

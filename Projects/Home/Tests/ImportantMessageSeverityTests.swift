@@ -1,36 +1,59 @@
+import AppStateContainer
 import Foundation
 import Testing
 
 @testable import Home
 
-struct ImportantMessageSeverityTests {
-    @Test
-    func importantMessageEncodedWithoutSeverityDecodesAsWarning() throws {
-        let json = Data(#"{"id":"1","message":"m"}"#.utf8)
+extension HomeDependencySuite {
+    @MainActor
+    final class ImportantMessageSeverityTests {
+        init() {
+            globalAppStateContainer.clearPersistence()
+        }
 
-        let message = try JSONDecoder().decode(ImportantMessage.self, from: json)
+        /// A snapshot written before `severity` existed restores every other property; only the messages
+        /// fall back to the store's default and are fetched again.
+        @Test
+        func restoringSnapshotWithMessageMissingSeverityKeepsOtherPropertiesAndDropsMessages() throws {
+            let json = Data(
+                #"{"importantMessages":[{"id":"1","message":"m"}],"showChatNotification":true}"#.utf8
+            )
+            let store = HomeStore()
+            let decoder = JSONDecoder()
+            decoder.userInfo[.snapshotDefaults] = store.snapshot
 
-        #expect(message.id == "1")
-        #expect(message.message == "m")
-        #expect(message.linkInfo == nil)
-        #expect(message.severity == .warning)
-    }
+            store.apply(snapshot: try decoder.decode(HomeStore.Snapshot.self, from: json))
 
-    @Test
-    func importantMessageRoundTripsItsSeverity() throws {
-        let message = ImportantMessage(id: "1", message: "m", linkInfo: nil, severity: .error)
+            #expect(store.importantMessages.isEmpty)
+            #expect(store.showChatNotification)
+        }
 
-        let decoded = try JSONDecoder().decode(ImportantMessage.self, from: JSONEncoder().encode(message))
+        /// Without the store's defaults to fall back to, a stale message still fails the decode.
+        @Test
+        func decodingSnapshotWithMessageMissingSeverityWithoutDefaultsThrows() {
+            let json = Data(#"{"importantMessages":[{"id":"1","message":"m"}]}"#.utf8)
 
-        #expect(decoded == message)
-    }
+            #expect(throws: DecodingError.self) {
+                try JSONDecoder().decode(HomeStore.Snapshot.self, from: json)
+            }
+        }
 
-    @Test
-    func eachGraphQLSeverityMapsToItsCaseAnythingElseToWarning() {
-        #expect(ImportantMessageSeverity(graphQLValue: "INFO") == .info)
-        #expect(ImportantMessageSeverity(graphQLValue: "WARNING") == .warning)
-        #expect(ImportantMessageSeverity(graphQLValue: "ERROR") == .error)
-        #expect(ImportantMessageSeverity(graphQLValue: "CRITICAL") == .warning)
-        #expect(ImportantMessageSeverity(graphQLValue: "") == .warning)
+        @Test
+        func importantMessageRoundTripsItsSeverity() throws {
+            let message = ImportantMessage(id: "1", message: "m", linkInfo: nil, severity: .error)
+
+            let decoded = try JSONDecoder().decode(ImportantMessage.self, from: JSONEncoder().encode(message))
+
+            #expect(decoded == message)
+        }
+
+        @Test
+        func eachGraphQLSeverityMapsToItsCaseAnythingElseToWarning() {
+            #expect(ImportantMessageSeverity(graphQLValue: "INFO") == .info)
+            #expect(ImportantMessageSeverity(graphQLValue: "WARNING") == .warning)
+            #expect(ImportantMessageSeverity(graphQLValue: "ERROR") == .error)
+            #expect(ImportantMessageSeverity(graphQLValue: "CRITICAL") == .warning)
+            #expect(ImportantMessageSeverity(graphQLValue: "") == .warning)
+        }
     }
 }

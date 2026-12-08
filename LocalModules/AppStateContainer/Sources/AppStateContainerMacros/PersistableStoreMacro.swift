@@ -35,7 +35,40 @@ public struct PersistableStoreMacro: ExtensionMacro {
             .map { "        \($0.name) = snapshot.\($0.name)" }
             .joined(separator: "\n")
 
-        let snapshotBody = persisted.isEmpty ? "" : "\n\(snapshotFields)\n    "
+        // Defining `init(from:)` drops the implicit memberwise init, so spell it out.
+        let memberwiseParams =
+            persisted
+            .map { "\($0.name): \($0.type)" }
+            .joined(separator: ", ")
+        let memberwiseAssignments =
+            persisted
+            .map { "            self.\($0.name) = \($0.name)" }
+            .joined(separator: "\n")
+        // Each property decodes on its own and falls back to the restoring store's default when it has gone
+        // stale, so one changed model no longer discards the whole snapshot. See `decodePersisted`.
+        let decodeAssignments =
+            persisted
+            .map {
+                "            \($0.name) = try container.decodePersisted("
+                    + "\($0.type).self, forKey: .\($0.name), fallback: defaults.map(\\.\($0.name)))"
+            }
+            .joined(separator: "\n")
+        let snapshotInits =
+            persisted.isEmpty
+            ? ""
+            : """
+
+                    init(\(memberwiseParams)) {
+            \(memberwiseAssignments)
+                    }
+                    \(memberPrefix)init(from decoder: Decoder) throws {
+                        let defaults = decoder.userInfo[.snapshotDefaults] as? Snapshot
+                        let container = try decoder.container(keyedBy: CodingKeys.self)
+            \(decodeAssignments)
+                    }
+            """
+
+        let snapshotBody = persisted.isEmpty ? "" : "\n\(snapshotFields)\n\(snapshotInits)\n    "
         let snapshotInit = persisted.isEmpty ? "Snapshot()" : "Snapshot(\(initArgs))"
         let applyBody = persisted.isEmpty ? "" : "\n\(applyAssignments)\n    "
 

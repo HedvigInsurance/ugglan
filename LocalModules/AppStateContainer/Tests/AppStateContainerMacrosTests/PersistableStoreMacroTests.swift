@@ -24,7 +24,8 @@ private func recordMacroFailure(_ failure: TestFailureSpec) {
 }
 
 final class PersistableStoreMacroTests {
-    /// Every typed stored `var` is persisted except `@Transient` and `@Inject` ones.
+    /// Every typed stored `var` is persisted except `@Transient` and `@Inject` ones, and each one decodes on its
+    /// own so a stale value falls back to the store's default instead of discarding the whole snapshot.
     @Test
     func persistsAllStoredVarsExceptTransientAndInject() {
         assertMacroExpansion(
@@ -55,6 +56,17 @@ final class PersistableStoreMacroTests {
                     struct Snapshot: Codable, Sendable {
                         var published: Int
                         var plain: String
+
+                        init(published: Int, plain: String) {
+                            self.published = published
+                            self.plain = plain
+                        }
+                        init(from decoder: Decoder) throws {
+                            let defaults = decoder.userInfo[.snapshotDefaults] as? Snapshot
+                            let container = try decoder.container(keyedBy: CodingKeys.self)
+                            published = try container.decodePersisted(Int.self, forKey: .published, fallback: defaults.map(\\.published))
+                            plain = try container.decodePersisted(String.self, forKey: .plain, fallback: defaults.map(\\.plain))
+                        }
                     }
                     var snapshot: Snapshot {
                         Snapshot(published: published, plain: plain)
@@ -92,6 +104,15 @@ final class PersistableStoreMacroTests {
                 extension MyStore: PersistableAppStore {
                     struct Snapshot: Codable, Sendable {
                         var count: Int
+
+                        init(count: Int) {
+                            self.count = count
+                        }
+                        init(from decoder: Decoder) throws {
+                            let defaults = decoder.userInfo[.snapshotDefaults] as? Snapshot
+                            let container = try decoder.container(keyedBy: CodingKeys.self)
+                            count = try container.decodePersisted(Int.self, forKey: .count, fallback: defaults.map(\\.count))
+                        }
                     }
                     var snapshot: Snapshot {
                         Snapshot(count: count)

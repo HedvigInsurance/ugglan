@@ -13,15 +13,6 @@ public struct ImportantMessage: Codable, Equatable, Sendable {
         self.severity = severity
     }
 
-    /// A message persisted by an app version without severity has no `severity` key, so it decodes as `.warning`.
-    public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        id = try container.decode(String.self, forKey: .id)
-        message = try container.decode(String.self, forKey: .message)
-        linkInfo = try container.decodeIfPresent(LinkInfo.self, forKey: .linkInfo)
-        severity = try container.decodeIfPresent(ImportantMessageSeverity.self, forKey: .severity) ?? .warning
-    }
-
     public struct LinkInfo: Codable, Equatable, Sendable {
         let link: URL
         let text: String
