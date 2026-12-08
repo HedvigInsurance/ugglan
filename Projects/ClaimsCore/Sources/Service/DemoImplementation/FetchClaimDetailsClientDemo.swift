@@ -23,7 +23,8 @@ public class FetchClaimDetailsClientDemo: hFetchClaimDetailsClient {
         )
     }
 
-    public func getPartnerClaim(for _: String) async throws -> ClaimModel {
+    /// The partner claim served in demo mode, also used by ClaimsUI's partner-claim preview.
+    public static var partnerClaim: ClaimModel {
         .init(
             id: "partner-1",
             status: .beingHandled,
@@ -48,6 +49,10 @@ public class FetchClaimDetailsClientDemo: hFetchClaimDetailsClient {
             exposureDisplayName: "ABC 123",
             externalId: "EIR-2026-000123"
         )
+    }
+
+    public func getPartnerClaim(for _: String) async throws -> ClaimModel {
+        Self.partnerClaim
     }
 
     public func getFiles(for _: String) async throws -> [File] {

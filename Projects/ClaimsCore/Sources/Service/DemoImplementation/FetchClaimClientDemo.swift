@@ -4,22 +4,9 @@ import hCore
 public class FetchClaimsClientDemo: hFetchClaimsClient {
     public init() {}
 
-    public func getActiveClaims() async throws -> [ClaimModel] {
-        []
-    }
-
-    public func getHistoryClaims() async throws -> [ClaimModel] {
-        []
-    }
-
-    public func getClaimInProgress() async throws -> ClaimInProgressModel? {
-        nil
-    }
-
-    public func deleteClaimInProgress(id: String) async throws {}
-
-    public func getFiles() async throws -> [String: [File]] {
-        let fileArray: [File] = [
+    /// Sample files for demo mode and the file previews in ClaimsUI.
+    public static var demoFiles: [File] {
+        [
             .init(
                 id: "imageId1",
                 size: 22332,
@@ -59,10 +46,7 @@ public class FetchClaimsClientDemo: hFetchClaimsClient {
                 size: 52176,
                 mimeType: MimeType.PNG,
                 name: "test-image4",
-                source: .url(
-                    url: URL(string: "https://flif.info/example-images/fish.png")!,
-                    mimeType: .PNG
-                )
+                source: .url(url: URL(string: "https://flif.info/example-images/fish.png")!, mimeType: .PNG)
             ),
             .init(
                 id: "imageId5",
@@ -71,10 +55,27 @@ public class FetchClaimsClientDemo: hFetchClaimsClient {
                 name: "test-pdf long name it is possible to have it is long name .pdf",
                 source: .url(
                     url: URL(string: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf")!,
-                    mimeType: .PNG
+                    mimeType: .PDF
                 )
             ),
         ]
-        return ["id": fileArray]
+    }
+
+    public func getActiveClaims() async throws -> [ClaimModel] {
+        []
+    }
+
+    public func getHistoryClaims() async throws -> [ClaimModel] {
+        []
+    }
+
+    public func getClaimInProgress() async throws -> ClaimInProgressModel? {
+        nil
+    }
+
+    public func deleteClaimInProgress(id: String) async throws {}
+
+    public func getFiles() async throws -> [String: [File]] {
+        ["id": Self.demoFiles]
     }
 }
