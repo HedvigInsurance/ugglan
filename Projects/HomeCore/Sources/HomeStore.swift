@@ -41,7 +41,7 @@ public final class HomeStore: AppStore {
     public private(set) var importantMessages: [ImportantMessage] = []
     public private(set) var quickActions: [QuickAction] = []
     public private(set) var helpCenterFAQModel: HelpCenterFAQModel?
-    public var toolbarOptionTypes: [ToolbarOptionType] = []
+    public internal(set) var toolbarOptionTypes: [ToolbarOptionType] = []
     public private(set) var showChatNotification: Bool = false
     public private(set) var latestConversationTimeStamp: Date = Date()
     public private(set) var latestChatTimeStamp: Date = Date()

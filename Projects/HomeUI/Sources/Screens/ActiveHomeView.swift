@@ -132,7 +132,8 @@ struct ActiveHomeView: View {
         // Folded, the column is too short for more than one button, so the options share one
         // menu button rather than spilling into the system's overflow menu, which shows them empty.
         .setHomeNavigationBars(
-            with: isSystemToolbarOnSide ? $homeStore.toolbarOptionTypes : .constant([]),
+            // Read-only: the toolbar never writes the options back, and this body re-runs when they change.
+            with: .constant(isSystemToolbarOnSide ? homeStore.toolbarOptionTypes : []),
             action: toolbarAction,
             collapsesIntoMenu: verticalSizeClass == .compact
         )
