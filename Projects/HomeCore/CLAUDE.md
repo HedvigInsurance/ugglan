@@ -33,8 +33,9 @@ models' tracking names, `HomeQuickAction` and `homeQuickActions` live in HomeUI.
   are also compiled into HomeUITests through `sharedTestSources`.
 
 ## Gotchas
-- `HomeStore` snapshot decode is all-or-nothing: removing a persisted property or adding an `Optional` one is safe;
-  a new non-Optional property or a changed type wipes every member's restored `HomeStore`. `toolbarOptionTypes` is
-  persisted, which is why `ToolbarOptionType`'s declaration lives in hCore.
+- `HomeStore` snapshot properties decode one by one (see `CLAUDE-architecture.md`): a new non-Optional property, a
+  changed type, or a persisted model that gained a required field resets only that property to its default until
+  the next fetch, and the rest of the store is still restored. `toolbarOptionTypes` is persisted, which is why
+  `ToolbarOptionType`'s declaration lives in hCore.
 - Member state, important messages and quick actions come from one `Home` query; the single-purpose fetches send
   the same query and keep only their part.
