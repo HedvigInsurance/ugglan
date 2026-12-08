@@ -12,7 +12,7 @@ import HomeCore
 import HomeUI
 import InsuranceEvidence
 import Onboarding
-import Profile
+import ProfileUI
 import SwiftUI
 import TerminateContractsUI
 import TravelCertificateUI

@@ -18,7 +18,7 @@ import InsuranceEvidence
 import MoveFlowCore
 import Onboarding
 import PaymentCore
-import Profile
+import ProfileCore
 import SubmitClaimChat
 import TerminateContractsCore
 import TravelCertificateCore

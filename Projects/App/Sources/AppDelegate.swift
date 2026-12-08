@@ -8,7 +8,7 @@ import DatadogLogs
 import Forever
 import Foundation
 @preconcurrency import HedvigShared
-import Profile
+import ProfileCore
 import SwiftUI
 import UserNotifications
 import hCore

@@ -6,7 +6,7 @@ import CoreDependencies
 import Environment
 import Foundation
 import HomeUI
-import Profile
+import ProfileCore
 import SwiftUI
 @preconcurrency import UserNotifications
 import hCore

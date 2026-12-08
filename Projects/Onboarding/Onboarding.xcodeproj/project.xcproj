@@ -116,7 +116,15 @@
             "OnboardingTests/frameworks",
           ],
         }, {
-          "path": "<PRODUCTS>/Profile.framework",
+          "path": "<PRODUCTS>/ProfileCore.framework",
+          "type": "wrapper.framework",
+          "index": false,
+          "target-membership": [
+            "Onboarding/frameworks",
+            "OnboardingTests/frameworks",
+          ],
+        }, {
+          "path": "<PRODUCTS>/ProfileUI.framework",
           "type": "wrapper.framework",
           "index": false,
           "target-membership": [

@@ -13,7 +13,7 @@ and chat access, the file grid reused by the claim submission flow, and the clai
 
 ## Key Files
 - `Sources/Views/ClaimsCard.swift` — `ClaimsCard` (+ `ClaimsViewModel`): one card or a horizontal scroll of
-  `ClaimStatusCard`s, embedded by Home and Profile
+  `ClaimStatusCard`s, embedded by HomeUI and ProfileUI
 - `Sources/Views/ClaimStatusCard.swift` — card with type, date, `ClaimStatusBar`, outcome `ClaimPills` and a
   details button; `ClaimModel.previewData(...)` for previews
 - `Sources/Views/ClaimStatusBar.swift`, `ClaimSection.swift` — status segments and the multi-claim scroll wrapper
@@ -28,7 +28,7 @@ and chat access, the file grid reused by the claim submission flow, and the clai
 
 ## Dependencies
 - hCore, hCoreUI, ClaimsCore, ChatCore (via Project.swift). File-level: AppStateContainer, Kingfisher, Photos.
-- Depended on by: App (`ClaimDetailView` from navigation, deep links and push), HomeUI (`ClaimsCard`), Profile
+- Depended on by: App (`ClaimDetailView` from navigation, deep links and push), HomeUI (`ClaimsCard`), ProfileUI
   (`ClaimsCard`, `ClaimHistoryScreen`, `ClaimDetailView`), SubmitClaimChat (`FilesGridView`, `FileGridViewModel`,
   `FileUrlModel`)
 - No test target: the claims tests exercise the store and services and live in ClaimsCoreTests.

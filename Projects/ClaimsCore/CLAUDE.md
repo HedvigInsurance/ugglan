@@ -32,7 +32,7 @@ fetch/detail/upload client protocols, their service wrappers and the demo client
 
 ## Dependencies
 - hCore, ChatCore (`Conversation`), CrossSellCore (`CrossSellInfo`), AppStateContainer, AutomaticLog
-- Depended on by: ClaimsUI, HomeCore (`Deflection`), HomeUI (`ClaimsStore`), Profile (`ClaimsStore`, `ClaimModel`), SubmitClaimChat
+- Depended on by: ClaimsUI, HomeCore (`Deflection`), HomeUI (`ClaimsStore`), ProfileUI (`ClaimsStore`, `ClaimModel`), SubmitClaimChat
   (`ClaimModel`, `Deflection`), App (Octopus clients, DI, `ClaimsStore` / `FetchClaimDetailsService` in `LoggedInNavigation`)
 
 ## Tests

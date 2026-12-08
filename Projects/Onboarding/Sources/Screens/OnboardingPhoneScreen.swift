@@ -1,4 +1,4 @@
-import Profile
+import ProfileCore
 import SwiftUI
 import hCore
 import hCoreUI

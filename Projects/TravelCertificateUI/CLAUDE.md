@@ -18,7 +18,7 @@ SwiftUI flow built on `TravelCertificateCore`. Generates travel insurance certif
 
 ## Dependencies
 - Imports: hCore, hCoreUI, TravelCertificateCore, ContractsCore, EditStakeholdersCore, EditStakeholdersUI, AddonsCore (for `AddonSource`, `ChangeAddonInput`), AddonsUI (for `handleAddons`, `AddonCardView`), AppStateContainer
-- Depended on by: Profile, App
+- Depended on by: ProfileUI, App
 
 ## Navigation
 - `TravelCertificateNavigation`: Can operate with its own `RouterHost` or be embedded in an existing navigation stack (`useOwnNavigation` flag).

@@ -3,7 +3,7 @@ import AppStateContainer
 import AuthenticationCore
 import AuthenticationUI
 import Market
-import Profile
+import ProfileCore
 import SwiftUI
 import hCore
 import hCoreUI

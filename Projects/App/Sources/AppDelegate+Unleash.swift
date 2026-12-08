@@ -1,6 +1,6 @@
 import AppStateContainer
 import Foundation
-import Profile
+import ProfileCore
 import SwiftUI
 import hCore
 
