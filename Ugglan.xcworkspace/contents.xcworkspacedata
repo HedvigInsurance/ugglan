@@ -108,7 +108,10 @@
          location = "group:PaymentUI/PaymentUI.xcodeproj">
       </FileRef>
       <FileRef
-         location = "group:Profile/Profile.xcodeproj">
+         location = "group:ProfileCore/ProfileCore.xcodeproj">
+      </FileRef>
+      <FileRef
+         location = "group:ProfileUI/ProfileUI.xcodeproj">
       </FileRef>
       <FileRef
          location = "group:SubmitClaimChat/SubmitClaimChat.xcodeproj">

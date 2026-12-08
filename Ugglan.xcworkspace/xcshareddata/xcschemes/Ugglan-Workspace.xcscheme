@@ -802,10 +802,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "A1A9B9ADD24CE94AF2019CFC"
-               BuildableName = "Profile.framework"
-               BlueprintName = "Profile"
-               ReferencedContainer = "container:Projects/Profile/Profile.xcodeproj">
+               BlueprintIdentifier = "48F559FE6A25C42C89D76AF9"
+               BuildableName = "ProfileCore.framework"
+               BlueprintName = "ProfileCore"
+               ReferencedContainer = "container:Projects/ProfileCore/ProfileCore.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -816,10 +816,38 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "68EACFC189B2CF16BE7CDC81"
-               BuildableName = "ProfileTests.xctest"
-               BlueprintName = "ProfileTests"
-               ReferencedContainer = "container:Projects/Profile/Profile.xcodeproj">
+               BlueprintIdentifier = "ADBA78E8E97CE1C89329F141"
+               BuildableName = "ProfileCoreTests.xctest"
+               BlueprintName = "ProfileCoreTests"
+               ReferencedContainer = "container:Projects/ProfileCore/ProfileCore.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "D50A4CD6E7D28C3037282A7E"
+               BuildableName = "ProfileUI.framework"
+               BlueprintName = "ProfileUI"
+               ReferencedContainer = "container:Projects/ProfileUI/ProfileUI.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "0D4475E7DFCC76F22E332E3D"
+               BuildableName = "ProfileUITests.xctest"
+               BlueprintName = "ProfileUITests"
+               ReferencedContainer = "container:Projects/ProfileUI/ProfileUI.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -1317,10 +1345,21 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "68EACFC189B2CF16BE7CDC81"
-               BuildableName = "ProfileTests.xctest"
-               BlueprintName = "ProfileTests"
-               ReferencedContainer = "container:Projects/Profile/Profile.xcodeproj">
+               BlueprintIdentifier = "ADBA78E8E97CE1C89329F141"
+               BuildableName = "ProfileCoreTests.xctest"
+               BlueprintName = "ProfileCoreTests"
+               ReferencedContainer = "container:Projects/ProfileCore/ProfileCore.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "0D4475E7DFCC76F22E332E3D"
+               BuildableName = "ProfileUITests.xctest"
+               BlueprintName = "ProfileUITests"
+               ReferencedContainer = "container:Projects/ProfileUI/ProfileUI.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference

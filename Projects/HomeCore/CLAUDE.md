@@ -25,7 +25,7 @@ models' tracking names, `HomeQuickAction` and `homeQuickActions` live in HomeUI.
 
 ## Dependencies
 - hCore, ClaimsCore (`Deflection`), CrossSellCore (`CrossSellStore`), AppStateContainer, Environment
-- Depended on by: HomeUI, Profile (`HomeStore` in My info), App (Octopus clients, DI, `HomeStore` in navigation)
+- Depended on by: HomeUI, ProfileUI (`HomeStore` in My info), App (Octopus clients, DI, `HomeStore` in navigation)
 
 ## Tests
 - Store, model and tracker tests in `HomeDependencySuite` (`.serialized`). `MockData.swift`,

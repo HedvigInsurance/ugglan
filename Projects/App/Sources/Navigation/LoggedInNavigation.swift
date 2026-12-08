@@ -25,7 +25,8 @@ import MoveFlowCore
 import MoveFlowUI
 import PaymentCore
 import PaymentUI
-import Profile
+import ProfileCore
+import ProfileUI
 import SafariServices
 import SubmitClaimChat
 import SwiftUI

@@ -5,7 +5,7 @@ import Forever
 import Foundation
 import Onboarding
 import PaymentCore
-import Profile
+import ProfileCore
 import hCore
 
 @MainActor

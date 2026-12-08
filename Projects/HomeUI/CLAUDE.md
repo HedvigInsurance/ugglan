@@ -23,7 +23,7 @@ SwiftUI screens and navigation built on `HomeCore`. Home is the main dashboard o
 
 ## Dependencies
 - **Imports**: hCore, hCoreUI, HomeCore, TerminateContractsCore, TerminateContractsUI, PaymentCore, PaymentUI, Chat, ClaimsCore, ClaimsUI, SubmitClaimChat, CrossSellCore, CrossSellUI, EditStakeholdersCore, EditStakeholdersUI, ChangeTierCore, ChangeTierUI, ContractsCore, ContractsUI (via Project.swift).
-- **Depended on by**: Profile (`RenewalCardView`), App (`HomeScreen`, `HomeNavigationViewModel`, Help Center navigation)
+- **Depended on by**: ProfileUI (`RenewalCardView`), App (`HomeScreen`, `HomeNavigationViewModel`, Help Center navigation)
 - **Tests**: `Tests/` hold the view-model tests (`QuickActionsViewModel`, `PuppyGuideViewModel`, `HomeBottomScrollViewModel`, `homeQuickActions`); they compile HomeCore's `MockData`, `MockFeatureFlagsClient` and `MockPuppyGuideClient` through `sharedTestSources`.
 
 ## Navigation

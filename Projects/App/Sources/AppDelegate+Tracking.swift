@@ -7,7 +7,6 @@ import DatadogRUM
 import DatadogTrace
 import Environment
 import FirebaseCore
-import Profile
 import SwiftUI
 import hCore
 import hCoreUI

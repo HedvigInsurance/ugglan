@@ -15,7 +15,7 @@ Auth domain layer: protocols, the `AuthenticationService` wrapper, shared state 
 ## Consumers
 - `AuthenticationUI` (views + navigation built on top)
 - `App` (DI registration, Octopus impl, login flow)
-- `Profile` (uses `OTPState` for the legal/email contact screen)
+- `ProfileUI` (uses `OTPState` for the legal/email contact screen)
 
 ## Gotchas
 - `OTPState` is not `@MainActor`, unlike most VMs in the project. It's intentionally shared via `@Environment` across OTP screens.

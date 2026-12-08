@@ -4,7 +4,7 @@ import ContractsCore
 import Forever
 import HomeUI
 import Market
-import Profile
+import ProfileCore
 import SafariServices
 import SwiftUI
 import hCore

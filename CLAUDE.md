@@ -76,7 +76,8 @@ scripts/codegen.sh --update-schema  # Pull the latest dev GraphQL schema — com
 | Onboarding | Post-signup onboarding flow (welcome, connect payment, phone, theme, cross-sell, invite) |
 | PaymentCore | Payment models, `PaymentStore`, client protocol, service wrapper and demo client (UI-free) |
 | PaymentUI | Payments tab, pay-in/payout setup, payment details, history and overdue screens (built on PaymentCore) |
-| Profile | User profile, settings, app info |
+| ProfileCore | Member details, `ProfileStore`, client protocol, service wrapper and demo client (UI-free) |
+| ProfileUI | Profile tab, my info, settings, EuroBonus, certificates and account deletion (built on ProfileCore) |
 | SubmitClaimChat | Claims submission flow (current, chat-based) |
 | TerminateContractsCore | Termination models, client protocol, service wrapper and demo client (UI-free) |
 | TerminateContractsUI | SwiftUI contract cancellation flow, navigation and ViewModels (built on TerminateContractsCore) |
