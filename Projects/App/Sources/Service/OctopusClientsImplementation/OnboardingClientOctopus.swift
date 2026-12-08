@@ -4,8 +4,8 @@ import CrossSellCore
 import Forever
 import Foundation
 import Onboarding
-import Payment
-import Profile
+import PaymentCore
+import ProfileCore
 import hCore
 
 @MainActor

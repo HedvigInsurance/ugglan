@@ -1,6 +1,6 @@
+import ClaimsCore
 import Foundation
-import Home
-import SubmitClaimChat
+import HomeCore
 import hCore
 import hGraphQL
 
@@ -98,15 +98,15 @@ extension OctopusGraphQL.HomeQuery.Data.CurrentMember {
         )
     }
 
-    fileprivate var asImportantMessages: [Home.ImportantMessage] {
+    fileprivate var asImportantMessages: [HomeCore.ImportantMessage] {
         let messages = importantMessages.map { data in
-            let link: Home.ImportantMessage.LinkInfo? = {
+            let link: HomeCore.ImportantMessage.LinkInfo? = {
                 if let linkInfo = data.linkInfo, let url = URL(string: linkInfo.url) {
                     return .init(link: url, text: linkInfo.buttonText)
                 }
                 return nil
             }()
-            return Home.ImportantMessage(
+            return HomeCore.ImportantMessage(
                 id: data.id,
                 message: data.message,
                 linkInfo: link,

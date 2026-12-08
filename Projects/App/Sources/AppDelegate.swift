@@ -2,15 +2,13 @@ import Apollo
 import AppStateContainer
 import AuthenticationCore
 import AutomaticLog
-import Claims
 import Combine
 import CoreDependencies
 import DatadogLogs
 import Forever
 import Foundation
 @preconcurrency import HedvigShared
-import Payment
-import Profile
+import ProfileCore
 import SwiftUI
 import UserNotifications
 import hCore

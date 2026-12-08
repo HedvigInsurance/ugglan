@@ -345,12 +345,6 @@ private struct ToolbarZoomTransitionModifier: ViewModifier {
     }
 }
 
-extension TimeInterval {
-    public static func days(numberOfDays: Int) -> TimeInterval {
-        Double(numberOfDays) * 24 * 60 * 60
-    }
-}
-
 extension View {
     public func setHomeNavigationBars(
         with options: Binding<[ToolbarOptionType]>,

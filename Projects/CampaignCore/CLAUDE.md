@@ -16,7 +16,7 @@ Data and domain layer for discounts/referrals: models, service protocol, and the
 ## Consumers
 - `CampaignUI` (views + navigation built on top)
 - `App` (DI registration, Octopus impl)
-- `Payment` (uses `Discount` in `PaymentData`)
+- `PaymentCore` (uses `Discount` in `PaymentData`)
 
 ## Gotchas
 - `Discount.id` is `UUID()` at init time, so two instances with the same `code` are not equal by `id`.

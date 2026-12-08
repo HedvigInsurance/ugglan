@@ -51,7 +51,10 @@
          location = "group:ChatUI/ChatUI.xcodeproj">
       </FileRef>
       <FileRef
-         location = "group:Claims/Claims.xcodeproj">
+         location = "group:ClaimsCore/ClaimsCore.xcodeproj">
+      </FileRef>
+      <FileRef
+         location = "group:ClaimsUI/ClaimsUI.xcodeproj">
       </FileRef>
       <FileRef
          location = "group:Codegen/Codegen.xcodeproj">
@@ -78,7 +81,10 @@
          location = "group:Forever/Forever.xcodeproj">
       </FileRef>
       <FileRef
-         location = "group:Home/Home.xcodeproj">
+         location = "group:HomeCore/HomeCore.xcodeproj">
+      </FileRef>
+      <FileRef
+         location = "group:HomeUI/HomeUI.xcodeproj">
       </FileRef>
       <FileRef
          location = "group:InsuranceEvidence/InsuranceEvidence.xcodeproj">
@@ -96,10 +102,16 @@
          location = "group:Onboarding/Onboarding.xcodeproj">
       </FileRef>
       <FileRef
-         location = "group:Payment/Payment.xcodeproj">
+         location = "group:PaymentCore/PaymentCore.xcodeproj">
       </FileRef>
       <FileRef
-         location = "group:Profile/Profile.xcodeproj">
+         location = "group:PaymentUI/PaymentUI.xcodeproj">
+      </FileRef>
+      <FileRef
+         location = "group:ProfileCore/ProfileCore.xcodeproj">
+      </FileRef>
+      <FileRef
+         location = "group:ProfileUI/ProfileUI.xcodeproj">
       </FileRef>
       <FileRef
          location = "group:SubmitClaimChat/SubmitClaimChat.xcodeproj">

@@ -2,10 +2,9 @@ import AppStateContainer
 import Combine
 import ContractsCore
 import Forever
-import Home
+import HomeUI
 import Market
-import Payment
-import Profile
+import ProfileCore
 import SafariServices
 import SwiftUI
 import hCore

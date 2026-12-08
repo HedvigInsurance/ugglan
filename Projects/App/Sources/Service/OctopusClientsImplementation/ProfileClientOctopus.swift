@@ -1,5 +1,5 @@
 import Apollo
-import Profile
+import ProfileCore
 import hCore
 import hGraphQL
 

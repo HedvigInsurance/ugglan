@@ -18,7 +18,7 @@ SwiftUI flow built on `TravelCertificateCore`. Generates travel insurance certif
 
 ## Dependencies
 - Imports: hCore, hCoreUI, TravelCertificateCore, ContractsCore, EditStakeholdersCore, EditStakeholdersUI, AddonsCore (for `AddonSource`, `ChangeAddonInput`), AddonsUI (for `handleAddons`, `AddonCardView`), AppStateContainer
-- Depended on by: Profile, App
+- Depended on by: ProfileUI, App
 
 ## Navigation
 - `TravelCertificateNavigation`: Can operate with its own `RouterHost` or be embedded in an existing navigation stack (`useOwnNavigation` flag).
@@ -26,7 +26,7 @@ SwiftUI flow built on `TravelCertificateCore`. Generates travel insurance certif
 - Routes: `TravelCertificateRouterActions` (whoIsTravelling, startDate, list) and `TravelCertificateRouterActionsWithoutBackButton` (processingScreen, startScreen).
 - Integrates with AddonsUI via `.handleAddons(input:)` modifier for travel addon upsell banners.
 - PDF preview of existing certificates shown via `.detent`.
-- Entered from Home and Profile modules.
+- Entered from HomeUI and ProfileUI.
 
 ## Gotchas
 - This module reaches into `globalAppStateContainer` to resolve `ContractStore` and provide existing stakeholders to `EditStakeholdersViewModel`. This cross-module store dependency could be replaced with an explicit injection.

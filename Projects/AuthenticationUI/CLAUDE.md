@@ -15,4 +15,4 @@ SwiftUI views for the BankID and OTP login flows. Sits on top of `Authentication
 
 ## Consumers
 - `App` (`LoginNavigation` composes these views into the login flow)
-- `Profile` (uses `OpenEmailClientButton` on the legal/contact screen)
+- `ProfileUI` (uses `OpenEmailClientButton` on the legal/contact screen)

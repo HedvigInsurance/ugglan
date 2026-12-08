@@ -5,7 +5,7 @@ import AuthenticationCore
 import CampaignCore
 import ChangeTierCore
 import ChatCore
-import Claims
+import ClaimsCore
 import ContractsCore
 import CrossSellCore
 import EditStakeholdersCore
@@ -13,12 +13,12 @@ import Environment
 import Forever
 import Foundation
 @preconcurrency import HedvigShared
-import Home
+import HomeCore
 import InsuranceEvidence
 import MoveFlowCore
 import Onboarding
-import Payment
-import Profile
+import PaymentCore
+import ProfileCore
 import SubmitClaimChat
 import TerminateContractsCore
 import TravelCertificateCore

@@ -53,7 +53,8 @@ scripts/codegen.sh --update-schema  # Pull the latest dev GraphQL schema — com
 | ChangeTierUI | SwiftUI tier upgrade/downgrade flow, navigation and ViewModels (built on ChangeTierCore) |
 | ChatCore | Chat message/conversation models, `ChatStore`, services, client protocols and demo client (UI-free) |
 | ChatUI | Customer support messaging screens, inbox and ViewModels (built on ChatCore) |
-| Claims | Claims list, status tracking, claim details |
+| ClaimsCore | Claim models, `ClaimsStore`, client protocols, service wrappers and demo clients (UI-free) |
+| ClaimsUI | Active-claim cards, claim detail, file upload and claim history screens (built on ClaimsCore) |
 | Codegen | GraphQL code generation tooling |
 | ContractsCore | Contract models, `ContractStore`, client protocols, pet chip id service and demo clients (UI-free) |
 | ContractsUI | Insurance contract list, details and actions (built on ContractsCore) |
@@ -65,14 +66,18 @@ scripts/codegen.sh --update-schema  # Pull the latest dev GraphQL schema — com
 | hCore | Core utilities, DI container, state management, extensions |
 | hCoreUI | Design system: components, colors, spacing, typography |
 | hGraphQL | Apollo GraphQL client, queries, mutations, fragments |
-| Home | Home screen dashboard, important messages |
+| HomeCore | Home models, `HomeStore`, Home and puppy-guide client protocols and demo clients (UI-free) |
+| HomeUI | Home dashboard, quick actions, Help Center and puppy guide screens and navigation (built on HomeCore) |
 | InsuranceEvidence | Insurance evidence/certificate display |
 | Market | Market/country selection |
 | MoveFlowCore | Address change models, client protocol and inputs, demo client (UI-free) |
 | MoveFlowUI | Address change flow, navigation and ViewModels (built on MoveFlowCore) |
-| NotificationService | Push notification handling |
-| Payment | Payment methods, payment history, direct debit |
-| Profile | User profile, settings, app info |
+| NotificationService | Push notification service extension (two targets built from the App project) |
+| Onboarding | Post-signup onboarding flow (welcome, connect payment, phone, theme, cross-sell, invite) |
+| PaymentCore | Payment models, `PaymentStore`, client protocol, service wrapper and demo client (UI-free) |
+| PaymentUI | Payments tab, pay-in/payout setup, payment details, history and overdue screens (built on PaymentCore) |
+| ProfileCore | Member details, `ProfileStore`, client protocol, service wrapper and demo client (UI-free) |
+| ProfileUI | Profile tab, my info, settings, EuroBonus, certificates and account deletion (built on ProfileCore) |
 | SubmitClaimChat | Claims submission flow (current, chat-based) |
 | TerminateContractsCore | Termination models, client protocol, service wrapper and demo client (UI-free) |
 | TerminateContractsUI | SwiftUI contract cancellation flow, navigation and ViewModels (built on TerminateContractsCore) |

@@ -1,13 +1,12 @@
 import Apollo
 import AppStateContainer
 import ChatUI
-import Claims
+import ClaimsUI
 import CoreDependencies
 import Environment
 import Foundation
-import Home
-import Payment
-import Profile
+import HomeUI
+import ProfileCore
 import SwiftUI
 @preconcurrency import UserNotifications
 import hCore

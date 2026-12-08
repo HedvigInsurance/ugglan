@@ -8,10 +8,11 @@ import CrossSellCore
 import EditStakeholdersUI
 import Forever
 import Foundation
-import Home
+import HomeCore
+import HomeUI
 import InsuranceEvidence
 import Onboarding
-import Profile
+import ProfileUI
 import SwiftUI
 import TerminateContractsUI
 import TravelCertificateUI

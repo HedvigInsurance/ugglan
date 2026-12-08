@@ -184,7 +184,7 @@ public class SomeClientDemo: SomeClientProtocol {
 }
 ```
 
-> **Note:** Some modules (Claims, Profile) have local `OctopusImplementation/` directories containing service wrappers/logging facades — these are not the actual GraphQL client implementations (those live in the App module).
+> **Note:** Feature-module service wrappers/logging facades (e.g. `ProfileService`, `hClaimFileUploadService`) live under `Service/` in the Core module; the actual GraphQL client implementations live in the App module.
 
 ## Dependency Injection
 

@@ -13,4 +13,4 @@ SwiftUI views and navigation for the discounts/referrals screen. Sits on top of 
 
 ## Consumers
 - `App` (presented from the Payments tab via `CampaignNavigation`)
-- `Payment` (routes to `CampaignNavigation` from the discounts row in payments)
+- `PaymentUI` (routes to `CampaignNavigation` from the discounts row in payments)

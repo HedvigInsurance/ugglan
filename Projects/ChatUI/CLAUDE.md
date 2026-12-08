@@ -24,7 +24,7 @@ SwiftUI screens built on `ChatCore`. Provides the customer support messaging int
 
 ## Dependencies
 - **Imports**: hCore, hCoreUI, ChatCore, AddonsCore, ContractsCore, CrossSellCore, CrossSellUI (via Project.swift). Also uses AppStateContainer at the file level.
-- **Depended on by**: Home (`InboxView`, `InboxNewMessageSheet`), App
+- **Depended on by**: HomeUI (`InboxView`, `InboxNewMessageSheet`), App
 
 ## Navigation
 - **Routes defined here**:

@@ -36,8 +36,9 @@ The SubmitClaimChat module implements the current chat-based claims submission f
 - **Extensions**: `Extensions/AccessibilityHelpers.swift`, `Extensions/View+layoutAvailability.swift`
 
 ## Dependencies
-- **Imports**: hCore, hCoreUI, Claims (via Project.swift)
-- **Depended on by**: Home (imports SubmitClaimChat for `StartClaimInput`, `handleClaimFlow`, and `SubmitClaimChatInput`), App
+- **Imports**: hCore, hCoreUI, ClaimsCore, ClaimsUI (via Project.swift)
+- `Deflection` lives in ClaimsCore (Home's sick-abroad quick action uses it too); its tracking/title conformance is `@retroactive` in `Navigation/SubmitClaimFlowNavigation.swift`.
+- **Depended on by**: HomeUI (imports SubmitClaimChat for `StartClaimInput`, `handleClaimFlow`, and `SubmitClaimChatInput`), App
 
 ## Navigation
 - **Routes defined here**:

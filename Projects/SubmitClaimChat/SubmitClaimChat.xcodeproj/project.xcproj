@@ -17,11 +17,19 @@
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/AddonsCore.framework", "type": "wrapper.framework", "index": false, "target-membership": [ { "build-phase": "SubmitClaimChatTestHost/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
-        { "path": "<PRODUCTS>/CampaignCore.framework", "type": "wrapper.framework", "index": false, "target-membership": [ { "build-phase": "SubmitClaimChatTestHost/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
-        { "path": "<PRODUCTS>/CampaignUI.framework", "type": "wrapper.framework", "index": false, "target-membership": [ { "build-phase": "SubmitClaimChatTestHost/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
         { "path": "<PRODUCTS>/ChatCore.framework", "type": "wrapper.framework", "index": false, "target-membership": [ { "build-phase": "SubmitClaimChatTestHost/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
         {
-          "path": "<PRODUCTS>/Claims.framework",
+          "path": "<PRODUCTS>/ClaimsCore.framework",
+          "type": "wrapper.framework",
+          "index": false,
+          "target-membership": [
+            "SubmitClaimChat/frameworks",
+            "SubmitClaimChatTestHost/frameworks",
+            { "build-phase": "SubmitClaimChatTestHost/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" },
+            "SubmitClaimChatTests/frameworks",
+          ],
+        }, {
+          "path": "<PRODUCTS>/ClaimsUI.framework",
           "type": "wrapper.framework",
           "index": false,
           "target-membership": [
@@ -42,7 +50,6 @@
           ],
         },
         { "path": "<PRODUCTS>/CrossSellCore.framework", "type": "wrapper.framework", "index": false, "target-membership": [ { "build-phase": "SubmitClaimChatTestHost/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
-        { "path": "<PRODUCTS>/Forever.framework", "type": "wrapper.framework", "index": false, "target-membership": [ { "build-phase": "SubmitClaimChatTestHost/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
         {
           "path": "<PRODUCTS>/hCore.framework",
           "type": "wrapper.framework",
@@ -63,9 +70,7 @@
             { "build-phase": "SubmitClaimChatTestHost/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" },
             "SubmitClaimChatTests/frameworks",
           ],
-        },
-        { "path": "<PRODUCTS>/Payment.framework", "type": "wrapper.framework", "index": false, "target-membership": [ { "build-phase": "SubmitClaimChatTestHost/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
-        {
+        }, {
           "path": "<PRODUCTS>/SubmitClaimChat.framework",
           "id": "95568C04B42DC22B2E0DEE3D",
           "type": "wrapper.framework",

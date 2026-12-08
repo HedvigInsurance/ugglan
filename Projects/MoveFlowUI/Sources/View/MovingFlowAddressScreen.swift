@@ -23,7 +23,14 @@ struct MovingFlowAddressScreen: View {
                         actionButton: .init(buttonAction: {
                             vm.viewState = .success
                         }),
-                        dismissButton: nil
+                        dismissButton: vm.isServerError
+                            ? .init(
+                                buttonTitle: L10n.openChat,
+                                buttonAction: {
+                                    NotificationCenter.default.post(name: .openChat, object: ChatType.newConversation)
+                                }
+                            )
+                            : nil
                     )
                 )
                 .onDisappear {
@@ -273,6 +280,8 @@ public class AddressInputModel {
     var type: MovingFlowNewAddressViewFieldType?
     public var selectedHousingType: HousingType = .apartment
     var viewState: ProcessingState = .success
+    /// Whether the last quote request failed with an error returned by the backend
+    var isServerError = false
 
     @MainActor
     func requestMoveIntent(
@@ -282,6 +291,7 @@ public class AddressInputModel {
     ) async -> MoveQuotesModel? {
         withAnimation {
             self.viewState = .loading
+            isServerError = false
         }
 
         do {
@@ -302,6 +312,9 @@ public class AddressInputModel {
 
             return movingFlowData
         } catch {
+            if case .serverError = error as? MovingFlowError {
+                isServerError = true
+            }
             viewState = .error(errorMessage: error.localizedDescription)
         }
         return nil

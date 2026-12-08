@@ -100,7 +100,7 @@
         { "path": "<PRODUCTS>/Onboarding.framework", "id": "9FCB74F6A0917EC8F5134AF3", "type": "wrapper.framework", "index": false, "target-membership": [ "OnboardingTests/frameworks" ] },
         { "path": "<PRODUCTS>/OnboardingTests.xctest", "id": "8FA5004A31C2C5176E86C135", "type": "wrapper.cfbundle", "index": false },
         {
-          "path": "<PRODUCTS>/Payment.framework",
+          "path": "<PRODUCTS>/PaymentCore.framework",
           "type": "wrapper.framework",
           "index": false,
           "target-membership": [
@@ -108,7 +108,23 @@
             "OnboardingTests/frameworks",
           ],
         }, {
-          "path": "<PRODUCTS>/Profile.framework",
+          "path": "<PRODUCTS>/PaymentUI.framework",
+          "type": "wrapper.framework",
+          "index": false,
+          "target-membership": [
+            "Onboarding/frameworks",
+            "OnboardingTests/frameworks",
+          ],
+        }, {
+          "path": "<PRODUCTS>/ProfileCore.framework",
+          "type": "wrapper.framework",
+          "index": false,
+          "target-membership": [
+            "Onboarding/frameworks",
+            "OnboardingTests/frameworks",
+          ],
+        }, {
+          "path": "<PRODUCTS>/ProfileUI.framework",
           "type": "wrapper.framework",
           "index": false,
           "target-membership": [

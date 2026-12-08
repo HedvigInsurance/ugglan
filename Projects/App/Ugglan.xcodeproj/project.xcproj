@@ -131,7 +131,17 @@
             { "build-phase": "Ugglan/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" },
           ],
         }, {
-          "path": "<PRODUCTS>/Claims.framework",
+          "path": "<PRODUCTS>/ClaimsCore.framework",
+          "type": "wrapper.framework",
+          "index": false,
+          "target-membership": [
+            "Hedvig/frameworks",
+            { "build-phase": "Hedvig/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" },
+            "Ugglan/frameworks",
+            { "build-phase": "Ugglan/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" },
+          ],
+        }, {
+          "path": "<PRODUCTS>/ClaimsUI.framework",
           "type": "wrapper.framework",
           "index": false,
           "target-membership": [
@@ -253,7 +263,17 @@
             { "build-phase": "Ugglan/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" },
           ],
         }, {
-          "path": "<PRODUCTS>/Home.framework",
+          "path": "<PRODUCTS>/HomeCore.framework",
+          "type": "wrapper.framework",
+          "index": false,
+          "target-membership": [
+            "Hedvig/frameworks",
+            { "build-phase": "Hedvig/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" },
+            "Ugglan/frameworks",
+            { "build-phase": "Ugglan/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" },
+          ],
+        }, {
+          "path": "<PRODUCTS>/HomeUI.framework",
           "type": "wrapper.framework",
           "index": false,
           "target-membership": [
@@ -314,7 +334,7 @@
             { "build-phase": "Ugglan/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" },
           ],
         }, {
-          "path": "<PRODUCTS>/Payment.framework",
+          "path": "<PRODUCTS>/PaymentCore.framework",
           "type": "wrapper.framework",
           "index": false,
           "target-membership": [
@@ -324,7 +344,27 @@
             { "build-phase": "Ugglan/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" },
           ],
         }, {
-          "path": "<PRODUCTS>/Profile.framework",
+          "path": "<PRODUCTS>/PaymentUI.framework",
+          "type": "wrapper.framework",
+          "index": false,
+          "target-membership": [
+            "Hedvig/frameworks",
+            { "build-phase": "Hedvig/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" },
+            "Ugglan/frameworks",
+            { "build-phase": "Ugglan/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" },
+          ],
+        }, {
+          "path": "<PRODUCTS>/ProfileCore.framework",
+          "type": "wrapper.framework",
+          "index": false,
+          "target-membership": [
+            "Hedvig/frameworks",
+            { "build-phase": "Hedvig/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" },
+            "Ugglan/frameworks",
+            { "build-phase": "Ugglan/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" },
+          ],
+        }, {
+          "path": "<PRODUCTS>/ProfileUI.framework",
           "type": "wrapper.framework",
           "index": false,
           "target-membership": [

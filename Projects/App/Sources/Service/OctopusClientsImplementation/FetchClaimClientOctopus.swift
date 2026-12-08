@@ -1,4 +1,4 @@
-import Claims
+import ClaimsCore
 import Foundation
 import hCore
 import hGraphQL
