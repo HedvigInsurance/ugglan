@@ -40,8 +40,8 @@ enum StoryConstants {
     /// the media takes the full screen width inside `portraitHorizontalPadding`, and the height the texts leave over
     enum MediaSize {
         /// iPad: kept to a readable size instead of stretching over the whole screen
-        static let regularMaxWidth: CGFloat = 500
-        static let regularMaxHeight: CGFloat = 500
+        static let regularMaxWidth: CGFloat = 1000
+        static let regularMaxHeight: CGFloat = 1000
         /// Landscape: the media sits next to the text, so it shares the width with it
         static let compactHeightMaxWidth: CGFloat = 250
         static let compactHeightMaxHeight: CGFloat = 250

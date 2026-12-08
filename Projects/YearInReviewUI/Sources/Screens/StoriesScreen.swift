@@ -45,8 +45,11 @@ public struct StoriesScreen: View {
             .simultaneousGesture(touchGesture(midX: proxy.frame(in: .global).midX))
             .toolbar {
                 ToolbarItem(placement: .principal) {
+                    // The bar asks for the whole screen width, and the navigation bar clamps it to the room left
+                    // between its items. A fixed width would overflow where that room is smaller than expected, like
+                    // on iPhone Duo unfolded where the status bar shares the row with the navigation bar
                     StoryProgressBar(vm: vm)
-                        .frame(width: max(proxy.size.width - 100, 0))
+                        .frame(idealWidth: proxy.size.width, maxWidth: .infinity)
                         .padding(.leading, .padding8)
                 }
             }
