@@ -18,7 +18,7 @@ client and the service wrapper. No SwiftUI or hCoreUI.
   `MoveFlowClientOctopus`, DI)
 
 ## Gotchas
-- `Deflection` here is ChangeTier's; SubmitClaimChat also has a `Deflection`, so files importing both must qualify it.
+- `Deflection` here is ChangeTier's; ClaimsCore also has a `Deflection` (the claim-flow one), so files importing both must qualify it.
 
 ## Tests
 - `ChangeTierServiceTests` (with `MockChangeTierService` in `Tests/MockData.swift` and `TierFixtures`)

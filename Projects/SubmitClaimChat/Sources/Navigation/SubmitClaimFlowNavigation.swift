@@ -1,4 +1,5 @@
 import AppStateContainer
+import ClaimsCore
 import SwiftUI
 import hCore
 import hCoreUI
@@ -97,7 +98,7 @@ extension SubmitClaimFlowNavigation: TrackingViewNameProtocol {
     }
 }
 
-extension Deflection: TrackingViewNameProtocol, NavigationTitleProtocol {
+extension Deflection: @retroactive TrackingViewNameProtocol, @retroactive NavigationTitleProtocol {
     public var navigationTitle: String? {
         title
     }

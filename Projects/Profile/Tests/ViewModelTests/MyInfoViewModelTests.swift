@@ -1,7 +1,7 @@
 import AppStateContainer
 import Combine
 import Foundation
-import Home
+import HomeCore
 import TestDependencies
 import Testing
 import hCore

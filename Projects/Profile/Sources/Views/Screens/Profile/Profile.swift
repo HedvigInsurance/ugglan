@@ -1,7 +1,7 @@
 import Apollo
 import AppStateContainer
 import Environment
-import Home
+import HomeUI
 import SwiftUI
 import hCore
 import hCoreUI

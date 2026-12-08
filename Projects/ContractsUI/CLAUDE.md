@@ -19,7 +19,7 @@ SwiftUI screens built on `ContractsCore`. Displays active, pending, and terminat
 ## Dependencies
 
 - Imports: hCore, hCoreUI, AppStateContainer, AddonsCore, AddonsUI, TerminateContractsCore, TerminateContractsUI, EditStakeholdersCore, EditStakeholdersUI, ChangeTierUI, CrossSellCore, CrossSellUI, Apollo
-- Depended on by: Home (contract data for navigation, renewal cards), App (insurances tab)
+- Depended on by: HomeUI (contract data for navigation, renewal cards), App (insurances tab)
 
 ## Navigation
 

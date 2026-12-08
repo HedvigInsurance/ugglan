@@ -17,7 +17,8 @@ import EditStakeholdersUI
 import Environment
 import Forever
 import Foundation
-import Home
+import HomeCore
+import HomeUI
 import InsuranceEvidence
 import Market
 import MoveFlowCore

@@ -36,7 +36,7 @@ hCoreUI; `TrackingViewNameProtocol` conformances for the models live in PaymentU
 
 ## Dependencies
 - hCore, CampaignCore (`Discount` in `PaymentData`), AppStateContainer, AutomaticLog
-- Depended on by: PaymentUI, Home (`PaymentStore`, `ConnectPaymentPrompt`, `PaymentStatusData`), Onboarding
+- Depended on by: PaymentUI, HomeUI (`PaymentStore`, `ConnectPaymentPrompt`, `PaymentStatusData`), Onboarding
   (`PaymentProvider`), App (`PaymentsClientOctopus`, `OnboardingClientOctopus`, DI, `PaymentStore` in
   `LoggedInNavigation`)
 

@@ -1,6 +1,6 @@
 import AppStateContainer
 import Combine
-import Home
+import HomeCore
 import SwiftUI
 import hCore
 import hCoreUI

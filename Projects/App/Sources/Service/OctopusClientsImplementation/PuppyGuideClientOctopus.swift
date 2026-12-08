@@ -1,5 +1,5 @@
 import Foundation
-import Home
+import HomeCore
 import hCore
 import hGraphQL
 

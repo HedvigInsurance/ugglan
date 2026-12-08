@@ -28,7 +28,7 @@ and chat access, the file grid reused by the claim submission flow, and the clai
 
 ## Dependencies
 - hCore, hCoreUI, ClaimsCore, ChatCore (via Project.swift). File-level: AppStateContainer, Kingfisher, Photos.
-- Depended on by: App (`ClaimDetailView` from navigation, deep links and push), Home (`ClaimsCard`), Profile
+- Depended on by: App (`ClaimDetailView` from navigation, deep links and push), HomeUI (`ClaimsCard`), Profile
   (`ClaimsCard`, `ClaimHistoryScreen`, `ClaimDetailView`), SubmitClaimChat (`FilesGridView`, `FileGridViewModel`,
   `FileUrlModel`)
 - No test target: the claims tests exercise the store and services and live in ClaimsCoreTests.
