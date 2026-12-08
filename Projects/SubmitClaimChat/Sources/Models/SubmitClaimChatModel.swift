@@ -451,53 +451,6 @@ public struct ClaimIntentStepContentSummary: Sendable, Identifiable, Equatable {
     }
 }
 
-public struct Deflection: Codable, Sendable, Hashable, Identifiable {
-    public let id: String
-    let title: String?
-    let content: InfoBlock
-    let partners: [Partner]
-    let infoText: String?
-    let warningText: String?
-    let questions: [DeflectQuestion]
-    let linkOnlyPartners: [LinkOnlyPartner]
-    public let buttonTitle: String
-
-    public init(
-        title: String?,
-        content: InfoBlock,
-        partners: [Partner],
-        infoText: String?,
-        warningText: String?,
-        questions: [DeflectQuestion],
-        linkOnlyPartners: [LinkOnlyPartner],
-        buttonTitle: String,
-    ) {
-        self.id = UUID().uuidString
-        self.title = title
-        self.content = content
-        self.partners = partners.filter({ $0.imageUrl != nil })
-        self.linkOnlyPartners = linkOnlyPartners
-        self.infoText = infoText
-        self.warningText = warningText
-        self.questions = questions
-        self.buttonTitle = buttonTitle
-    }
-
-    public struct InfoBlock: Codable, Sendable, Hashable {
-        let title: String
-        let description: String
-
-        public init(title: String, description: String) {
-            self.title = title
-            self.description = description
-        }
-    }
-
-    var hasSupportView: Bool {
-        linkOnlyPartners.isEmpty
-    }
-}
-
 public struct ClaimIntentOutcomeClaim: Sendable, Hashable {
     let claimId: String
     let claim: ClaimModel

@@ -81,7 +81,10 @@
          location = "group:Forever/Forever.xcodeproj">
       </FileRef>
       <FileRef
-         location = "group:Home/Home.xcodeproj">
+         location = "group:HomeCore/HomeCore.xcodeproj">
+      </FileRef>
+      <FileRef
+         location = "group:HomeUI/HomeUI.xcodeproj">
       </FileRef>
       <FileRef
          location = "group:InsuranceEvidence/InsuranceEvidence.xcodeproj">

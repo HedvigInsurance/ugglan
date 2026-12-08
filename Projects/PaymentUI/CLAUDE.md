@@ -45,7 +45,7 @@ SwiftUI screens built on `PaymentCore`. Payments tab and everything around a mem
 ## Dependencies
 
 - Imports: hCore, hCoreUI, PaymentCore, CampaignCore, CampaignUI (via Project.swift). Also AppStateContainer, Combine, WebKit (Trustly), CoreImage (QR), UIKit (Swish deep link) at the file level.
-- Depended on by: App (`PaymentsNavigation`, `PayoutNavigation`, `PaymentDetailsView`, the `handle*` presentation modifiers), Home (`ConnectPaymentCardView`, `MissedPaymentCardView`, `.handlePaymentMethods`), Onboarding (hosts `AddPaymentMethodScreen`).
+- Depended on by: App (`PaymentsNavigation`, `PayoutNavigation`, `PaymentDetailsView`, the `handle*` presentation modifiers), HomeUI (`ConnectPaymentCardView`, `MissedPaymentCardView`, `.handlePaymentMethods`), Onboarding (hosts `AddPaymentMethodScreen`).
 - Tests: `Tests/ViewModelTests` reuse PaymentCore's `PaymentMockData.swift` through `sharedTestSources` in `Project.swift`; `PaymentDependencySuite` is declared in both test targets.
 
 ## Deep links

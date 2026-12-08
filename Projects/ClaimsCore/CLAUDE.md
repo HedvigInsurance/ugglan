@@ -14,6 +14,8 @@ fetch/detail/upload client protocols, their service wrappers and the demo client
 - `Sources/Models/ClaimModel.swift` — `ClaimModel` (`@Loggable`, masked free text / audio URL / handler email),
   nested `ClaimStatus` (+ `title`), `ClaimOutcome` (+ `text`), `ClaimDisplayItem`; `statusParagraph`;
   `asCrossSellInfo` for the post-claim cross-sell.
+- `Sources/Models/Deflection.swift` — `Deflection` (+ `InfoBlock`), the deflect content shown in the claim flow and
+  for Home's sick-abroad quick action; its parts (`Partner`, `LinkOnlyPartner`, `DeflectQuestion`) are in hCore
 - `Sources/Models/ClaimInProgressModel.swift` — the resumable draft; `isExpired` after 7 days.
 - `Sources/Service/Protocols/FetchClaimsClient.swift` — `hFetchClaimsClient`
 - `Sources/Service/Protocols/FetchClaimDetailsClient.swift` — `hFetchClaimDetailsClient`,
@@ -30,8 +32,8 @@ fetch/detail/upload client protocols, their service wrappers and the demo client
 
 ## Dependencies
 - hCore, ChatCore (`Conversation`), CrossSellCore (`CrossSellInfo`), AppStateContainer, AutomaticLog
-- Depended on by: ClaimsUI, Home (`ClaimsStore`), Profile (`ClaimsStore`, `ClaimModel`), SubmitClaimChat
-  (`ClaimModel`), App (Octopus clients, DI, `ClaimsStore` / `FetchClaimDetailsService` in `LoggedInNavigation`)
+- Depended on by: ClaimsUI, HomeCore (`Deflection`), HomeUI (`ClaimsStore`), Profile (`ClaimsStore`, `ClaimModel`), SubmitClaimChat
+  (`ClaimModel`, `Deflection`), App (Octopus clients, DI, `ClaimsStore` / `FetchClaimDetailsService` in `LoggedInNavigation`)
 
 ## Tests
 - `Tests/FetchClaimsTests.swift`, `Tests/FetchClaimDetailsTests.swift` — store fetches and the partner-claim

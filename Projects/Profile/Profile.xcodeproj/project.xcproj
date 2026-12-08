@@ -81,7 +81,15 @@
             "ProfileTests/frameworks",
           ],
         }, {
-          "path": "<PRODUCTS>/Home.framework",
+          "path": "<PRODUCTS>/HomeCore.framework",
+          "type": "wrapper.framework",
+          "index": false,
+          "target-membership": [
+            "Profile/frameworks",
+            "ProfileTests/frameworks",
+          ],
+        }, {
+          "path": "<PRODUCTS>/HomeUI.framework",
           "type": "wrapper.framework",
           "index": false,
           "target-membership": [

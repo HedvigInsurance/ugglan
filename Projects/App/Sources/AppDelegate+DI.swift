@@ -13,7 +13,7 @@ import Environment
 import Forever
 import Foundation
 @preconcurrency import HedvigShared
-import Home
+import HomeCore
 import InsuranceEvidence
 import MoveFlowCore
 import Onboarding

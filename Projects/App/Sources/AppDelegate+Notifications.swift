@@ -5,7 +5,7 @@ import ClaimsUI
 import CoreDependencies
 import Environment
 import Foundation
-import Home
+import HomeUI
 import Profile
 import SwiftUI
 @preconcurrency import UserNotifications

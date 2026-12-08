@@ -66,7 +66,8 @@ scripts/codegen.sh --update-schema  # Pull the latest dev GraphQL schema — com
 | hCore | Core utilities, DI container, state management, extensions |
 | hCoreUI | Design system: components, colors, spacing, typography |
 | hGraphQL | Apollo GraphQL client, queries, mutations, fragments |
-| Home | Home screen dashboard, important messages |
+| HomeCore | Home models, `HomeStore`, Home and puppy-guide client protocols and demo clients (UI-free) |
+| HomeUI | Home dashboard, quick actions, Help Center and puppy guide screens and navigation (built on HomeCore) |
 | InsuranceEvidence | Insurance evidence/certificate display |
 | Market | Market/country selection |
 | MoveFlowCore | Address change models, client protocol and inputs, demo client (UI-free) |

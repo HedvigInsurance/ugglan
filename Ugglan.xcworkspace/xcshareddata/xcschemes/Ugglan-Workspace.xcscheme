@@ -550,10 +550,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "52E844066D197E3B81FA748F"
-               BuildableName = "Home.framework"
-               BlueprintName = "Home"
-               ReferencedContainer = "container:Projects/Home/Home.xcodeproj">
+               BlueprintIdentifier = "75FB9A3A03B1484F5E205481"
+               BuildableName = "HomeCore.framework"
+               BlueprintName = "HomeCore"
+               ReferencedContainer = "container:Projects/HomeCore/HomeCore.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -564,10 +564,38 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "AF31213DA71B06E9B09EA3F0"
-               BuildableName = "HomeTests.xctest"
-               BlueprintName = "HomeTests"
-               ReferencedContainer = "container:Projects/Home/Home.xcodeproj">
+               BlueprintIdentifier = "890EFB11B0E888892FF7A569"
+               BuildableName = "HomeCoreTests.xctest"
+               BlueprintName = "HomeCoreTests"
+               ReferencedContainer = "container:Projects/HomeCore/HomeCore.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "BA7D8656A73B34B6BC324AEF"
+               BuildableName = "HomeUI.framework"
+               BlueprintName = "HomeUI"
+               ReferencedContainer = "container:Projects/HomeUI/HomeUI.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "3704050AFFCD3BFE5AD5C606"
+               BuildableName = "HomeUITests.xctest"
+               BlueprintName = "HomeUITests"
+               ReferencedContainer = "container:Projects/HomeUI/HomeUI.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -1212,10 +1240,21 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "AF31213DA71B06E9B09EA3F0"
-               BuildableName = "HomeTests.xctest"
-               BlueprintName = "HomeTests"
-               ReferencedContainer = "container:Projects/Home/Home.xcodeproj">
+               BlueprintIdentifier = "890EFB11B0E888892FF7A569"
+               BuildableName = "HomeCoreTests.xctest"
+               BlueprintName = "HomeCoreTests"
+               ReferencedContainer = "container:Projects/HomeCore/HomeCore.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "3704050AFFCD3BFE5AD5C606"
+               BuildableName = "HomeUITests.xctest"
+               BlueprintName = "HomeUITests"
+               ReferencedContainer = "container:Projects/HomeUI/HomeUI.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference

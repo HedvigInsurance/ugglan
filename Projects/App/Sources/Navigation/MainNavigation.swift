@@ -2,7 +2,7 @@ import AppStateContainer
 import Combine
 import ContractsCore
 import Forever
-import Home
+import HomeUI
 import Market
 import Profile
 import SafariServices
