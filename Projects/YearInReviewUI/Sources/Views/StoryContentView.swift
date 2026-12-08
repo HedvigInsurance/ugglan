@@ -2,23 +2,24 @@ import SwiftUI
 import hCore
 import hCoreUI
 
-/// The story's media, title and description, stacked top to bottom. In landscape the media sits on the left,
-/// with the title and description next to it
+/// The story's media, title and description, stacked top to bottom. In landscape and on iPad the media sits on the
+/// left, with the title and description next to it. The action button is attached to the bottom of the screen
 struct StoryContentView: View {
     let vm: StoriesScreenViewModel
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    /// Landscape, or both size classes regular (iPad): the media sits next to the texts instead of above them
+    static func isSideBySide(vertical: UserInterfaceSizeClass?, horizontal: UserInterfaceSizeClass?) -> Bool {
+        vertical == .compact || (vertical == .regular && horizontal == .regular)
+    }
 
     var body: some View {
         Group {
-            if verticalSizeClass == .compact {
+            if Self.isSideBySide(vertical: verticalSizeClass, horizontal: horizontalSizeClass) {
                 HStack(alignment: .top, spacing: .padding16) {
                     StoryMediaView(vm: vm)
-                    VStack(alignment: .leading, spacing: .padding8) {
-                        texts
-                        Spacer()
-                        StoryButtonsView(vm: vm)
-                            .id(vm.currentIndex)
-                    }
+                    texts
                 }
             } else {
                 VStack(alignment: .leading, spacing: .padding16) {

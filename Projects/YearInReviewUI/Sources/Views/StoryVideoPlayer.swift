@@ -34,7 +34,7 @@ final class StoryVideoPlayerView: UIView {
         player.isMuted = true
         let playerLayer = layer as? AVPlayerLayer
         playerLayer?.player = player
-        playerLayer?.videoGravity = .resizeAspectFill
+        playerLayer?.videoGravity = .resizeAspect
         // `presentationSize` is zero until the item is ready to play and already accounts for the track's
         // rotation, so it is the size the video is actually shown at. The looper plays copies of the template
         // item and swaps them as it loops, so observe through the player's current item rather than the template

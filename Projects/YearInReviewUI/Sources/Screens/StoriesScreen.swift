@@ -7,6 +7,7 @@ import hCoreUI
 public struct StoriesScreen: View {
     @State private var vm: StoriesScreenViewModel
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     public init(stories: [Story]) {
         self._vm = State(wrappedValue: StoriesScreenViewModel(stories: stories))
@@ -18,21 +19,23 @@ public struct StoriesScreen: View {
                 hSection {
                     StoryContentView(vm: vm)
                         .id(vm.currentIndex)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        // Fills the form so the whole screen takes touches; centred in landscape and on iPad
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: contentAlignment)
                         .contentShape(Rectangle())
                 }
-                // In portrait the media only keeps its own smaller padding, so the texts add the section
+                // When stacked the media only keeps its own smaller padding, so the texts add the section
                 // padding back themselves
-                .hWithoutHorizontalPadding(verticalSizeClass == .compact ? .none : .section)
+                .hWithoutHorizontalPadding(
+                    StoryContentView.isSideBySide(vertical: verticalSizeClass, horizontal: horizontalSizeClass)
+                        ? .none : .section
+                )
             }
             .hFormAttachToBottom {
-                if verticalSizeClass != .compact {
-                    hSection {
-                        StoryButtonsView(vm: vm)
-                            .id(vm.currentIndex)
-                    }
-                    .padding(.top, .padding16)
+                hSection {
+                    StoryButtonsView(vm: vm)
+                        .id(vm.currentIndex)
                 }
+                .padding(.top, .padding16)
             }
             .sectionContainerStyle(.transparent)
             .hFormContentPosition(.center)
@@ -54,6 +57,10 @@ public struct StoriesScreen: View {
         .task(id: vm.currentIndex) {
             await vm.playCurrentStory()
         }
+    }
+
+    private var contentAlignment: Alignment {
+        StoryContentView.isSideBySide(vertical: verticalSizeClass, horizontal: horizontalSizeClass) ? .center : .top
     }
 
     /// In the global coordinate space so touches can be compared with the action button's frame

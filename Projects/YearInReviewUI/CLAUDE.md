@@ -10,7 +10,8 @@ The Year in review stories screen, built on YearInReviewCore.
 - `Sources/Screens/StoryAnimator.swift` — `StoryAnimator`: the step-by-step reveal and fade-out, the progress bars
   and the paused-aware sleep that times them
 - `Sources/StoryConstants.swift` — `StoryConstants`: durations, reveal and fade-out delays, media size caps
-- `Sources/Views/StoryContentView.swift` — media, title and description; `HStack` in landscape, `VStack` in portrait
+- `Sources/Views/StoryContentView.swift` — media, title and description; `HStack` in landscape and on iPad, `VStack`
+  in portrait. The action button is attached to the bottom of the screen
 - `Sources/Views/StoryMediaView.swift` — gif/image/video media with the size cap for the size class, aspect-ratio
   sizing and GIF pause/resume
 - `Sources/Views/StoryVideoPlayer.swift` — `UIViewRepresentable` around a muted `AVPlayer` that reports the video's size

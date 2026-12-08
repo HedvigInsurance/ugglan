@@ -30,14 +30,14 @@ enum StoryConstants {
         static let stepDelay: TimeInterval = 0.05
     }
 
-    /// Upper bounds for a story's media, so it doesn't grow huge on larger screens. iPhone in portrait has none:
-    /// the media takes the full screen width inside `.padding16` on each side
+    /// Upper bounds for a story's media when it sits next to the texts. iPhone in portrait has none: the media
+    /// takes the full screen width inside `.padding16` on each side
     enum MediaSize {
-        /// iPad: kept to a readable size instead of stretching over the whole screen
-        static let regularMaxWidth: CGFloat = 1000
-        static let regularMaxHeight: CGFloat = 1000
         /// Landscape: the media sits next to the text, so it shares the width with it
         static let compactHeightMaxWidth: CGFloat = 250
         static let compactHeightMaxHeight: CGFloat = 250
+        /// iPad: also next to the text, with more room to grow
+        static let regularMaxWidth: CGFloat = 450
+        static let regularMaxHeight: CGFloat = 450
     }
 }
