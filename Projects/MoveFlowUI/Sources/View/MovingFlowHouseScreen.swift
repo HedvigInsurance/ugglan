@@ -15,7 +15,14 @@ struct MovingFlowHouseScreen: View {
                     actionButton: .init(buttonAction: {
                         houseInformationInputvm.viewState = .success
                     }),
-                    dismissButton: nil
+                    dismissButton: houseInformationInputvm.isServerError
+                        ? .init(
+                            buttonTitle: L10n.openChat,
+                            buttonAction: {
+                                NotificationCenter.default.post(name: .openChat, object: ChatType.newConversation)
+                            }
+                        )
+                        : nil
                 )
             )
             .onDisappear {
@@ -246,6 +253,8 @@ public class HouseInformationInputModel: @MainActor Equatable, @MainActor Identi
     var bathroomsError: String?
     public var extraBuildings: [ExtraBuilding] = []
     var viewState: ProcessingState = .success
+    /// Whether the last quote request failed with an error returned by the backend
+    var isServerError = false
 
     init() {}
 
@@ -258,6 +267,7 @@ public class HouseInformationInputModel: @MainActor Equatable, @MainActor Identi
     ) async -> MoveQuotesModel? {
         withAnimation {
             self.viewState = .loading
+            isServerError = false
         }
 
         do {
@@ -276,6 +286,9 @@ public class HouseInformationInputModel: @MainActor Equatable, @MainActor Identi
 
             return movingFlowData
         } catch {
+            if case .serverError = error as? MovingFlowError {
+                isServerError = true
+            }
             viewState = .error(errorMessage: error.localizedDescription)
         }
         return nil
