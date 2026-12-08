@@ -5,7 +5,7 @@ import Combine
 import ContractsCore
 import CrossSellCore
 import Foundation
-import Payment
+import PaymentCore
 import SwiftUI
 import hCore
 import hCoreUI

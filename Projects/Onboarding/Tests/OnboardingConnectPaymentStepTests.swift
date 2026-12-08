@@ -1,4 +1,4 @@
-import Payment
+import PaymentCore
 import Testing
 import hCore
 

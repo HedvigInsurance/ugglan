@@ -18,14 +18,14 @@ The referral program module. Displays a user's referral code, discount informati
 
 ## Dependencies
 - Imports: hCore, hCoreUI, Environment
-- Depended on by: Payment, Campaign, App
+- Depended on by: Campaign, App
 
 ## Navigation
 - `ForeverNavigation`: Can operate with its own `RouterHost` or be embedded (`useOwnNavigation` flag). Receives a `Router` via `@Environment`.
 - Change code flow presented as a detent with its own embedded navigation and router.
 - Routes: `ForeverRouterActions.success` for the success screen after code change.
 - Sharing uses `UIActivityViewController` via `ModalPresentationSourceWrapperViewModel`.
-- Entered from the main tab bar (via App) and referenced by Payment and Campaign modules.
+- Entered from the main tab bar (via App) and referenced by the Campaign modules.
 
 ## Gotchas
 - The `ForeverView` uses manual height calculations with `GeometryReader` to manage spacing between the header, discount code section, and invitation table. This creates complexity in layout logic.

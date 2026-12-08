@@ -34,7 +34,7 @@ Displays and manages the status of insurance claims after submission. Provides a
 
 ## Dependencies
 - Imports: hCore (DI, File model, MonetaryAmount, logging), hCoreUI (UI components, Router, hForm, hSection, hRow, hButton, StatusCard, InfoCard, PDFPreview, DocumentPreview, AudioPlayer, TrackPlayerView, InfoCardScrollView), AppStateContainer (`AppStore`, `@AppObservedObject`, `globalAppStateContainer`), ChatCore (Conversation model), CrossSellCore (CrossSellInfo), Kingfisher (image loading in file views), Combine, Photos, SwiftUI.
-- Project-level dependencies declared in `Project.swift`: hCore, hCoreUI, ChatCore, Payment, CrossSellCore.
+- Project-level dependencies declared in `Project.swift`: hCore, hCoreUI, ChatCore, CrossSellCore.
 - Dependents (modules that import Claims): App, Home, Profile, SubmitClaimChat.
 
 ## Navigation

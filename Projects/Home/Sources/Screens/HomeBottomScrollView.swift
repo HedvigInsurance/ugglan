@@ -1,7 +1,7 @@
 import AppStateContainer
 import Combine
 import ContractsCore
-import Payment
+import PaymentCore
 import SwiftUI
 import hCore
 import hCoreUI

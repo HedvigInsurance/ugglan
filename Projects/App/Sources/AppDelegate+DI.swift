@@ -17,7 +17,7 @@ import Home
 import InsuranceEvidence
 import MoveFlowCore
 import Onboarding
-import Payment
+import PaymentCore
 import Profile
 import SubmitClaimChat
 import TerminateContractsCore

@@ -2,7 +2,7 @@ import AppStateContainer
 import CampaignCore
 import Environment
 import Foundation
-import Payment
+import PaymentCore
 import hCore
 import hGraphQL
 
@@ -26,7 +26,7 @@ extension GraphQLEnum<OctopusGraphQL.MemberPaymentMethodStatus> {
 extension PaymentStatusData {
     init(data: OctopusGraphQL.PaymentMethodsQuery.Data) {
         let paymentMethods = data.currentMember.paymentMethods
-        let missingConnection = Payment.MissingPaymentConnection(graphQL: paymentMethods.missingConnection)
+        let missingConnection = PaymentCore.MissingPaymentConnection(graphQL: paymentMethods.missingConnection)
 
         let defaultPayinFragment =
             paymentMethods.defaultPayinMethod?.fragments.memberPaymentMethodFragment
@@ -94,7 +94,7 @@ extension PaymentNoticeData {
     }
 }
 
-extension Payment.MissingPaymentConnection {
+extension PaymentCore.MissingPaymentConnection {
     init?(graphQL: GraphQLEnum<OctopusGraphQL.MissingPaymentConnection>?) {
         switch graphQL {
         case .case(.payin): self = .payin
@@ -321,7 +321,7 @@ class hPaymentClientOctopus: hPaymentClient {
         }
     }
 
-    func getMissedPaymentData() async throws -> Payment.MissedPaymentData? {
+    func getMissedPaymentData() async throws -> PaymentCore.MissedPaymentData? {
         let query = OctopusGraphQL.MisssedChargeIdQuery()
         let data = try await octopus.client.fetch(query: query)
         guard let id = data.currentMember.missedChargeIdToChargeManually else { return nil }

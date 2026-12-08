@@ -9,7 +9,6 @@ import DatadogLogs
 import Forever
 import Foundation
 @preconcurrency import HedvigShared
-import Payment
 import Profile
 import SwiftUI
 import UserNotifications

@@ -4,7 +4,6 @@ import ChangeTierUI
 import ContractsCore
 import EditStakeholdersCore
 import EditStakeholdersUI
-import Payment
 import SafariServices
 import SubmitClaimChat
 import SwiftUI

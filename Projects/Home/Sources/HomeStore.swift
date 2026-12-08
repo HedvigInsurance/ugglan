@@ -2,7 +2,7 @@ import AppStateContainer
 import Combine
 import CrossSellCore
 import Foundation
-import Payment
+import PaymentCore
 import SwiftUI
 import hCore
 import hCoreUI
