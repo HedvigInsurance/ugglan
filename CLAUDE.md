@@ -183,8 +183,11 @@ Reading a store from a ViewModel or non-View context: `@AppState private var sto
 or `let store: SomeStore = globalAppStateContainer.get()`.
 
 Persistence is opt-in via `@PersistableStore`: the macro synthesises a `Snapshot` type from non-`@Transient` stored
-properties and writes a debounced JSON blob to Application Support. Call `globalAppStateContainer.clearPersistence()` to
-wipe (e.g. on logout) and `globalAppStateContainer.reset()` to drop in-memory store instances.
+properties and writes a debounced JSON blob to Application Support. Each snapshot property decodes on its own: when a
+persisted value no longer decodes (a model gained a required field, a case was renamed), that property falls back to
+the store's default and the rest of the snapshot is still restored, so persisted models need no custom `init(from:)`.
+Call `globalAppStateContainer.clearPersistence()` to wipe (e.g. on logout) and `globalAppStateContainer.reset()` to drop
+in-memory store instances.
 
 ### Navigation
 
@@ -204,8 +207,8 @@ Every client is a `@MainActor` protocol in the feature module (`Service/Protocol
 (`Service/DemoImplementation/`) and an Octopus implementation in App
 (`Projects/App/Sources/Service/OctopusClientsImplementation/`). See the `add-service` skill for the full recipe.
 
-Some modules (Claims, Profile) have local `OctopusImplementation/` directories with logging wrappers — these are not
-the GraphQL clients.
+Feature service wrappers under `Service/` in the Core module (e.g. `ProfileService`, `hClaimFileUploadService`) are
+logging facades over the injected client, not the GraphQL clients.
 
 ### Dependency Injection
 
@@ -273,11 +276,10 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
 - `MessageView` renders text with `MarkdownView` (UITextView + MarkdownKit) on purpose: data detectors, partial
   selection and block markdown. Replacing it with `hText` + `AttributedString(markdown:)` was considered and rejected.
 
-### Claims
+### ClaimsCore and ClaimsUI
 
-- `Service/OctopusImplementation/UploadClaimFileClientOctopus.swift` holds `hClaimFileUploadService`, which is only a
-  logging wrapper. The real upload client is in App
-  (`OctopusClientsImplementation/SubmitClaim/SubmitClaimFileUploadOctopus.swift`).
+- ClaimsCore's `Service/UploadClaimFileService.swift` holds `hClaimFileUploadService`, which is only a logging wrapper.
+  The real upload client is in App (`OctopusClientsImplementation/SubmitClaim/SubmitClaimFileUploadOctopus.swift`).
 - `FetchClaimDetailsService` falls back to a partner-claim lookup when a regular claim isn't found, but not on network
   errors. This is covered in `FetchClaimDetailsTests`.
 - `ClaimDetailViewModel` polls claim details every 5 seconds to update the chat toolbar. There are no push-based
@@ -288,7 +290,11 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
 - `ClaimDetailView`, `ClaimFilesViewModel` and `FileGridViewModel` reach into UIKit
   (`getTopViewControllerNavigation()` / `getTopViewController()`) to toggle the nav bar and present alerts.
 - ViewModels live in the same file as their views (`ClaimDetailViewModel`, `ClaimFilesViewModel`,
-  `FileGridViewModel`).
+  `FileGridViewModel`). ClaimsUI has no test target; the claims tests live in ClaimsCore.
+- `ClaimsStore` doesn't animate; Home's section stack animates on `allActiveClaims`. Animate new claim surfaces in
+  their view, not in the store.
+- `asCrossSellInfo` tracks `ClaimStatus.title` (a localized string) as the status, so renaming the copy changes
+  analytics.
 
 ### CrossSellCore
 
@@ -333,13 +339,13 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
 - `Toasts.shared.displayToastBar(toast:)` drops a toast whose text matches one already queued, so two different
   events with the same copy show once.
 
-### Home
+### HomeCore and HomeUI
 
 - Member state, important messages and quick actions all come from one `Home` query: `fetchHomeData()` loads all three;
   `fetchMemberState()`, `fetchQuickActions()` and `fetchImportantMessages()` send the same query and keep only their
   part. A failed `fetchHomeData()` sets both `fetchMemberStateError` and `fetchQuickActionsError`.
-- The `HomeStore` snapshot decodes all-or-nothing: a new non-Optional persisted property or a changed type wipes every
-  member's restored `HomeStore`. Mark derived or short-lived state `@Transient`.
+- `HomeStore` persists `toolbarOptionTypes`, which is why `ToolbarOptionType`'s declaration lives in hCore. HomeCore's
+  test mocks are also compiled into HomeUI's tests (`sharedTestSources`).
 - Toolbar buttons are a floating overlay in `ActiveHomeView` with the real nav bar hidden, except when the system
   toolbar is on the side (iPhone Duo, `isSystemToolbarOnSide`). Don't turn the button content into a `Label` (the bar
   would draw its own button and drop the tooltip). Only `ActiveHomeView` may set the bar's visibility — any
@@ -373,7 +379,7 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
 - `OnboardingNavigationRetainTests` guards against the route-count subscription retaining the ViewModel. Keep
   `[weak self]` in that sink.
 
-### Payment
+### PaymentCore and PaymentUI
 
 - `load()` is cached on `paymentDataFetchedAt` and skipped while in flight; `load(forceUpdate: true)` bypasses both.
 - After a sheet finishes, refresh with `PaymentStore.refreshStatusDetached()`, not an inline `Task` capturing the
@@ -382,7 +388,8 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
   pending one for the same provider.
 - `SwishDeepLink.canOpen` needs `swish` under `LSApplicationQueriesSchemes` in both Info.plists, otherwise iOS returns
   `false`. The Swish consent poll uses `try await Task.sleep(for:)` so cancellation exits the loop.
-- The demo client `hPaymentClientDemo` sits in `Service/Protocols/`, not `Service/DemoImplementation/`.
+- `PaymentMethod`, `PaymentMethod.InvoiceDelivery` and `PaymentMethodSetupType` implement `MaskedValue` by hand
+  (associated values can't carry `@Masked`); keep account numbers, phone numbers and emails masked when adding cases.
 - `DirectDebitSetup` hosts `TrustlyIosSdk`'s `TrustlyWKWebView`. Success/error/abort and the BankID hand-off arrive
   as checkout events on the SDK's bridge. **Don't re-add URL sniffing or a `bankid://` scheme handler**; Android has
   none either. The inner `WKWebView` is `internal`, so it's reached via `subviews`, and it ships with a fixed frame
@@ -391,10 +398,10 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
 - Kivra (invoice) methods can only be removed, not changed, in `PaymentMethodDetailScreen`.
 - The default method can't be removed. "Choose primary" only shows with 2+ active methods.
 
-### Profile
+### ProfileCore and ProfileUI
 
-- `ProfileService` sits in `Service/OctopusImplementation/` but is only a logging wrapper; the real GraphQL client is
-  App's `ProfileClientOctopus`. Profile doesn't link hGraphQL, so network needs go through `ProfileClient` (e.g.
+- ProfileCore's `ProfileService` is only a logging wrapper; the real GraphQL client is App's `ProfileClientOctopus`.
+  Profile doesn't link hGraphQL, so network needs go through `ProfileClient` (e.g.
   `getDeviceIdentifier()` for `InformationScreen`).
 - `MyInfoViewModel.save()` refreshes `HomeStore.fetchMemberState()` after saving, to keep Home's member data in sync.
 - `ProfileStore.init()` reads the push notification authorization in a `Task`, skipped outside an `.app` bundle

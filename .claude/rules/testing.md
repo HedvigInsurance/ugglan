@@ -172,7 +172,7 @@ removing the client — removing it first makes `@Inject` fatalError.
 `AppStore`s are plain `@MainActor @Observable` classes: construct the store, await its async methods, read its
 properties. The container is process-wide, so nest the suite under the module's `DependencySuite` and reset persistence
 in `init`, or on-disk snapshots leak between tests. Otherwise the shape matches the ViewModel test above
-(`Projects/Payment/Tests` has a full example):
+(`Projects/PaymentCore/Tests` has a full example):
 
 ```swift
 private weak var store: PaymentStore?
