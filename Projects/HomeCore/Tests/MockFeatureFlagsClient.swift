@@ -38,6 +38,7 @@ extension FeatureData {
             isResumingOngoingShopSessionsEnabled: isResumingOngoingShopSessionsEnabled,
             isCancelInsuranceHiddenFromHomeScreen: isCancelInsuranceHiddenFromHomeScreen,
             isChangeMileageEnabled: false,
+            showYearInReview: false,
         )
     }
 }

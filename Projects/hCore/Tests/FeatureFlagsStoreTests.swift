@@ -102,7 +102,8 @@ extension FeatureData {
         isAnalyticsEnabled: false,
         isResumingOngoingShopSessionsEnabled: false,
         isCancelInsuranceHiddenFromHomeScreen: false,
-        isChangeMileageEnabled: false
+        isChangeMileageEnabled: false,
+        showYearInReview: false
     )
 
     fileprivate static let withUpdateGatesAndPuppyGuide = FeatureData(
@@ -118,6 +119,7 @@ extension FeatureData {
         isAnalyticsEnabled: false,
         isResumingOngoingShopSessionsEnabled: false,
         isCancelInsuranceHiddenFromHomeScreen: false,
-        isChangeMileageEnabled: false
+        isChangeMileageEnabled: false,
+        showYearInReview: false
     )
 }

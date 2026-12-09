@@ -79,7 +79,8 @@ extension FeatureData {
         isAnalyticsEnabled: false,
         isResumingOngoingShopSessionsEnabled: false,
         isCancelInsuranceHiddenFromHomeScreen: false,
-        isChangeMileageEnabled: false
+        isChangeMileageEnabled: false,
+        showYearInReview: false
     )
 
     /// A saved `isUpdateNecessary` / `osVersionTooLow` may predate an app or OS update, and would block the app
@@ -98,7 +99,8 @@ extension FeatureData {
             isAnalyticsEnabled: isAnalyticsEnabled,
             isResumingOngoingShopSessionsEnabled: isResumingOngoingShopSessionsEnabled,
             isCancelInsuranceHiddenFromHomeScreen: isCancelInsuranceHiddenFromHomeScreen,
-            isChangeMileageEnabled: isChangeMileageEnabled
+            isChangeMileageEnabled: isChangeMileageEnabled,
+            showYearInReview: showYearInReview
         )
     }
 }
