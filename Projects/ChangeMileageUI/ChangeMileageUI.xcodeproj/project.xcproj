@@ -36,6 +36,14 @@
             "ChangeMileageUITests/frameworks",
           ],
         }, {
+          "path": "<PRODUCTS>/CrossSellCore.framework",
+          "type": "wrapper.framework",
+          "index": false,
+          "target-membership": [
+            "ChangeMileageUI/frameworks",
+            "ChangeMileageUITests/frameworks",
+          ],
+        }, {
           "path": "<PRODUCTS>/hCore.framework",
           "type": "wrapper.framework",
           "index": false,
