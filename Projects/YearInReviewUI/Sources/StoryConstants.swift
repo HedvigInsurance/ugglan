@@ -9,8 +9,12 @@ enum StoryConstants {
     static let tapThreshold: TimeInterval = 0.2
     /// How long a progress bar takes to fill up or empty when switching story
     static let barTransitionDuration: TimeInterval = 0.15
-    /// How long a video story's texts wait for the video's size before they are shown anyway
-    static let videoSizeTimeout: TimeInterval = 2
+    /// How long a video story waits for its video's size and first frame before it is shown anyway
+    static let videoLoadTimeout: TimeInterval = 2
+    /// The longest side of a video's first frame, kept to about screen resolution
+    static let posterMaxDimension: CGFloat = 1440
+    /// How much of a video the player buffers ahead; small, so its first frame shows sooner
+    static let videoForwardBufferDuration: TimeInterval = 1
 
     /// Upper bounds for a story's media when it sits next to the texts. iPhone in portrait has none: the media
     /// takes the full screen width inside `.padding16` on each side

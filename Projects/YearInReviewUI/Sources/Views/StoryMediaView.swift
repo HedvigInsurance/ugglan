@@ -1,3 +1,4 @@
+import AVFoundation
 import Kingfisher
 import SwiftUI
 import YearInReviewCore
@@ -7,10 +8,6 @@ import hCoreUI
 struct StoryMediaView: View {
     let vm: StoriesScreenViewModel
     let story: Story
-    /// False while the story waits hidden; its video stays paused meanwhile
-    var isShown = true
-    /// Called once a video has its size and first frame
-    var onVideoReady: () -> Void = {}
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
@@ -19,9 +16,10 @@ struct StoryMediaView: View {
             StoryMediaContent(
                 media: media,
                 loops: story.loopMedia,
-                isPaused: vm.isPaused || !isShown,
+                isPaused: vm.isPaused,
                 maxSize: mediaMaxSize,
-                onVideoReady: onVideoReady
+                videoPlayer: vm.videoPlayback.player,
+                video: media.videoUrl.flatMap { vm.videoPlayback.infos[$0] }
             )
         }
     }
@@ -70,14 +68,18 @@ private struct StoryMediaLayout: Layout {
 
 private struct StoryMediaContent: View {
     let media: StoryMedia
-    /// Whether a GIF or video plays on loop, or once and then stays on its last frame
+    /// Whether a GIF plays on loop, or once and then stays on its last frame. Videos loop through
+    /// `StoryVideoPlayback`
     let loops: Bool
     let isPaused: Bool
     let maxSize: CGSize
-    let onVideoReady: () -> Void
+    /// The shared player a video story shows
+    let videoPlayer: AVPlayer
+    /// The video's size and first frame, loaded from its asset before the story is shown
+    let video: StoryVideoInfo?
     @State private var gifPlayback = GIFPlaybackController()
-    /// Reported once the image has loaded or the player knows the video's dimensions, for the media's height
-    @State private var mediaSize: CGSize?
+    /// Reported once the image has loaded, for the media's height
+    @State private var imageSize: CGSize?
 
     var body: some View {
         StoryMediaLayout(maxSize: maxSize, aspectRatio: aspectRatio) {
@@ -95,7 +97,7 @@ private struct StoryMediaContent: View {
                                 gifPlayback.imageView = imageView
                             }
                             .onSuccess { result in
-                                mediaSize = result.image.size
+                                imageSize = result.image.size
                             }
                             .targetCache(ImageCache.default)
                     case let .image(url):
@@ -106,15 +108,22 @@ private struct StoryMediaContent: View {
                                     .environment(\.colorScheme, .light)
                             }
                             .onSuccess { result in
-                                mediaSize = result.image.size
+                                imageSize = result.image.size
                             }
                             .targetCache(ImageCache.default)
                             .resizable()
                             .aspectRatio(contentMode: .fit)
-                    case let .video(url):
-                        StoryVideoPlayer(url: url, loops: loops, isPaused: isPaused) { size in
-                            mediaSize = size
-                            onVideoReady()
+                    case .video:
+                        // The player's layer draws nothing until it has decoded a frame, so the first frame sits
+                        // behind it meanwhile. Both fit the same frame, so the video covers it exactly
+                        ZStack {
+                            if let poster = video?.poster {
+                                Image(uiImage: poster)
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fit)
+                                    .accessibilityHidden(true)
+                            }
+                            StoryVideoPlayer(player: videoPlayer)
                         }
                     }
                 }
@@ -128,7 +137,9 @@ private struct StoryMediaContent: View {
     }
 
     private var aspectRatio: CGFloat? {
-        guard let mediaSize, mediaSize.width > 0, mediaSize.height > 0 else { return nil }
+        guard let mediaSize = imageSize ?? video?.size, mediaSize.width > 0, mediaSize.height > 0 else {
+            return nil
+        }
         return mediaSize.width / mediaSize.height
     }
 }

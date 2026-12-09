@@ -454,9 +454,13 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
   a story's action URL opens) doesn't count towards a story's duration. The view model owns the playback Task:
   `startPlaying()`/`stopPlaying()` run on appear/disappear, a switch cancels it, and it restarts once the next story
   is shown.
-- Switching to a video story keeps the previous story on screen (`shownIndex`) until the video has its first frame,
-  or `StoryConstants.videoSizeTimeout` passes. The new story is laid out hidden and paused meanwhile, and
-  `ShownStoryLayout` takes only the shown story's size so the hidden one doesn't move it.
+- All video stories play in one player, `StoryVideoPlayback`, owned by the view model; a switch swaps its item.
+  It loads every video's size and first frame (poster) from its asset up front. A switch to a video story waits for
+  both (or `StoryConstants.videoLoadTimeout`) with the current story still on screen, and a first video story stays
+  hidden (`isShowingContent`) until then, so the media never lays out at a guessed size and jumps. The poster sits
+  behind the player layer, which is transparent until it has decoded a frame, so the switch shows the video at once;
+  don't put the poster on top or hide it on a timer.
+- Videos and GIFs loop only when the story's `loopMedia` is set; otherwise they play once and hold the last frame.
 
 ### Other modules
 

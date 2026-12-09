@@ -17,24 +17,15 @@ public struct StoriesScreen: View {
         GeometryReader { proxy in
             hForm {
                 hSection {
-                    // Keyed by index, so the shown story keeps its views (and its video playing) while the next
-                    // one lays out hidden until its video can be shown. Only the shown story is measured, so the
-                    // hidden one doesn't move or resize it
-                    ShownStoryLayout(anchor: contentAlignment == .center ? .center : .top) {
-                        ForEach(vm.laidOutIndices, id: \.self) { index in
-                            let isShown = index == vm.shownIndex
-                            StoryContentView(vm: vm, story: vm.stories[index], isShown: isShown) {
-                                vm.mediaSized(forStoryAt: index)
-                            }
-                            .layoutValue(key: IsShownStory.self, value: isShown)
-                            .opacity(isShown ? 1 : 0)
-                            .allowsHitTesting(isShown)
-                            .accessibilityHidden(!isShown)
-                        }
-                    }
-                    // Fills the form so the whole screen takes touches; centred in landscape and on iPad
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: contentAlignment)
-                    .contentShape(Rectangle())
+                    // Keyed by index, so each story starts with fresh views. Video stories all show the view model's
+                    // one player. Hidden only while a first video story's size and first frame load
+                    StoryContentView(vm: vm, story: vm.currentStory)
+                        .id(vm.currentIndex)
+                        .opacity(vm.isShowingContent ? 1 : 0)
+                        .accessibilityHidden(!vm.isShowingContent)
+                        // Fills the form so the whole screen takes touches; centred in landscape and on iPad
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: contentAlignment)
+                        .contentShape(Rectangle())
                 }
                 // When stacked the media only keeps its own smaller padding, so the texts add the section
                 // padding back themselves
@@ -69,13 +60,13 @@ public struct StoriesScreen: View {
         .onDisappear { vm.stopPlaying() }
     }
 
-    /// Only when the shown story has an action
+    /// Only when the current story has an action
     private var actionButton: AnyView? {
-        guard vm.shownStory.action != nil else { return nil }
+        guard vm.currentStory.action != nil, vm.isShowingContent else { return nil }
         return AnyView(
             hSection {
                 StoryButtonsView(vm: vm)
-                    .id(vm.shownIndex)
+                    .id(vm.currentIndex)
             }
         )
     }
@@ -96,30 +87,6 @@ public struct StoriesScreen: View {
                 guard !vm.isOnActionButton(gesture.startLocation) else { return }
                 vm.touchEnded(isOnLeadingHalf: gesture.location.x < midX)
             }
-    }
-}
-
-private struct IsShownStory: LayoutValueKey {
-    static let defaultValue = false
-}
-
-/// Stacks the stories laid out on screen like a `ZStack`, but takes only the shown story's size
-private struct ShownStoryLayout: Layout {
-    /// Where the stories are placed within the layout's bounds
-    let anchor: UnitPoint
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
-        subviews.first { $0[IsShownStory.self] }?.sizeThatFits(proposal) ?? .zero
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
-        let point = CGPoint(
-            x: bounds.minX + bounds.width * anchor.x,
-            y: bounds.minY + bounds.height * anchor.y
-        )
-        for subview in subviews {
-            subview.place(at: point, anchor: anchor, proposal: proposal)
-        }
     }
 }
 

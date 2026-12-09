@@ -7,7 +7,7 @@ struct StoryButtonsView: View {
     let vm: StoriesScreenViewModel
 
     var body: some View {
-        if let action = vm.shownStory.action {
+        if let action = vm.currentStory.action {
             StoryActionButton(vm: vm, action: action)
         }
     }

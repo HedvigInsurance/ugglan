@@ -8,10 +8,6 @@ import hCoreUI
 struct StoryContentView: View {
     let vm: StoriesScreenViewModel
     let story: Story
-    /// False while the story waits hidden for its video, which stays paused meanwhile
-    var isShown = true
-    /// Called once a video story's video can be shown
-    var onMediaSized: () -> Void = {}
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
@@ -24,12 +20,12 @@ struct StoryContentView: View {
         Group {
             if Self.isSideBySide(vertical: verticalSizeClass, horizontal: horizontalSizeClass) {
                 HStack(alignment: .top, spacing: .padding16) {
-                    StoryMediaView(vm: vm, story: story, isShown: isShown, onVideoReady: onMediaSized)
+                    StoryMediaView(vm: vm, story: story)
                     texts
                 }
             } else {
                 VStack(alignment: .leading, spacing: .padding16) {
-                    StoryMediaView(vm: vm, story: story, isShown: isShown, onVideoReady: onMediaSized)
+                    StoryMediaView(vm: vm, story: story)
                         .padding(.horizontal, .padding16)
                     texts
                         .withSectionPadding()

@@ -68,6 +68,12 @@ public enum StoryMedia: Codable, Equatable, Sendable {
         }
     }
 
+    /// The video's URL, for a video story
+    public var videoUrl: URL? {
+        if case let .video(url) = self { return url }
+        return nil
+    }
+
     /// Images and GIFs can be prefetched into the image cache, videos are streamed when shown
     public var prefetchableUrl: URL? {
         switch self {
