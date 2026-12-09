@@ -367,6 +367,10 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
 - Ongoing quotes: the feature flag check (`isResumingOngoingShopSessionsEnabled`, an inverted kill switch) is in the
   store. Dismissed IDs are stored in `UserDefaults` per member (`DismissedOngoingQuotesTracker`) to survive logout, and
   are deliberately never pruned because `fetchOngoingQuotes()` turns network errors into `[]`.
+- Home only hosts the Year in review entry point: `HomeVM` calls `YearInReviewStore.fetchStories()` with the Home
+  fetches, and `HomeActionChips` shows `YearInReviewChip` only when `stories` isn't empty. The chip and App's
+  `year-in-review` deep link set `HomeNavigationViewModel.yearInReview`, which App presents as
+  `StoriesScreen(stories:)`.
 
 ### NotificationService
 
@@ -434,6 +438,21 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
 - Dismiss confirmation depends on the `isResumeClaimEnabled` flag: when it's on, the alert only shows for resumable
   intents (resume-draft copy); when it's off, the generic claims alert always shows. The outcome screen posts
   `.claimCreated` on deinit.
+
+### YearInReviewCore and YearInReviewUI
+
+- The `showYearInReview` flag is checked in `YearInReviewStore`, not in the views: `fetchStories()` empties `stories`
+  while it is off and the store refetches when it changes, so an entry point only checks that `stories` isn't empty.
+- `fetchStories()` fetches once per session. It keeps the fetch as a `@Transient` `Task`, so a call while it is in
+  flight (a deep link during Home's fetch) awaits it. The task is cleared when the fetch fails or the flag turns off.
+- The backend localizes the stories, so the store drops them (persisted ones too) and refetches when
+  `Localization.Locale.currentLocale` changes.
+- `stories` is persisted so entry points show on a cold start, which is why `Story` and its nested types are
+  `Codable` and `Sendable`. API articles have no id, so `YearInReviewClientOctopus` uses each one's position as
+  `Story.id`.
+- `StoriesScreen` has no loading or empty state; present it only with at least one story. Time paused (held, or while
+  a story's action URL opens) doesn't count towards a story's duration, and playback runs in `.task(id:)`, which
+  cancels it when the story changes.
 
 ### Other modules
 
