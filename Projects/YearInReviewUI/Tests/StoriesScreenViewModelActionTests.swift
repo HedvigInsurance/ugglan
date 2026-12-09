@@ -246,7 +246,7 @@ extension YearInReviewUIDependencySuite {
         }
 
         /// One story per entry, with a file of that name or none. The videos' sizes and first frames come from
-        /// `gate`
+        /// `gate`, and nothing is downloaded to the video cache
         private func makeViewModel(media: [String?], gate: VideoInfoGate) throws -> StoriesScreenViewModel {
             let stories = try media.enumerated()
                 .map { index, file in
@@ -255,7 +255,11 @@ extension YearInReviewUIDependencySuite {
                 }
             let viewModel = StoriesScreenViewModel(
                 stories: stories,
-                loadVideoInfo: gate.loader
+                loadVideoInfo: gate.loader,
+                videoCache: StoryVideoCache(
+                    directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString),
+                    download: { _ in throw URLError(.cancelled) }
+                )
             )
             vm = viewModel
             return viewModel

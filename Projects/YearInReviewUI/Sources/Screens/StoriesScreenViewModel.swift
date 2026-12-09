@@ -44,13 +44,15 @@ class StoriesScreenViewModel {
 
     init(
         stories: [Story],
-        loadVideoInfo: @escaping StoryVideoPlayback.InfoLoader = StoryVideoPlayback.loadInfo
+        loadVideoInfo: @escaping StoryVideoPlayback.InfoLoader = StoryVideoPlayback.loadInfo,
+        videoCache: StoryVideoCache? = .shared
     ) {
         self.stories = stories
         self.animator = StoryAnimator(storyCount: stories.count)
         self.videoPlayback = StoryVideoPlayback(
             urls: stories.compactMap(\.media?.videoUrl),
-            loadInfo: loadVideoInfo
+            loadInfo: loadVideoInfo,
+            cache: videoCache
         )
         isShowingContent = stories.first?.media?.videoUrl == nil
         ImagePrefetcher(urls: stories.compactMap(\.media?.prefetchableUrl), options: [.targetCache(ImageCache.default)])

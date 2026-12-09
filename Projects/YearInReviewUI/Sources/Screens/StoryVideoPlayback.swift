@@ -10,7 +10,8 @@ struct StoryVideoInfo: Sendable {
 }
 
 /// The one player every video story plays in. Switching story swaps its item instead of building a new player, and
-/// each video's `StoryVideoInfo` is loaded from its asset up front.
+/// each video's `StoryVideoInfo` is loaded from its asset up front. Videos play from their file in `StoryVideoCache`
+/// once it is there.
 @MainActor
 @Observable
 final class StoryVideoPlayback {
@@ -34,7 +35,8 @@ final class StoryVideoPlayback {
 
     init(
         urls: [URL],
-        loadInfo: @escaping InfoLoader = StoryVideoPlayback.loadInfo
+        loadInfo: @escaping InfoLoader = StoryVideoPlayback.loadInfo,
+        cache: StoryVideoCache? = .shared
     ) {
         player.isMuted = true
         // Stories are short, so start on the first decoded frame instead of waiting until enough is buffered to
@@ -43,7 +45,7 @@ final class StoryVideoPlayback {
         var seen = Set<URL>()
         let uniqueUrls = urls.filter { seen.insert($0).inserted }
         for url in uniqueUrls {
-            let asset = AVURLAsset(url: url)
+            let asset = AVURLAsset(url: cache?.cachedUrl(for: url) ?? url)
             assets[url] = asset
             infoLoads[url] = Task { [weak self] in
                 let info = await loadInfo(asset)
@@ -51,6 +53,9 @@ final class StoryVideoPlayback {
                 infos[url] = info
                 infoLoads[url] = nil
             }
+        }
+        if let cache {
+            cacheVideos(uniqueUrls, in: cache)
         }
     }
 
@@ -102,6 +107,25 @@ final class StoryVideoPlayback {
     func setPaused(_ isPaused: Bool) {
         self.isPaused = isPaused
         updatePlayback()
+    }
+
+    /// Drops expired videos, then downloads the ones that aren't on disk yet, in story order, so each plays from its
+    /// file from the next time it is shown. Not tied to this object: a download finishes even if the screen closes,
+    /// so the video is cached for the next visit
+    private func cacheVideos(_ urls: [URL], in cache: StoryVideoCache) {
+        let missing = urls.filter { cache.cachedUrl(for: $0) == nil }
+        Task.detached(priority: .utility) { [weak self] in
+            cache.removeExpired()
+            for url in missing {
+                guard let file = await cache.store(url) else { continue }
+                await self?.useCachedFile(file, for: url)
+            }
+        }
+    }
+
+    /// A video streaming right now keeps its asset; the file is used the next time the video is shown
+    private func useCachedFile(_ file: URL, for url: URL) {
+        assets[url] = AVURLAsset(url: file)
     }
 
     private func updatePlayback() {

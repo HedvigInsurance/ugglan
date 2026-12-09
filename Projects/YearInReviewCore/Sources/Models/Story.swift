@@ -74,7 +74,7 @@ public enum StoryMedia: Codable, Equatable, Sendable {
         return nil
     }
 
-    /// Images and GIFs can be prefetched into the image cache, videos are streamed when shown
+    /// Images and GIFs can be prefetched into the image cache; videos go through `StoryVideoCache`
     public var prefetchableUrl: URL? {
         switch self {
         case let .image(url), let .gif(url): return url

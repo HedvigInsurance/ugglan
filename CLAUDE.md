@@ -460,6 +460,12 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
   hidden (`isShowingContent`) until then, so the media never lays out at a guessed size and jumps. The poster sits
   behind the player layer, which is transparent until it has decoded a frame, so the switch shows the video at once;
   don't put the poster on top or hide it on a timer.
+- YearInReviewCore's `StoryVideoCache` (an actor) keeps the videos in the caches directory. `StoryVideoPlayback`
+  fills it when the stories screen opens, in a detached task that outlives the screen: it first removes files older
+  than `StoryVideoCache.defaultMaxAge`, since iOS has no file expiry of its own, then downloads the missing videos
+  in story order. A video plays (and loads its size and poster) from its file once it is there; one streaming while
+  its download ends keeps streaming until it is shown again. The store does not prefetch videos on purpose, so
+  Home's fetch never downloads media.
 - Videos and GIFs loop only when the story's `loopMedia` is set; otherwise they play once and hold the last frame.
 
 ### Other modules
