@@ -6,6 +6,7 @@ import hCore
 public struct hForm<Content: View>: View, KeyboardReadable {
     @Environment(\.hFormBottomAttachedView) var bottomAttachedView
     @Environment(\.hFormAlwaysVisibleBottomAttachedView) var hFormAlwaysVisibleBottomAttachedView
+    @Environment(\.hFormAlwaysVisibleBottomBackground) var alwaysVisibleBottomBackground
     @Environment(\.hFormTitle) var hFormTitle
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     @Environment(\.hFormContentPosition) var contentPosition
@@ -234,8 +235,14 @@ public struct hForm<Content: View>: View, KeyboardReadable {
             .padding(.top, .padding16)
             .padding(.bottom, hFormIgnoreBottomPadding ? 0 : .padding16)
             .background {
-                BackgroundBlurView()
-                    .ignoresSafeArea()
+                switch alwaysVisibleBottomBackground {
+                case .blur:
+                    BackgroundBlurView()
+                        .ignoresSafeArea()
+                case .primary:
+                    hBackgroundColor.primary
+                        .ignoresSafeArea()
+                }
             }
     }
 }
@@ -355,6 +362,14 @@ public enum hFormBottomBackgroundStyle {
     case transparent
 }
 
+/// What is drawn behind the view attached with `hFormAlwaysAttachToBottom`
+public enum hFormAlwaysVisibleBottomBackground: Sendable {
+    /// Blurs the content scrolling underneath
+    case blur
+    /// The form's primary background color, hiding the content underneath
+    case primary
+}
+
 public enum HFormTitleSpacingType {
     case standard
     case small
@@ -405,6 +420,7 @@ public struct hTitle {
 extension EnvironmentValues {
     @Entry public var hEnableScrollBounce: Bool? = nil
     @Entry public var hFormAlwaysVisibleBottomAttachedView: AnyView? = nil
+    @Entry public var hFormAlwaysVisibleBottomBackground: hFormAlwaysVisibleBottomBackground = .blur
     @Entry public var hFormContentPosition: ContentPosition = .top
     @Entry public var hFormBottomAttachedView: AnyView? = nil
     @Entry public var hFormBottomBackgroundStyle: hFormBottomBackgroundStyle = .default
@@ -426,8 +442,12 @@ extension View {
 
 extension View {
     /// View that is not part of the scroll view, but just bellow it ignoring keyboard. Default spacing to top and bottom are added to this view
-    public func hFormAlwaysAttachToBottom<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+    public func hFormAlwaysAttachToBottom<Content: View>(
+        background: hFormAlwaysVisibleBottomBackground = .blur,
+        @ViewBuilder _ content: () -> Content
+    ) -> some View {
         environment(\.hFormAlwaysVisibleBottomAttachedView, AnyView(content()))
+            .environment(\.hFormAlwaysVisibleBottomBackground, background)
     }
 }
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import YearInReviewCore
 import hCore
 import hCoreUI
 
@@ -6,6 +7,7 @@ import hCoreUI
 /// left, with the title and description next to it. The action button is attached to the bottom of the screen
 struct StoryContentView: View {
     let vm: StoriesScreenViewModel
+    let story: Story
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
@@ -18,12 +20,12 @@ struct StoryContentView: View {
         Group {
             if Self.isSideBySide(vertical: verticalSizeClass, horizontal: horizontalSizeClass) {
                 HStack(alignment: .top, spacing: .padding16) {
-                    StoryMediaView(vm: vm)
+                    StoryMediaView(vm: vm, story: story)
                     texts
                 }
             } else {
                 VStack(alignment: .leading, spacing: .padding16) {
-                    StoryMediaView(vm: vm)
+                    StoryMediaView(vm: vm, story: story)
                         .padding(.horizontal, .padding16)
                     texts
                         .withSectionPadding()
@@ -44,15 +46,14 @@ struct StoryContentView: View {
     }
 
     private var title: some View {
-        hText(vm.currentStory.title, style: .body1)
+        hText(story.title, style: .body1)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .opacity(vm.reveal.title ? 1 : 0)
     }
 
     private var description: some View {
         MarkdownView(
             config: .init(
-                text: vm.currentStory.description,
+                text: story.description,
                 fontStyle: .body1,
                 color: hTextColor.Opaque.secondary,
                 linkColor: hTextColor.Opaque.primary,
@@ -66,6 +67,5 @@ struct StoryContentView: View {
         )
         .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
-        .opacity(vm.reveal.description ? 1 : 0)
     }
 }

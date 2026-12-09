@@ -17,8 +17,12 @@ public struct StoriesScreen: View {
         GeometryReader { proxy in
             hForm {
                 hSection {
-                    StoryContentView(vm: vm)
+                    // Keyed by index, so each story starts with fresh views. Video stories all show the view model's
+                    // one player. Hidden only while a first video story's size and first frame load
+                    StoryContentView(vm: vm, story: vm.currentStory)
                         .id(vm.currentIndex)
+                        .opacity(vm.isShowingContent ? 1 : 0)
+                        .accessibilityHidden(!vm.isShowingContent)
                         // Fills the form so the whole screen takes touches; centred in landscape and on iPad
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: contentAlignment)
                         .contentShape(Rectangle())
@@ -30,13 +34,12 @@ public struct StoriesScreen: View {
                         ? .none : .section
                 )
             }
-            .hFormAttachToBottom {
-                hSection {
-                    StoryButtonsView(vm: vm)
-                        .id(vm.currentIndex)
-                }
-                .padding(.top, .padding16)
-            }
+            // Pinned below the scroll view, so the button stays at the bottom even when the content scrolls. On
+            // the primary background, like the rest of the screen, instead of blurring the story behind it. Set
+            // through the environment rather than `hFormAlwaysAttachToBottom`, so a story without an action gets
+            // no bar at all (hForm pads and backs any attached view, even an empty one)
+            .environment(\.hFormAlwaysVisibleBottomAttachedView, actionButton)
+            .environment(\.hFormAlwaysVisibleBottomBackground, .primary)
             .sectionContainerStyle(.transparent)
             .hFormContentPosition(.center)
             // Simultaneous so the touch is not held back until the hForm scroll view's pan gesture fails,
@@ -53,10 +56,19 @@ public struct StoriesScreen: View {
                 }
             }
         }
-        // Restarted for every story and cancelled when the screen goes away
-        .task(id: vm.currentIndex) {
-            await vm.playCurrentStory()
-        }
+        .onAppear { vm.startPlaying() }
+        .onDisappear { vm.stopPlaying() }
+    }
+
+    /// Only when the current story has an action
+    private var actionButton: AnyView? {
+        guard vm.currentStory.action != nil, vm.isShowingContent else { return nil }
+        return AnyView(
+            hSection {
+                StoryButtonsView(vm: vm)
+                    .id(vm.currentIndex)
+            }
+        )
     }
 
     private var contentAlignment: Alignment {

@@ -451,8 +451,22 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
   `Codable` and `Sendable`. API articles have no id, so `YearInReviewClientOctopus` uses each one's position as
   `Story.id`.
 - `StoriesScreen` has no loading or empty state; present it only with at least one story. Time paused (held, or while
-  a story's action URL opens) doesn't count towards a story's duration, and playback runs in `.task(id:)`, which
-  cancels it when the story changes.
+  a story's action URL opens) doesn't count towards a story's duration. The view model owns the playback Task:
+  `startPlaying()`/`stopPlaying()` run on appear/disappear, a switch cancels it, and it restarts once the next story
+  is shown.
+- All video stories play in one player, `StoryVideoPlayback`, owned by the view model; a switch swaps its item.
+  It loads every video's size and first frame (poster) from its asset up front. A switch to a video story waits for
+  both (or `StoryConstants.videoLoadTimeout`) with the current story still on screen, and a first video story stays
+  hidden (`isShowingContent`) until then, so the media never lays out at a guessed size and jumps. The poster sits
+  behind the player layer, which is transparent until it has decoded a frame, so the switch shows the video at once;
+  don't put the poster on top or hide it on a timer.
+- YearInReviewCore's `StoryVideoCache` (an actor) keeps the videos in the caches directory. `StoryVideoPlayback`
+  fills it when the stories screen opens, in a detached task that outlives the screen: it first removes files older
+  than `StoryVideoCache.defaultMaxAge`, since iOS has no file expiry of its own, then downloads the missing videos
+  in story order. A video plays (and loads its size and poster) from its file once it is there; one streaming while
+  its download ends keeps streaming until it is shown again. The store does not prefetch videos on purpose, so
+  Home's fetch never downloads media.
+- Videos and GIFs loop only when the story's `loopMedia` is set; otherwise they play once and hold the last frame.
 
 ### Other modules
 
