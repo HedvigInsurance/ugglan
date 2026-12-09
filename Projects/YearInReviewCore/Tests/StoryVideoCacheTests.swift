@@ -28,7 +28,7 @@ struct StoryVideoCacheTests {
     @Test
     func storeDownloadsTheVideoAndKeepsItsFile() async throws {
         defer { removeDirectory() }
-        let url = try #require(URL(string: "https://hedvig.com/videos/story.mov"))
+        let url = try URL.test(path: "videos/story.mov")
         let cache = makeCache()
         #expect(cache.cachedUrl(for: url) == nil)
 
@@ -43,7 +43,7 @@ struct StoryVideoCacheTests {
     @Test
     func storeKeepsNothingFromAFailedDownload() async throws {
         defer { removeDirectory() }
-        let url = try #require(URL(string: "https://hedvig.com/videos/story.mov"))
+        let url = try URL.test(path: "videos/story.mov")
         let cache = makeCache(statusCode: 404)
 
         #expect(await cache.store(url) == nil)
@@ -53,8 +53,8 @@ struct StoryVideoCacheTests {
     @Test
     func removeExpiredDropsOnlyVideosOlderThanTheMaxAge() async throws {
         defer { removeDirectory() }
-        let fresh = try #require(URL(string: "https://hedvig.com/videos/fresh.mov"))
-        let stale = try #require(URL(string: "https://hedvig.com/videos/stale.mov"))
+        let fresh = try URL.test(path: "videos/fresh.mov")
+        let stale = try URL.test(path: "videos/stale.mov")
         let cache = makeCache()
         _ = await cache.store(fresh)
         let staleFile = try #require(await cache.store(stale))

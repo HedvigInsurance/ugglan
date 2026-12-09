@@ -306,9 +306,15 @@ private final class VideoInfoGate: Sendable {
     /// `size` and a blank image of that size; nothing when the load was cancelled
     var loader: StoryVideoPlayback.InfoLoader {
         { [released] _ in
-            for await _ in released {}
+            for await _ in released {
+                // Only waits for the stream to finish; nothing is sent on it
+            }
             guard !Task.isCancelled else { return StoryVideoInfo() }
-            return StoryVideoInfo(size: Self.size, poster: UIGraphicsImageRenderer(size: Self.size).image { _ in })
+            let poster = UIGraphicsImageRenderer(size: Self.size)
+                .image { _ in
+                    // Nothing drawn: a blank image is enough for a poster
+                }
+            return StoryVideoInfo(size: Self.size, poster: poster)
         }
     }
 }
