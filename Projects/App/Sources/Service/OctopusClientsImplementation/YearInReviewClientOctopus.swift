@@ -20,6 +20,7 @@ class YearInReviewClientOctopus: YearInReviewClient {
                     title: article.title,
                     description: article.description,
                     fileUrl: article.fileUrl.flatMap { URL(string: $0) },
+                    loopMedia: article.loopMedia,
                     action: action
                 )
             }

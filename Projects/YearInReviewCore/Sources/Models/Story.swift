@@ -7,6 +7,8 @@ public struct Story: Codable, Identifiable, Equatable, Sendable {
     public let description: String
     /// Nil for stories without a file, like the one showing how long the member has been insured
     public let media: StoryMedia?
+    /// Whether a GIF or video plays on loop; when false it plays once and stops on its last frame
+    public let loopMedia: Bool
     public let action: StoryAction?
 
     public init(
@@ -14,12 +16,14 @@ public struct Story: Codable, Identifiable, Equatable, Sendable {
         title: String,
         description: String,
         fileUrl: URL?,
+        loopMedia: Bool = false,
         action: StoryAction? = nil
     ) {
         self.id = id
         self.title = title
         self.description = description
         self.media = fileUrl.map { StoryMedia(url: $0) }
+        self.loopMedia = loopMedia
         self.action = action
     }
 }

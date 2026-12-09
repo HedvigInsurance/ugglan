@@ -20,6 +20,32 @@ struct StoryMediaTests {
     }
 
     @Test
+    func storyDoesNotLoopMediaByDefault() throws {
+        let url = try #require(URL(string: "https://hedvig.com/story.mp4"))
+        let story = Story(id: "id", title: "title", description: "description", fileUrl: url)
+
+        #expect(story.loopMedia == false)
+    }
+
+    @Test(arguments: [true, false])
+    func storyKeepsLoopMedia(loopMedia: Bool) throws {
+        let url = try #require(URL(string: "https://hedvig.com/story.gif"))
+        let story = Story(id: "id", title: "title", description: "description", fileUrl: url, loopMedia: loopMedia)
+
+        #expect(story.loopMedia == loopMedia)
+    }
+
+    @Test(arguments: [true, false])
+    func loopMediaSurvivesEncoding(loopMedia: Bool) throws {
+        let url = try #require(URL(string: "https://hedvig.com/story.mp4"))
+        let story = Story(id: "id", title: "title", description: "description", fileUrl: url, loopMedia: loopMedia)
+
+        let decoded = try JSONDecoder().decode(Story.self, from: JSONEncoder().encode(story))
+
+        #expect(decoded.loopMedia == loopMedia)
+    }
+
+    @Test
     func gifExtensionIsGif() throws {
         let url = try #require(URL(string: "https://hedvig.com/story.gif"))
 

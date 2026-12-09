@@ -1,16 +1,17 @@
 import AVKit
 import SwiftUI
 
-/// Plays a story's video muted and looping forever, without controls, and pauses it while the story is held.
-/// Fits the video in whatever frame it is given; `onVideoSizeChange` reports the video's dimensions so
-/// the caller can size that frame.
+/// Plays a story's video muted, without controls, and pauses it while the story is held. Loops forever when `loops`
+/// is set, otherwise plays once and stays on the last frame. Fits the video in whatever frame it is given;
+/// `onVideoSizeChange` reports the video's dimensions so the caller can size that frame.
 struct StoryVideoPlayer: UIViewRepresentable {
     let url: URL
+    let loops: Bool
     let isPaused: Bool
     let onVideoSizeChange: @MainActor (CGSize) -> Void
 
     func makeUIView(context _: Context) -> StoryVideoPlayerView {
-        StoryVideoPlayerView(url: url, isPaused: isPaused, onVideoSizeChange: onVideoSizeChange)
+        StoryVideoPlayerView(url: url, loops: loops, isPaused: isPaused, onVideoSizeChange: onVideoSizeChange)
     }
 
     func updateUIView(_ view: StoryVideoPlayerView, context _: Context) {
@@ -20,8 +21,9 @@ struct StoryVideoPlayer: UIViewRepresentable {
 
 final class StoryVideoPlayerView: UIView {
     private let player: AVQueuePlayer
-    /// Keeps re-queueing the item so the video loops seamlessly; released together with the view
-    private let looper: AVPlayerLooper
+    /// Keeps re-queueing the item so the video loops seamlessly; released together with the view. Nil when the
+    /// video plays once
+    private let looper: AVPlayerLooper?
     private var readyObservation: NSKeyValueObservation?
     private var isPaused: Bool
     /// Playback waits for the audio session category, which is set off the main thread
@@ -29,10 +31,17 @@ final class StoryVideoPlayerView: UIView {
 
     override static var layerClass: AnyClass { AVPlayerLayer.self }
 
-    init(url: URL, isPaused: Bool, onVideoSizeChange: @escaping @MainActor (CGSize) -> Void) {
+    init(url: URL, loops: Bool, isPaused: Bool, onVideoSizeChange: @escaping @MainActor (CGSize) -> Void) {
         let item = AVPlayerItem(url: url)
-        player = AVQueuePlayer()
-        looper = AVPlayerLooper(player: player, templateItem: item)
+        if loops {
+            player = AVQueuePlayer()
+            looper = AVPlayerLooper(player: player, templateItem: item)
+        } else {
+            player = AVQueuePlayer(items: [item])
+            // A queue player removes a finished item by default, which would leave the layer blank
+            player.actionAtItemEnd = .pause
+            looper = nil
+        }
         self.isPaused = isPaused
         super.init(frame: .zero)
         player.isMuted = true

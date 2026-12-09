@@ -18,6 +18,7 @@ struct StoryMediaView: View {
         if let media = story.media {
             StoryMediaContent(
                 media: media,
+                loops: story.loopMedia,
                 isPaused: vm.isPaused || !isShown,
                 maxSize: mediaMaxSize,
                 onVideoReady: onVideoReady
@@ -69,6 +70,8 @@ private struct StoryMediaLayout: Layout {
 
 private struct StoryMediaContent: View {
     let media: StoryMedia
+    /// Whether a GIF or video plays on loop, or once and then stays on its last frame
+    let loops: Bool
     let isPaused: Bool
     let maxSize: CGSize
     let onVideoReady: () -> Void
@@ -85,7 +88,8 @@ private struct StoryMediaContent: View {
                     switch media {
                     case let .gif(url):
                         KFAnimatedImage(url)
-                            .configure { [gifPlayback] imageView in
+                            .configure { [gifPlayback, loops] imageView in
+                                imageView.repeatCount = loops ? .infinite : .once
                                 imageView.contentMode = .scaleAspectFit
                                 imageView.clipsToBounds = true
                                 gifPlayback.imageView = imageView
@@ -108,7 +112,7 @@ private struct StoryMediaContent: View {
                             .resizable()
                             .aspectRatio(contentMode: .fit)
                     case let .video(url):
-                        StoryVideoPlayer(url: url, isPaused: isPaused) { size in
+                        StoryVideoPlayer(url: url, loops: loops, isPaused: isPaused) { size in
                             mediaSize = size
                             onVideoReady()
                         }
