@@ -86,6 +86,7 @@ scripts/codegen.sh --update-schema  # Pull the latest dev GraphQL schema — com
 | TravelCertificateCore | Travel certificate models, client protocol, service wrapper and demo client (UI-free) |
 | TravelCertificateUI | Travel insurance certificate list and generation flow (built on TravelCertificateCore) |
 | YearInReviewCore | Year in review story models, client protocol, demo client and `YearInReviewStore` (UI-free) |
+| YearInReviewUI | Year in review stories screen and ViewModel (built on YearInReviewCore) |
 
 ## Project Structure
 
