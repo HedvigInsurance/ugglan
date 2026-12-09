@@ -23,6 +23,7 @@ import ProfileCore
 import SubmitClaimChat
 import TerminateContractsCore
 import TravelCertificateCore
+import YearInReviewCore
 import hCore
 import hGraphQL
 
@@ -66,6 +67,7 @@ enum DI {
             let onboardingClient = OnboardingClientDemo()
             let puppyGuideClient = PuppyGuideClientDemo()
             let terminateContractsClient = TerminateContractsClientDemo()
+            let yearInReviewClient = YearInReviewClientDemo()
 
             Dependencies.shared.add(module: Module { () -> FeatureFlagsClient in featureFlagsClient })
             Dependencies.shared.add(module: Module { () -> ExperimentProvider in featureFlagsClient })
@@ -92,6 +94,7 @@ enum DI {
             Dependencies.shared.add(module: Module { () -> OnboardingClient in onboardingClient })
             Dependencies.shared.add(module: Module { () -> PuppyGuideClient in puppyGuideClient })
             Dependencies.shared.add(module: Module { () -> TerminateContractsClient in terminateContractsClient })
+            Dependencies.shared.add(module: Module { () -> YearInReviewClient in yearInReviewClient })
         } else {
             let paymentService = hPaymentClientOctopus()
             let hCampaignsService = hCampaignsClientOctopus()
@@ -127,6 +130,7 @@ enum DI {
             let onboardingClient = OnboardingClientOctopus()
             let puppyGuideClient = PuppyGuideClientOctopus()
             Dependencies.shared.add(module: Module { () -> ChangeMileageClient in changeMileageClient })
+            let yearInReviewClient = YearInReviewClientOctopus()
             switch Environment.current {
             case .staging:
                 Dependencies.shared.add(module: Module { () -> FeatureFlagsClient in featureFlagsClientUnleash })
@@ -160,6 +164,7 @@ enum DI {
                 Dependencies.shared.add(module: Module { () -> PetChipIdClient in petChipIdClient })
                 Dependencies.shared.add(module: Module { () -> OnboardingClient in onboardingClient })
                 Dependencies.shared.add(module: Module { () -> PuppyGuideClient in puppyGuideClient })
+                Dependencies.shared.add(module: Module { () -> YearInReviewClient in yearInReviewClient })
             case .production, .custom:
                 Dependencies.shared.add(module: Module { () -> FeatureFlagsClient in featureFlagsClientUnleash })
                 Dependencies.shared.add(module: Module { () -> ExperimentProvider in featureFlagsClientUnleash })
@@ -192,6 +197,7 @@ enum DI {
                 Dependencies.shared.add(module: Module { () -> PetChipIdClient in petChipIdClient })
                 Dependencies.shared.add(module: Module { () -> OnboardingClient in onboardingClient })
                 Dependencies.shared.add(module: Module { () -> PuppyGuideClient in puppyGuideClient })
+                Dependencies.shared.add(module: Module { () -> YearInReviewClient in yearInReviewClient })
             }
         }
     }
