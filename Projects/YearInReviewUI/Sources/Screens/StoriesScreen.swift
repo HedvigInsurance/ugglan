@@ -17,11 +17,24 @@ public struct StoriesScreen: View {
         GeometryReader { proxy in
             hForm {
                 hSection {
-                    StoryContentView(vm: vm)
-                        .id(vm.currentIndex)
-                        // Fills the form so the whole screen takes touches; centred in landscape and on iPad
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: contentAlignment)
-                        .contentShape(Rectangle())
+                    // Keyed by index, so the shown story keeps its views (and its video playing) while the next
+                    // one lays out hidden until its video can be shown. Only the shown story is measured, so the
+                    // hidden one doesn't move or resize it
+                    ShownStoryLayout(anchor: contentAlignment == .center ? .center : .top) {
+                        ForEach(vm.laidOutIndices, id: \.self) { index in
+                            let isShown = index == vm.shownIndex
+                            StoryContentView(vm: vm, story: vm.stories[index], isShown: isShown) {
+                                vm.mediaSized(forStoryAt: index)
+                            }
+                            .layoutValue(key: IsShownStory.self, value: isShown)
+                            .opacity(isShown ? 1 : 0)
+                            .allowsHitTesting(isShown)
+                            .accessibilityHidden(!isShown)
+                        }
+                    }
+                    // Fills the form so the whole screen takes touches; centred in landscape and on iPad
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: contentAlignment)
+                    .contentShape(Rectangle())
                 }
                 // When stacked the media only keeps its own smaller padding, so the texts add the section
                 // padding back themselves
@@ -30,13 +43,12 @@ public struct StoriesScreen: View {
                         ? .none : .section
                 )
             }
-            .hFormAttachToBottom {
-                hSection {
-                    StoryButtonsView(vm: vm)
-                        .id(vm.currentIndex)
-                }
-                .padding(.top, .padding16)
-            }
+            // Pinned below the scroll view, so the button stays at the bottom even when the content scrolls. On
+            // the primary background, like the rest of the screen, instead of blurring the story behind it. Set
+            // through the environment rather than `hFormAlwaysAttachToBottom`, so a story without an action gets
+            // no bar at all (hForm pads and backs any attached view, even an empty one)
+            .environment(\.hFormAlwaysVisibleBottomAttachedView, actionButton)
+            .environment(\.hFormAlwaysVisibleBottomBackground, .primary)
             .sectionContainerStyle(.transparent)
             .hFormContentPosition(.center)
             // Simultaneous so the touch is not held back until the hForm scroll view's pan gesture fails,
@@ -53,10 +65,19 @@ public struct StoriesScreen: View {
                 }
             }
         }
-        // Restarted for every story and cancelled when the screen goes away
-        .task(id: vm.currentIndex) {
-            await vm.playCurrentStory()
-        }
+        .onAppear { vm.startPlaying() }
+        .onDisappear { vm.stopPlaying() }
+    }
+
+    /// Only when the shown story has an action
+    private var actionButton: AnyView? {
+        guard vm.shownStory.action != nil else { return nil }
+        return AnyView(
+            hSection {
+                StoryButtonsView(vm: vm)
+                    .id(vm.shownIndex)
+            }
+        )
     }
 
     private var contentAlignment: Alignment {
@@ -75,6 +96,30 @@ public struct StoriesScreen: View {
                 guard !vm.isOnActionButton(gesture.startLocation) else { return }
                 vm.touchEnded(isOnLeadingHalf: gesture.location.x < midX)
             }
+    }
+}
+
+private struct IsShownStory: LayoutValueKey {
+    static let defaultValue = false
+}
+
+/// Stacks the stories laid out on screen like a `ZStack`, but takes only the shown story's size
+private struct ShownStoryLayout: Layout {
+    /// Where the stories are placed within the layout's bounds
+    let anchor: UnitPoint
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
+        subviews.first { $0[IsShownStory.self] }?.sizeThatFits(proposal) ?? .zero
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
+        let point = CGPoint(
+            x: bounds.minX + bounds.width * anchor.x,
+            y: bounds.minY + bounds.height * anchor.y
+        )
+        for subview in subviews {
+            subview.place(at: point, anchor: anchor, proposal: proposal)
+        }
     }
 }
 

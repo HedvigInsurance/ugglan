@@ -451,8 +451,12 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
   `Codable` and `Sendable`. API articles have no id, so `YearInReviewClientOctopus` uses each one's position as
   `Story.id`.
 - `StoriesScreen` has no loading or empty state; present it only with at least one story. Time paused (held, or while
-  a story's action URL opens) doesn't count towards a story's duration, and playback runs in `.task(id:)`, which
-  cancels it when the story changes.
+  a story's action URL opens) doesn't count towards a story's duration. The view model owns the playback Task:
+  `startPlaying()`/`stopPlaying()` run on appear/disappear, a switch cancels it, and it restarts once the next story
+  is shown.
+- Switching to a video story keeps the previous story on screen (`shownIndex`) until the video has its first frame,
+  or `StoryConstants.videoSizeTimeout` passes. The new story is laid out hidden and paused meanwhile, and
+  `ShownStoryLayout` takes only the shown story's size so the hidden one doesn't move it.
 
 ### Other modules
 

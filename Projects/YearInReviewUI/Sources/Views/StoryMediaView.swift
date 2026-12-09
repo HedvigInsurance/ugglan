@@ -6,13 +6,22 @@ import hCoreUI
 /// The current story's media, if it has any, capped to a size that suits the screen
 struct StoryMediaView: View {
     let vm: StoriesScreenViewModel
+    let story: Story
+    /// False while the story waits hidden; its video stays paused meanwhile
+    var isShown = true
+    /// Called once a video has its size and first frame
+    var onVideoReady: () -> Void = {}
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
-        if let media = vm.currentStory.media {
-            StoryMediaContent(media: media, isPaused: vm.isPaused, maxSize: mediaMaxSize)
-                .opacity(vm.reveal.media ? 1 : 0)
+        if let media = story.media {
+            StoryMediaContent(
+                media: media,
+                isPaused: vm.isPaused || !isShown,
+                maxSize: mediaMaxSize,
+                onVideoReady: onVideoReady
+            )
         }
     }
 
@@ -62,6 +71,7 @@ private struct StoryMediaContent: View {
     let media: StoryMedia
     let isPaused: Bool
     let maxSize: CGSize
+    let onVideoReady: () -> Void
     @State private var gifPlayback = GIFPlaybackController()
     /// Reported once the image has loaded or the player knows the video's dimensions, for the media's height
     @State private var mediaSize: CGSize?
@@ -100,6 +110,7 @@ private struct StoryMediaContent: View {
                     case let .video(url):
                         StoryVideoPlayer(url: url, isPaused: isPaused) { size in
                             mediaSize = size
+                            onVideoReady()
                         }
                     }
                 }
