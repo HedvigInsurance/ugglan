@@ -14,15 +14,26 @@ for project in $STAGED_PROJECTS; do
     fi
 done
 
-SWIFT_FORMAT_PATH=$(find . -type f -name swift-format | grep -v '.dSYM')
+# The pinned swift-format (scripts/install-swift-format.sh, same version as the SwiftFormat workflow) lives in the
+# main checkout's build/, which linked worktrees share through the common git dir.
+MAIN_CHECKOUT=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+SWIFT_FORMAT="$MAIN_CHECKOUT/build/swift-format/.build/release/swift-format"
 
 # Derived/ is generator output (SwiftGen, committed; Apollo, gitignored); formatting it would make every
 # regeneration a diff
-for file_path in $(git diff --name-only --cached --diff-filter=AMRCT | grep ".swift$" | grep -v "/Derived/"); do
-    if [ "$(basename "$file_path")" = "Package.swift" ]; then
-        continue
-    fi
-    $SWIFT_FORMAT_PATH -i "${file_path}";
-    sed -i '' -e '1,/^import/{/^\/\/.*/d;}' -e '/./,$!d' $file_path
-    git add $file_path
-done
+STAGED_SWIFT=$(git diff --name-only --cached --diff-filter=AMRCT -- '*.swift' \
+    | grep -v "/Derived/" | grep -v "Package.swift$")
+[ -z "$STAGED_SWIFT" ] && exit 0
+
+if [ ! -x "$SWIFT_FORMAT" ]; then
+    echo "error: swift-format isn't built, so the staged Swift files can't be formatted." >&2
+    echo "       Run scripts/install-swift-format.sh (from $MAIN_CHECKOUT), then commit again." >&2
+    exit 1
+fi
+
+# Read line by line: several Swift files have spaces in their names
+while IFS= read -r file_path; do
+    "$SWIFT_FORMAT" format -i "$file_path"
+    sed -i '' -e '1,/^import/{/^\/\/.*/d;}' -e '/./,$!d' "$file_path"
+    git add "$file_path"
+done <<< "$STAGED_SWIFT"

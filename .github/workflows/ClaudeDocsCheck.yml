@@ -1,0 +1,26 @@
+name: Claude Docs Check
+
+# CLAUDE.md, .claude/agents, .claude/rules and .claude/skills must not reference files or Swift symbols that no
+# longer exist. The checker only needs git and Python, so it runs on every PR on a plain Ubuntu runner, independent
+# of the Xcode runners: a renamed Swift file can break a doc reference without touching the docs themselves.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: claude-docs-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check Claude instruction files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check Claude instruction files
+        run: scripts/check-claude-docs.py

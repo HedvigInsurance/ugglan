@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/accessibility-check.sh",
+            "timeout": 30,
+            "statusMessage": "Checking accessibility"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(scripts/generate.sh:*)",
+      "Bash(scripts/codegen.sh:*)",
+      "Bash(scripts/check-claude-docs.py:*)",
+      "Bash(scripts/accessibility/check-accessibility.sh:*)"
+    ]
+  }
+}
