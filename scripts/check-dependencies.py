@@ -69,6 +69,15 @@ def version_tuple(version):
     return tuple(numbers + [0] * (3 - len(numbers)))
 
 
+def match_requirement(text):
+    """Returns the kind and match of the requirement at the start of `text`, or ("unknown", None)."""
+    for kind, pattern in REQUIREMENTS:
+        requirement = pattern.match(text)
+        if requirement:
+            return kind, requirement
+    return "unknown", None
+
+
 def parse_manifests():
     dependencies = {}
     for manifest in MANIFESTS:
@@ -78,13 +87,7 @@ def parse_manifests():
             key = url.lower().removesuffix(".git").rstrip("/")
             if any(excluded in key for excluded in EXCLUDED):
                 continue
-            rest = text[match.end() :]
-            for kind, pattern in REQUIREMENTS:
-                requirement = pattern.match(rest)
-                if requirement:
-                    break
-            else:
-                kind, requirement = "unknown", None
+            kind, requirement = match_requirement(text[match.end() :])
             current = requirement.group(1) if requirement else ""
             dependency = dependencies.setdefault(key, Dependency(url=url, kind=kind, current=current))
             dependency.files.append(str(manifest.relative_to(ROOT)))
@@ -127,7 +130,20 @@ def check(dependency):
     if not tags:
         dependency.status = "⚠️ No release tags found"
         return dependency
+    compare(dependency, tags)
+    return dependency
 
+
+def change_kind(current, latest):
+    if latest[0] > current[0]:
+        return "Major"
+    if latest[1] > current[1]:
+        return "Minor"
+    return "Patch"
+
+
+def compare(dependency, tags):
+    """Sets the latest release, status and has_update of `dependency` from its release tags."""
     current = version_tuple(dependency.current)
     latest = max(tags)
     dependency.latest = tags[latest]
@@ -141,9 +157,7 @@ def check(dependency):
         dependency.status = "✅ Up to date" if dependency.kind == "exact" else "✅ Resolves to the latest"
     else:
         dependency.has_update = True
-        change = "Major" if latest[0] > current[0] else "Minor" if latest[1] > current[1] else "Patch"
-        dependency.status = f"⬆️ {change} update available"
-    return dependency
+        dependency.status = f"⬆️ {change_kind(current, latest)} update available"
 
 
 def apply_updates(updates):
