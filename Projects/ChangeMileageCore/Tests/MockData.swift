@@ -51,6 +51,7 @@ enum MileageFixtures {
         displayName: "1 000 mil",
         isCurrent: false,
         totalCost: .init(premium: .init(gross: .sek(371), net: .sek(371)), discounts: []),
+        costBreakdown: [.init(title: "Bilförsäkring", value: "371 kr/mån")],
         displayItems: [.init(title: "Körsträcka per år", value: "1 000 mil", previousValue: "1 500 mil")]
     )
 
@@ -59,6 +60,7 @@ enum MileageFixtures {
         displayName: "1 500 mil",
         isCurrent: true,
         totalCost: .init(premium: .init(gross: .sek(412), net: .sek(412)), discounts: []),
+        costBreakdown: [.init(title: "Bilförsäkring", value: "412 kr/mån")],
         displayItems: [.init(title: "Körsträcka per år", value: "1 500 mil", previousValue: nil)]
     )
 
@@ -67,6 +69,7 @@ enum MileageFixtures {
         displayName: "2 000 mil",
         isCurrent: false,
         totalCost: .init(premium: .init(gross: .sek(449), net: .sek(449)), discounts: []),
+        costBreakdown: [.init(title: "Bilförsäkring", value: "449 kr/mån")],
         displayItems: [.init(title: "Körsträcka per år", value: "2 000 mil", previousValue: "1 500 mil")]
     )
 

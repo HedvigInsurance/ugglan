@@ -60,6 +60,28 @@ extension ChangeMileageDependencySuite {
         }
 
         @Test
+        func asQuoteSummaryMapsTheSelectedQuoteCostBreakdownSuccess() async {
+            // asQuoteSummary() formats the activation date, which resolves DateService from the DI container.
+            Dependencies.shared.add(module: Module { () -> DateService in DateService() })
+            do {
+                client = MockData.createMockChangeMileage()
+                let model = ChangeMileageViewModel(contract: MileageFixtures.contract)
+                vm = model
+                await waitUntil(description: "intent loaded") { model.viewState == .success }
+
+                model.select(quoteId: MileageFixtures.higherQuote.id)
+
+                let breakdown = model.asQuoteSummary().contracts.first?.priceBreakdownItems
+                #expect(
+                    breakdown?.map { MileageCostItem(title: $0.displayTitle, value: $0.displayValue) }
+                        == MileageFixtures.higherQuote.costBreakdown
+                )
+            }
+            await expectClientAndViewModelReleased()
+            Dependencies.shared.remove(for: DateService.self)
+        }
+
+        @Test
         func userErrorIsShownWithItsMessage() async {
             do {
                 client = MockData.createMockChangeMileage(createIntent: { _ in

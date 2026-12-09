@@ -36,7 +36,7 @@ extension ChangeMileageViewModel {
                         },
                         insuranceLimits: [],
                         typeOfContract: contract.typeOfContract,
-                        priceBreakdownItems: priceBreakdownItems(for: quote)
+                        priceBreakdownItems: quote.costBreakdown.map { .init(title: $0.title, value: $0.value) }
                     )
                 ]
             } ?? []
@@ -49,13 +49,5 @@ extension ChangeMileageViewModel {
             }
 
         return QuoteSummary(contracts: contracts, activationDate: activationDate, totalPrice: totalPrice)
-    }
-
-    private func priceBreakdownItems(for quote: MileageQuote) -> [QuoteDisplayItem] {
-        let discounts: [QuoteDisplayItem] = quote.totalCost.discounts.map {
-            .init(title: $0.displayName, value: $0.displayValue)
-        }
-        return [.init(title: contract.displayName, value: quote.totalCost.premium.gross.formattedAmountPerMonth)]
-            + discounts
     }
 }
