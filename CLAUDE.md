@@ -351,8 +351,10 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
   would draw its own button and drop the tooltip). Only `ActiveHomeView` may set the bar's visibility — any
   `.toolbar(_, for: .navigationBar)` outside it swallows the switch on iOS 27.
 - `QuickActionsViewModel.perform(_:)` is shared by Home and Help Center, so changing it changes both screens. The
-  "hide cancellation" filter (`isCancelInsuranceHiddenFromHomeScreen`) lives in `homeQuickActions` because Help Center
-  must keep offering cancellation.
+  "hide cancellation" filter (`isCancelInsuranceHiddenFromHomeScreen`) lives in `homeQuickActions` (HomeUI's
+  `Models/HomeStore+QuickActions.swift`) because Help Center must keep offering cancellation.
+- `markPuppyGuideStoryAsRead(id:)` / `ratePuppyGuideStory(id:rating:)` update `HomeStore` optimistically, revert on
+  failure and return the error; the caller (`PuppyArticleViewModel`) shows the toast.
 - Ongoing quotes: the feature flag check (`isResumingOngoingShopSessionsEnabled`, an inverted kill switch) is in the
   store. Dismissed IDs are stored in `UserDefaults` per member (`DismissedOngoingQuotesTracker`) to survive logout, and
   are deliberately never pruned because `fetchOngoingQuotes()` turns network errors into `[]`.
