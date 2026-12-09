@@ -1,0 +1,60 @@
+name: CheckDependencies
+
+# Weekly update of the Swift packages that have a newer release than the manifests allow
+# (scripts/check-dependencies.py --apply), major versions included, so the PR may need code changes before it builds.
+# The umbrella and KMP-NativeCoroutines are not checked: they are bumped together with the Kotlin side.
+on:
+  workflow_dispatch:
+  schedule:
+    # Mondays at 06:00 UTC, alongside UpdateLocalization
+    - cron: '0 6 * * 1'
+
+jobs:
+  update-dependencies:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+
+      # The committed project.xcproj (JSON) format needs Xcode 27.2+, see the verify-generated job in RunTestsArm64.
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+
+      - name: Install mise + Tuist
+        run: scripts/install-tuist.sh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update dependencies
+        id: check
+        run: |
+          scripts/check-dependencies.py --apply > "$RUNNER_TEMP/dependency-report.md"
+          cat "$RUNNER_TEMP/dependency-report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Regenerate projects
+        if: steps.check.outputs.has_updates == 'true'
+        run: scripts/generate.sh --no-open
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: Update Swift package dependencies"
+          committer: hedvig-ops-bot <infra@hedvig.com>
+          author: hedvig-ops-bot <infra@hedvig.com>
+          # Fixed branch name: later runs reset this branch to base + one commit and force-push, updating the same
+          # PR instead of opening a new one. A manual commit pushed here (e.g. fixing a breaking change) is lost on
+          # the next run, so move such work to a branch of its own.
+          branch: "chore/update-dependencies"
+          # Clean up once the PR is merged or closed, so the next run starts fresh.
+          delete-branch: true
+          title: "chore: Update Swift package dependencies"
+          body-path: ${{ runner.temp }}/dependency-report.md
+          labels: |
+            dependencies
+            automated
