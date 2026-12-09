@@ -263,6 +263,15 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
 - `LoggedInNavigation.swift` is very large (1300+ lines): tabs, push handling and deep link handling all live there.
 - `ApplicationState` transitions happen through a property observer (`didSet`), not a dedicated state machine.
 
+### ChangeMileageCore and ChangeMileageUI
+
+- The current quote's `id` is the id of the agreement being changed, not a quote; it must never be committed.
+- `quotes` are sorted ascending by mileage, which the lower-mileage notice relies on. That notice is decided on the
+  client (`isLowerThanCurrentSelected`); the API has no message for it.
+- A successful commit posts `.mileageChanged`, which App observes to refetch contracts. Closing the processing screen
+  after a successful commit posts `.openCrossSell` with `.changeMileage(contractId:)`, so the cross-sell sheet can
+  recommend addons for that car.
+
 ### ChatCore and ChatUI
 
 - The message list is flipped (`.flippedUpsideDown()`) so new messages appear at the bottom. Keep this in mind when
