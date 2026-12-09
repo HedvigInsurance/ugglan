@@ -110,9 +110,14 @@ class StoriesScreenViewModel {
         goToAdjacentStory(forward: !isOnLeadingHalf)
     }
 
-    /// Used by a tap and by VoiceOver's adjustable action, which stands in for tapping either half
+    /// Used by a tap and by VoiceOver's adjustable action, which stands in for tapping either half.
+    /// Going forward from the last story shows all of its content and fills its progress bar right away instead.
     func goToAdjacentStory(forward: Bool) {
         let index = forward ? currentIndex + 1 : currentIndex - 1
+        if forward, index == stories.count, !animator.isSwitching {
+            animator.finish(storyAt: currentIndex)
+            return
+        }
         Task { await goToStory(at: index) }
     }
 }

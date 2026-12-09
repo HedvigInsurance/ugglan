@@ -23,6 +23,9 @@ final class StoryVideoPlayerView: UIView {
     /// Keeps re-queueing the item so the video loops seamlessly; released together with the view
     private let looper: AVPlayerLooper
     private var sizeObservation: NSKeyValueObservation?
+    private var isPaused = false
+    /// Playback waits for the audio session category, which is set off the main thread
+    private var isAudioSessionConfigured = false
 
     override static var layerClass: AnyClass { AVPlayerLayer.self }
 
@@ -45,9 +48,19 @@ final class StoryVideoPlayerView: UIView {
             }
         }
         // Even muted, a playing AVPlayer activates the audio session, which with the default category stops the
-        // member's own music. Set before playback starts, like the login video does, so it mixes in instead
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: .mixWithOthers)
-        player.play()
+        // member's own music. Set before playback starts so it mixes in instead. Setting it can block while the
+        // session is active, so do it off the main thread and start playing once it is set
+        Task { [weak self] in
+            await Task.detached(priority: .userInitiated) {
+                try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: .mixWithOthers)
+            }
+            .value
+            guard let self else { return }
+            isAudioSessionConfigured = true
+            if !isPaused {
+                player.play()
+            }
+        }
     }
 
     @available(*, unavailable)
@@ -56,6 +69,8 @@ final class StoryVideoPlayerView: UIView {
     }
 
     func setPaused(_ isPaused: Bool) {
+        self.isPaused = isPaused
+        guard isAudioSessionConfigured else { return }
         if isPaused {
             player.pause()
         } else {

@@ -47,6 +47,17 @@ final class StoryAnimator {
         withAnimation { reveal.action = true }
     }
 
+    /// Shows all of the story's content at once and fills its progress bar, skipping the remaining delays. The
+    /// reveal steps and progress ticks still to come then find everything done and change nothing
+    func finish(storyAt index: Int) {
+        withAnimation {
+            reveal = StoryReveal(media: true, title: true, description: true, action: true)
+        }
+        withAnimation(.easeInOut(duration: StoryConstants.barTransitionDuration)) {
+            barProgress[index] = 1
+        }
+    }
+
     private func fillProgress(at index: Int) async throws {
         let increment = StoryConstants.tickInterval / StoryConstants.storyDuration
         while barProgress[index] < 1 {

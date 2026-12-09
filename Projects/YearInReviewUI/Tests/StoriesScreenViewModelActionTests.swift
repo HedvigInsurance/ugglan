@@ -117,6 +117,12 @@ extension YearInReviewUIDependencySuite {
                 viewModel.goToAdjacentStory(forward: true)
                 await waitPastStorySwitch()
                 #expect(viewModel.currentIndex == 1, "there is no story past the last one")
+                let reveal = viewModel.reveal
+                #expect(
+                    reveal.media && reveal.title && reveal.description && reveal.action,
+                    "going forward from the last story shows all of its content"
+                )
+                #expect(viewModel.barProgress[1] == 1, "going forward from the last story fills its progress bar")
 
                 viewModel.goToAdjacentStory(forward: false)
                 await waitUntil(description: "moves back to the first story") { viewModel.currentIndex == 0 }
