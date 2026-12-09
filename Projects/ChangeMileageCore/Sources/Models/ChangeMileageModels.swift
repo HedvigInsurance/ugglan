@@ -20,14 +20,14 @@ public struct MileageQuote: Equatable, Hashable, Identifiable, Sendable {
     public let id: String
     public let displayName: String
     public let isCurrent: Bool
-    public let totalCost: Premium
+    public let totalCost: ItemCost
     public let displayItems: [MileageDisplayItem]
 
     public init(
         id: String,
         displayName: String,
         isCurrent: Bool,
-        totalCost: Premium,
+        totalCost: ItemCost,
         displayItems: [MileageDisplayItem]
     ) {
         self.id = id
