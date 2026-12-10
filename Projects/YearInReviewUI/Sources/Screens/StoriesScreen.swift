@@ -56,6 +56,7 @@ public struct StoriesScreen: View {
                 }
             }
         }
+        .trackVisibility(as: StoriesScreen.self)
         .onAppear { vm.startPlaying() }
         .onDisappear { vm.stopPlaying() }
     }
