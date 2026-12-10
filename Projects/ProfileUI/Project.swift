@@ -5,7 +5,7 @@ let project = Project.framework(
     name: "ProfileUI",
     targets: Set([.framework, .tests]),
     projects: [
-        "hCore", "hCoreUI", "ProfileCore", "HomeCore", "HomeUI", "ClaimsCore", "ClaimsUI", "ContractsCore",
+        "hCore", "hCoreUI", "ProfileCore", "ClaimsCore", "ClaimsUI", "ContractsCore",
         "TravelCertificateUI",
         "Market",
         "AuthenticationCore",

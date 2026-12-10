@@ -15,6 +15,8 @@ extension Notification.Name {
     public static let openEditEmail = Notification.Name("openEditEmail")
     /// Posted after the member's email was changed; `object` is the new email as a `String`.
     public static let memberEmailUpdated = Notification.Name("memberEmailUpdated")
+    /// Posted after the member saved their contact info, so member state shown elsewhere (Home) can be refreshed.
+    public static let memberContactInfoUpdated = Notification.Name("memberContactInfoUpdated")
     public static let claimCreated = Notification.Name("claimCreated")
     public static let tierChanged = Notification.Name("tierChanged")
     public static let mileageChanged = Notification.Name("mileageChanged")

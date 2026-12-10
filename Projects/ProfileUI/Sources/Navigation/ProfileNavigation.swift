@@ -30,15 +30,18 @@ public enum ProfileNavigationDismissAction {
     case makeHomeTabActiveAndOpenChat
 }
 
-public struct ProfileNavigation<Content: View>: View {
+public struct ProfileNavigation<Content: View, RenewalCard: View>: View {
     @ViewBuilder var redirect: (_ type: ProfileRedirectType) -> Content
+    @ViewBuilder var renewalCard: () -> RenewalCard
     @Bindable var profileNavigationViewModel: ProfileNavigationViewModel
 
     public init(
         profileNavigationViewModel: ProfileNavigationViewModel,
+        @ViewBuilder renewalCard: @escaping () -> RenewalCard,
         @ViewBuilder redirect: @escaping (_ type: ProfileRedirectType) -> Content
     ) {
         self.profileNavigationViewModel = profileNavigationViewModel
+        self.renewalCard = renewalCard
         self.redirect = redirect
     }
 
@@ -47,7 +50,7 @@ public struct ProfileNavigation<Content: View>: View {
             router: profileNavigationViewModel.profileRouter,
             tracking: ProfileDetentType.profile
         ) {
-            ProfileView()
+            ProfileView(renewalCard: AnyView(renewalCard()))
                 .routerDestination(for: ProfileRouterType.self) { redirectType in
                     switch redirectType {
                     case .myInfo:

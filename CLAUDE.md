@@ -418,7 +418,9 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
 - ProfileCore's `ProfileService` is only a logging wrapper; the real GraphQL client is App's `ProfileClientOctopus`.
   Profile doesn't link hGraphQL, so network needs go through `ProfileClient` (e.g.
   `getDeviceIdentifier()` for `InformationScreen`).
-- `MyInfoViewModel.save()` refreshes `HomeStore.fetchMemberState()` after saving, to keep Home's member data in sync.
+- Profile doesn't depend on Home. `MyInfoViewModel.save()` posts `.memberContactInfoUpdated` and App refreshes
+  `HomeStore.fetchMemberState()` on it; the renewal card on the profile screen is HomeUI's `RenewalCardView`, passed
+  in by App through `ProfileNavigation(renewalCard:)`.
 - `ProfileStore.init()` reads the push notification authorization in a `Task`, skipped outside an `.app` bundle
   (hostless unit tests).
 - `DeleteAccountViewModel` takes `ClaimsStore` and `ContractStore` to check for active claims/contracts before

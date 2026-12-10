@@ -1,7 +1,6 @@
 import Apollo
 import AppStateContainer
 import Environment
-import HomeUI
 import ProfileCore
 import SwiftUI
 import hCore
@@ -9,6 +8,8 @@ import hCoreUI
 
 public struct ProfileView: View {
     @AppObservedObject var store: ProfileStore
+    /// Provided by App, so Profile doesn't depend on Home (where the renewal card lives).
+    let renewalCard: AnyView
 
     public var body: some View {
         hForm {
@@ -40,7 +41,7 @@ public struct ProfileView: View {
         .hFormAttachToBottom {
             hSection {
                 VStack(spacing: .padding8) {
-                    RenewalCardView(showCoInsured: false)
+                    renewalCard
                     NotificationsCardView()
                     LogoutButton()
                 }
