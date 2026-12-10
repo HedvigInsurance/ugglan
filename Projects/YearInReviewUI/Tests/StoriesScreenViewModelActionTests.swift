@@ -49,6 +49,27 @@ extension YearInReviewUIDependencySuite {
         }
 
         @Test
+        func aFullStoryWaitsWhileNotAdvancingAutomatically() async {
+            await recordingErrors {
+                let viewModel = try makeViewModel()
+                viewModel.advancesAutomatically = false
+                viewModel.startPlaying()
+                await waitUntil(description: "the first story plays") { viewModel.barProgress[0] > 0 }
+
+                viewModel.animator.finish(storyAt: 0)
+                await waitPastStorySwitch()
+                #expect(viewModel.currentIndex == 0, "a full story must not move on by itself")
+
+                viewModel.advancesAutomatically = true
+                await waitUntil(description: "moves on once allowed") { viewModel.currentIndex == 1 }
+
+                viewModel.stopPlaying()
+            }
+
+            await expectReleased()
+        }
+
+        @Test
         func aScreenPresentedOnTopPausesUntilItIsDismissed() async {
             await recordingErrors {
                 var isOnTop = true

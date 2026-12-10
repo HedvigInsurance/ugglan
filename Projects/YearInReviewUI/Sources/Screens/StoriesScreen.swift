@@ -8,6 +8,8 @@ public struct StoriesScreen: View {
     @State private var vm: StoriesScreenViewModel
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverEnabled
+    @Environment(\.accessibilitySwitchControlEnabled) private var isSwitchControlEnabled
 
     public init(stories: [Story]) {
         self._vm = State(wrappedValue: StoriesScreenViewModel(stories: stories))
@@ -59,6 +61,9 @@ public struct StoriesScreen: View {
         .trackVisibility(as: StoriesScreen.self)
         .onAppear { vm.startPlaying() }
         .onDisappear { vm.stopPlaying() }
+        .onChange(of: isVoiceOverEnabled || isSwitchControlEnabled, initial: true) { _, isAssistiveTechOn in
+            vm.advancesAutomatically = !isAssistiveTechOn
+        }
     }
 
     /// Only when the current story has an action
