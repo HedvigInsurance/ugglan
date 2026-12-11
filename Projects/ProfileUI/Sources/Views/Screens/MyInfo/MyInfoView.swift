@@ -1,6 +1,5 @@
 import AppStateContainer
 import Combine
-import HomeCore
 import ProfileCore
 import SwiftUI
 import hCore
@@ -98,7 +97,6 @@ extension MyInfoView {
 public class MyInfoViewModel {
     private let profileService = ProfileService()
     @ObservationIgnored @AppState var profileStore: ProfileStore
-    @ObservationIgnored @AppState var homeStore: HomeStore
     let fields: MyInfoView.Fields
     var currentPhoneInput: String = "" {
         didSet { scheduleValidation() }
@@ -159,7 +157,7 @@ public class MyInfoViewModel {
                 viewState = .success
             }
             Toasts.success()
-            Task { await homeStore.fetchMemberState() }
+            NotificationCenter.default.post(name: .memberContactInfoUpdated, object: nil)
         } catch {
             if let error = error as? MyInfoSaveError {
                 switch error {

@@ -687,7 +687,10 @@ struct LoggedInNavigation: View {
     }
 
     var profileTab: some View {
-        ProfileNavigation(profileNavigationViewModel: vm.profileNavigationVm) { redirectType in
+        ProfileNavigation(
+            profileNavigationViewModel: vm.profileNavigationVm,
+            renewalCard: { RenewalCardView(showCoInsured: false) }
+        ) { redirectType in
             switch redirectType {
             case .travelCertificate:
                 TravelCertificateNavigation(
@@ -1146,6 +1149,13 @@ class LoggedInNavigationViewModel {
 
         NotificationCenter.default.addObserver(
             self,
+            selector: #selector(memberContactInfoUpdated),
+            name: .memberContactInfoUpdated,
+            object: nil
+        )
+
+        NotificationCenter.default.addObserver(
+            self,
             selector: #selector(openChangeTier),
             name: .openChangeTier,
             object: nil
@@ -1250,6 +1260,11 @@ class LoggedInNavigationViewModel {
                 contractStore.fetchContracts()
             )
         }
+    }
+
+    @objc func memberContactInfoUpdated() {
+        let homeStore: HomeStore = globalAppStateContainer.get()
+        Task { await homeStore.fetchMemberState() }
     }
 
     @objc func petChipIdAdded() {

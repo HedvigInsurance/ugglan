@@ -81,22 +81,6 @@
             "ProfileUITests/frameworks",
           ],
         }, {
-          "path": "<PRODUCTS>/HomeCore.framework",
-          "type": "wrapper.framework",
-          "index": false,
-          "target-membership": [
-            "ProfileUI/frameworks",
-            "ProfileUITests/frameworks",
-          ],
-        }, {
-          "path": "<PRODUCTS>/HomeUI.framework",
-          "type": "wrapper.framework",
-          "index": false,
-          "target-membership": [
-            "ProfileUI/frameworks",
-            "ProfileUITests/frameworks",
-          ],
-        }, {
           "path": "<PRODUCTS>/InsuranceEvidence.framework",
           "type": "wrapper.framework",
           "index": false,

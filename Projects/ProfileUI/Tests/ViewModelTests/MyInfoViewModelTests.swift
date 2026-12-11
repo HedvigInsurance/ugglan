@@ -1,7 +1,6 @@
 import AppStateContainer
 import Combine
 import Foundation
-import HomeCore
 import ProfileCore
 import TestDependencies
 import Testing
@@ -19,14 +18,12 @@ extension ProfileDependencySuite {
 
         init() {
             globalAppStateContainer.clearPersistence()
-            Dependencies.shared.add(module: Module { () -> HomeClient in HomeClientDemo() })
             Dependencies.shared.add(module: Module { () -> FeatureFlagsClient in FeatureFlagsDemo() })
         }
 
         // Test bodies are scoped so their locals are released before this check runs.
         private func expectServiceReleased() async {
             Dependencies.shared.remove(for: ProfileClient.self)
-            Dependencies.shared.remove(for: HomeClient.self)
             Dependencies.shared.remove(for: FeatureFlagsClient.self)
             await delay(0.0000001)
             #expect(sut == nil, "the mock service must not outlive its dependency registration")
@@ -90,18 +87,12 @@ extension ProfileDependencySuite {
             do {
                 let mockService = setUpMockService()
                 let store = await setUpStore(phone: "000000")
-                // A fresh HomeStore, so the wait below sees the refresh save() kicks off, not a leftover one.
-                let homeStore = HomeStore()
-                globalAppStateContainer.register(homeStore)
 
                 let model = MyInfoViewModel()
                 let newPhone = "111111"
                 model.currentPhoneInput = newPhone
 
                 let success = await model.save()
-                await waitUntil(description: "the member state refresh started by save() finished") {
-                    homeStore.memberInfo != nil
-                }
 
                 #expect(success)
                 #expect(store.memberDetails?.phone == newPhone)
@@ -143,18 +134,12 @@ extension ProfileDependencySuite {
             do {
                 let mockService = setUpMockService()
                 let store = await setUpStore(email: "old@email.com")
-                // A fresh HomeStore, so the wait below sees the refresh save() kicks off, not a leftover one.
-                let homeStore = HomeStore()
-                globalAppStateContainer.register(homeStore)
 
                 let model = MyInfoViewModel()
                 let newEmail = "newemail@email.com"
                 model.currentEmailInput = newEmail
 
                 let success = await model.save()
-                await waitUntil(description: "the member state refresh started by save() finished") {
-                    homeStore.memberInfo != nil
-                }
 
                 #expect(success)
                 #expect(store.memberDetails?.email == newEmail)
@@ -265,8 +250,6 @@ extension ProfileDependencySuite {
             do {
                 setUpMockService()
                 _ = await setUpStore(email: "old@email.com")
-                let homeStore = HomeStore()
-                globalAppStateContainer.register(homeStore)
                 let (recorder, cancellable) = observeEmailUpdates()
 
                 let model = MyInfoViewModel(fields: .all)
@@ -274,12 +257,32 @@ extension ProfileDependencySuite {
                 model.currentEmailInput = newEmail
                 let success = await model.save()
                 cancellable.cancel()
-                await waitUntil(description: "the member state refresh started by save() finished") {
-                    homeStore.memberInfo != nil
-                }
 
                 #expect(success)
                 #expect(recorder.objects == [newEmail])
+            }
+
+            await expectServiceReleased()
+        }
+
+        @Test
+        func savePostsContactInfoUpdatedSuccess() async {
+            do {
+                setUpMockService()
+                _ = await setUpStore(phone: "000000")
+                let recorder = NotificationRecorder()
+                let cancellable = NotificationCenter.default.publisher(for: .memberContactInfoUpdated)
+                    .sink { [weak recorder] _ in
+                        recorder?.objects.append(nil)
+                    }
+
+                let model = MyInfoViewModel()
+                model.currentPhoneInput = "111111"
+                let success = await model.save()
+                cancellable.cancel()
+
+                #expect(success)
+                #expect(recorder.objects.count == 1, "App refreshes Home's member state on this notification")
             }
 
             await expectServiceReleased()
@@ -337,8 +340,6 @@ extension ProfileDependencySuite {
                     }
                 )
                 let store = await setUpStore(email: "old@email.com")
-                let homeStore = HomeStore()
-                globalAppStateContainer.register(homeStore)
                 let (recorder, cancellable) = observeEmailUpdates()
 
                 let model = MyInfoViewModel(fields: .emailOnly)
@@ -346,9 +347,6 @@ extension ProfileDependencySuite {
                 model.currentEmailInput = newEmail
                 let success = await model.save()
                 cancellable.cancel()
-                await waitUntil(description: "the member state refresh started by save() finished") {
-                    homeStore.memberInfo != nil
-                }
 
                 #expect(success)
                 #expect(sentEmails.values == [newEmail])
@@ -366,8 +364,6 @@ extension ProfileDependencySuite {
             do {
                 let mockService = setUpMockService()
                 let store = await setUpStore(phone: "", email: "old@email.com")
-                let homeStore = HomeStore()
-                globalAppStateContainer.register(homeStore)
                 let (recorder, cancellable) = observeEmailUpdates()
 
                 let model = MyInfoViewModel(fields: .emailOnly)
@@ -375,9 +371,6 @@ extension ProfileDependencySuite {
                 model.currentEmailInput = newEmail
                 let success = await model.save()
                 cancellable.cancel()
-                await waitUntil(description: "the member state refresh started by save() finished") {
-                    homeStore.memberInfo != nil
-                }
 
                 #expect(success)
                 #expect(model.phoneError == nil)
