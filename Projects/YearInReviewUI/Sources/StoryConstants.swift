@@ -5,6 +5,8 @@ enum StoryConstants {
     static let storyDuration: TimeInterval = 10
     /// How often the progress bar advances and a paused sleep checks whether it may continue
     static let tickInterval: TimeInterval = 0.05
+    /// How often a playing story checks whether another screen covers it
+    static let coverCheckInterval: TimeInterval = 0.25
     /// Touches shorter than this are taps that switch story, longer ones are holds that only pause
     static let tapThreshold: TimeInterval = 0.2
     /// How long a progress bar takes to fill up or empty when switching story

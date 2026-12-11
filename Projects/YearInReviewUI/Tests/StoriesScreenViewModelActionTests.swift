@@ -14,11 +14,16 @@ extension YearInReviewUIDependencySuite {
         private weak var vm: StoriesScreenViewModel?
         private weak var opener: MockURLOpener?
 
-        private func makeViewModel(storyCount: Int = 2) throws -> StoriesScreenViewModel {
+        /// The screen counts as on top unless `isScreenOnTop` says otherwise; no screen registers with
+        /// `VisibleScreenTracker` in tests
+        private func makeViewModel(
+            storyCount: Int = 2,
+            isScreenOnTop: @escaping @MainActor () -> Bool = { true }
+        ) throws -> StoriesScreenViewModel {
             let action = StoryAction(title: "Open", url: try #require(URL(string: "https://hedvig.com/action")))
             let stories = (0..<storyCount)
                 .map { Story(id: "\($0)", title: "title \($0)", description: "text", fileUrl: nil, action: action) }
-            let viewModel = StoriesScreenViewModel(stories: stories)
+            let viewModel = StoriesScreenViewModel(stories: stories, isScreenOnTop: isScreenOnTop)
             vm = viewModel
             return viewModel
         }
@@ -41,6 +46,30 @@ extension YearInReviewUIDependencySuite {
             // A tap starts an unstructured Task holding the view model until the bar animation ends.
             await waitUntil(description: "the view model is released after the test") { self.vm == nil }
             #expect(opener == nil, "the mock opener must not outlive its dependency registration")
+        }
+
+        @Test
+        func aScreenPresentedOnTopPausesUntilItIsDismissed() async {
+            await recordingErrors {
+                var isOnTop = true
+                let viewModel = try makeViewModel(isScreenOnTop: { isOnTop })
+                viewModel.startPlaying()
+                await waitUntil(description: "the first story plays") { viewModel.barProgress[0] > 0 }
+
+                isOnTop = false
+                await waitUntil(description: "the covered story pauses") { viewModel.isPaused }
+                let progress = viewModel.barProgress[0]
+                await delay(StoryConstants.tickInterval * 4)
+                #expect(viewModel.barProgress[0] == progress, "a covered story's time must not count")
+
+                isOnTop = true
+                await waitUntil(description: "the story resumes once uncovered") { !viewModel.isPaused }
+                await waitUntil(description: "the story plays on") { viewModel.barProgress[0] > progress }
+
+                viewModel.stopPlaying()
+            }
+
+            await expectReleased()
         }
 
         @Test
@@ -259,7 +288,8 @@ extension YearInReviewUIDependencySuite {
                 videoCache: StoryVideoCache(
                     directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString),
                     download: { _ in throw URLError(.cancelled) }
-                )
+                ),
+                isScreenOnTop: { true }
             )
             vm = viewModel
             return viewModel
