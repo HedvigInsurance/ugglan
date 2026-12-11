@@ -2,8 +2,8 @@ import Apollo
 import AppStateContainer
 import AuthenticationCore
 import AuthenticationUI
-import Market
 import ProfileCore
+import ProfileUI
 import SwiftUI
 import hCore
 import hCoreUI

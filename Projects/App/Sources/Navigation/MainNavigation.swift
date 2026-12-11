@@ -3,7 +3,6 @@ import Combine
 import ContractsCore
 import Forever
 import HomeUI
-import Market
 import ProfileCore
 import SafariServices
 import SwiftUI

@@ -690,20 +690,6 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "45983A7418E7C37F75A854DC"
-               BuildableName = "Market.framework"
-               BlueprintName = "Market"
-               ReferencedContainer = "container:Projects/Market/Market.xcodeproj">
-            </BuildableReference>
-         </BuildActionEntry>
-         <BuildActionEntry
-            buildForTesting = "YES"
-            buildForRunning = "YES"
-            buildForProfiling = "YES"
-            buildForArchiving = "YES"
-            buildForAnalyzing = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
                BlueprintIdentifier = "A7EE93F0C9137542E0AB10C0"
                BuildableName = "MoveFlowCore.framework"
                BlueprintName = "MoveFlowCore"
