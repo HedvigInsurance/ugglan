@@ -714,17 +714,10 @@ struct LoggedInNavigation: View {
                 .environment(vm.profileNavigationVm)
             case .pickLanguage:
                 LanguagePickerView {
-                    // show loading screen since we everything needs to be updated
-                    mainNavigationVm.hasLaunchFinished = false
                     vm.profileNavigationVm.isLanguagePickerPresented = false
                     let store: ProfileStore = globalAppStateContainer.get()
                     Task { await store.updateLanguage() }
-                    // show home screen with updated langauge
-                    mainNavigationVm.loggedInVm = .init()
-                    Task {
-                        await delay(0.5)
-                        mainNavigationVm.hasLaunchFinished = true
-                    }
+                    mainNavigationVm.reloadLoggedInContentForLanguageChange()
                 } onCancel: {
                     vm.profileNavigationVm.isLanguagePickerPresented = false
                 }
