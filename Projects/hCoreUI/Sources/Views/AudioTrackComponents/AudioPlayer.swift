@@ -22,6 +22,7 @@ public class AudioPlayer: NSObject {
     var observerStatus: NSKeyValueObservation?
     private var timeObserverToken: Any?
     private var isObservingTimeControlStatus = false
+    private var didPlayToEndCancellable: AnyCancellable?
 
     private static weak var activePlayer: AudioPlayer?
 
@@ -101,14 +102,11 @@ public class AudioPlayer: NSObject {
         }
     }
 
-    func addAudioPlayerNotificationObserver() {
-        NotificationCenter.default.removeObserver(self, name: .AVPlayerItemDidPlayToEndTime, object: nil)
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(playerDidFinishPlaying),
-            name: .AVPlayerItemDidPlayToEndTime,
-            object: audioPlayer?.currentItem
-        )
+    func observePlayer() {
+        didPlayToEndCancellable = NotificationCenter.default
+            .publisher(for: .AVPlayerItemDidPlayToEndTime, object: audioPlayer?.currentItem)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.playbackState = .finished }
 
         audioPlayer?.addObserver(self, forKeyPath: "timeControlStatus", options: [.old, .new], context: nil)
         isObservingTimeControlStatus = audioPlayer != nil
@@ -134,7 +132,7 @@ public class AudioPlayer: NSObject {
             audioPlayer.removeObserver(self, forKeyPath: "timeControlStatus")
             isObservingTimeControlStatus = false
         }
-        NotificationCenter.default.removeObserver(self, name: .AVPlayerItemDidPlayToEndTime, object: nil)
+        didPlayToEndCancellable = nil
         observerStatus = nil
         self.audioPlayer = nil
     }
@@ -155,7 +153,7 @@ public class AudioPlayer: NSObject {
         if let url {
             let playerItem = AVPlayerItem(url: url)
             audioPlayer = AVPlayer(playerItem: playerItem)
-            addAudioPlayerNotificationObserver()
+            observePlayer()
             timeObserverToken = audioPlayer?
                 .addPeriodicTimeObserver(
                     forInterval: CMTime(value: 1, timescale: 50),
@@ -221,9 +219,5 @@ public class AudioPlayer: NSObject {
                 }
             }
         }
-    }
-
-    @objc func playerDidFinishPlaying() {
-        playbackState = .finished
     }
 }

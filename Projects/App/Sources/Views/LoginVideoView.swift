@@ -1,4 +1,5 @@
 import AVKit
+import Combine
 import SwiftUI
 
 struct LoginVideoView: UIViewRepresentable {
@@ -11,14 +12,12 @@ struct LoginVideoView: UIViewRepresentable {
 
 private class PlayerUIView: UIView {
     private let playerLayer = AVPlayerLayer()
+    private var didPlayToEndCancellable: AnyCancellable?
+    private var willEnterForegroundCancellable: AnyCancellable?
 
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
-    }
-
-    deinit {
-        NotificationCenter.default.removeObserver(self)
     }
 
     override init(frame: CGRect) {
@@ -36,12 +35,6 @@ private class PlayerUIView: UIView {
 
         // Setup looping
         player.actionAtItemEnd = .none
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(playerItemDidReachEnd),
-            name: .AVPlayerItemDidPlayToEndTime,
-            object: player.currentItem
-        )
 
         // The category must be set before playback starts or the implicit activation
         // ducks other apps' audio; only setActive is slow enough to need its own thread.
@@ -54,20 +47,20 @@ private class PlayerUIView: UIView {
         // Start the movie
         player.playImmediately(atRate: 1)
 
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(didEnterForeground),
-            name: UIApplication.willEnterForegroundNotification,
-            object: nil
-        )
+        didPlayToEndCancellable = NotificationCenter.default
+            .publisher(for: .AVPlayerItemDidPlayToEndTime, object: player.currentItem)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.playerItemDidReachEnd() }
+
+        willEnterForegroundCancellable = NotificationCenter.default
+            .publisher(for: UIApplication.willEnterForegroundNotification)
+            .sink { [weak self] _ in self?.didEnterForeground() }
     }
 
-    @objc
     func didEnterForeground() {
         playerLayer.player?.play()
     }
 
-    @objc
     func playerItemDidReachEnd() {
         if let view = snapshotView(afterScreenUpdates: false) {
             addSubview(view)
