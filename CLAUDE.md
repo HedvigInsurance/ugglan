@@ -350,6 +350,9 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
 
 ### HomeCore and HomeUI
 
+- Only App depends on HomeUI. HomeUI depends on most feature modules, so depending on it pulls them all in and risks
+  cycles. When a feature needs a Home view or a Home refresh, App passes it in: a view parameter, or a
+  `NotificationCenter` post that App answers.
 - Member state, important messages and quick actions all come from one `Home` query: `fetchHomeData()` loads all three;
   `fetchMemberState()`, `fetchQuickActions()` and `fetchImportantMessages()` send the same query and keep only their
   part. A failed `fetchHomeData()` sets both `fetchMemberStateError` and `fetchQuickActionsError`.
@@ -418,9 +421,8 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
 - ProfileCore's `ProfileService` is only a logging wrapper; the real GraphQL client is App's `ProfileClientOctopus`.
   Profile doesn't link hGraphQL, so network needs go through `ProfileClient` (e.g.
   `getDeviceIdentifier()` for `InformationScreen`).
-- Don't make ProfileUI depend on HomeCore or HomeUI: Onboarding depends on ProfileUI and would pull in all of Home.
-  App connects the two instead. `MyInfoViewModel.save()` posts `.memberContactInfoUpdated`, which App answers with
-  `HomeStore.fetchMemberState()`, and App passes HomeUI's `RenewalCardView` in through
+- Profile reaches Home only through App: `MyInfoViewModel.save()` posts `.memberContactInfoUpdated`, which App
+  answers with `HomeStore.fetchMemberState()`, and App passes HomeUI's `RenewalCardView` in through
   `ProfileNavigation(renewalCard:)`.
 - `ProfileStore.init()` reads the push notification authorization in a `Task`, skipped outside an `.app` bundle
   (hostless unit tests).
