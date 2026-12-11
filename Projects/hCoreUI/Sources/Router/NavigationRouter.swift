@@ -201,6 +201,9 @@ struct NavigationStackDestinationOptionsModifier: ViewModifier {
                 for: .tabBar
             )
             .modifier(DisableNavigationBarMinimizationModifier())
+            // Set explicitly instead of inheriting from the root: a route pushed before the stack
+            // is first shown (e.g. restored after a language change) would otherwise get a large title.
+            .navigationBarTitleDisplayMode(.inline)
             .ifLet(navigationTitle) { view, title in
                 view.navigationTitle(title)
             }

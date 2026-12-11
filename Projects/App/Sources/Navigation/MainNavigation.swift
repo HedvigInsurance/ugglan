@@ -5,6 +5,7 @@ import Forever
 import HomeUI
 import Market
 import ProfileCore
+import ProfileUI
 import SafariServices
 import SwiftUI
 import hCore
@@ -25,6 +26,13 @@ struct MainNavigation: App {
         WindowGroup {
             ZStack {
                 rootContent
+                if vm.isReloadingLoggedInContent {
+                    Rectangle()
+                        .fill(.ultraThinMaterial)
+                        .ignoresSafeArea()
+                        .transition(.opacity)
+                        .zIndex(1)
+                }
                 if vm.showLaunchScreen {
                     BackgroundView()
                         .ignoresSafeArea()
@@ -70,6 +78,7 @@ struct MainNavigation: App {
         case .loggedIn:
             LoggedInNavigation(vm: vm.loggedInVm)
                 .environment(vm)
+                .id(vm.loggedInContentId)
         case .impersonation:
             ImpersonationSettings()
                 .trackViewName(name: .init(describing: ImpersonationSettings.self))
@@ -97,6 +106,10 @@ struct MainNavigation: App {
 @Observable
 class MainNavigationViewModel {
     var hasLaunchFinished = false
+    /// Shows a full-screen blur while the logged-in content is rebuilt (e.g. after a language change).
+    var isReloadingLoggedInContent = false
+    /// Changing it recreates `LoggedInNavigation`, so every screen is rebuilt with the current state.
+    var loggedInContentId = UUID()
     @ObservationIgnored private var analyticsService = AnalyticsService()
     var showLaunchScreen = true
     // Observed, so swapping in the fresh store after logout re-renders MainNavigation against it
@@ -156,6 +169,27 @@ class MainNavigationViewModel {
                 withAnimation {
                     self.stateToShow = state
                 }
+            }
+        }
+    }
+
+    /// Rebuilds the logged-in UI in the new language under a blur, keeping the member on Profile → Settings.
+    func reloadLoggedInContentForLanguageChange() {
+        Task { @MainActor [weak self] in
+            withAnimation(.easeInOut(duration: 0.3)) {
+                self?.isReloadingLoggedInContent = true
+            }
+            // let the blur cover the screen and the language sheet finish dismissing before swapping
+            await delay(0.4)
+            guard let self else { return }
+            let loggedInVm = LoggedInNavigationViewModel()
+            loggedInVm.selectedTab = 4
+            loggedInVm.profileNavigationVm.profileRouter.push(ProfileRouterType.settings)
+            self.loggedInVm = loggedInVm
+            self.loggedInContentId = UUID()
+            await delay(0.5)
+            withAnimation(.easeInOut(duration: 0.3)) {
+                self.isReloadingLoggedInContent = false
             }
         }
     }
