@@ -107,7 +107,6 @@ let appDependencies: [TargetDependency] = [
         .project(target: "SubmitClaimChat", path: .relativeToRoot("Projects/SubmitClaimChat")),
         .project(target: "ChatCore", path: .relativeToRoot("Projects/ChatCore")),
         .project(target: "ChatUI", path: .relativeToRoot("Projects/ChatUI")),
-        .project(target: "Market", path: .relativeToRoot("Projects/Market")),
         .project(target: "PaymentCore", path: .relativeToRoot("Projects/PaymentCore")),
         .project(target: "PaymentUI", path: .relativeToRoot("Projects/PaymentUI")),
         .project(target: "TravelCertificateCore", path: .relativeToRoot("Projects/TravelCertificateCore")),
