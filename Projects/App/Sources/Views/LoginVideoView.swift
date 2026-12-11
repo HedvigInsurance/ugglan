@@ -23,10 +23,7 @@ private class PlayerUIView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
 
-        // Load the resource
         let fileUrl = Bundle.main.url(forResource: "9x16_pillow", withExtension: "mp4")!
-
-        // Setup the player
         let player = AVPlayer(playerItem: AVPlayerItem(url: fileUrl))
 
         playerLayer.player = player
@@ -44,7 +41,6 @@ private class PlayerUIView: UIView {
             try? AVAudioSession.sharedInstance().setActive(true)
         }
 
-        // Start the movie
         player.playImmediately(atRate: 1)
 
         didPlayToEndCancellable = NotificationCenter.default
@@ -54,14 +50,14 @@ private class PlayerUIView: UIView {
 
         willEnterForegroundCancellable = NotificationCenter.default
             .publisher(for: UIApplication.willEnterForegroundNotification)
-            .sink { [weak self] _ in self?.didEnterForeground() }
+            .sink { [weak self] _ in self?.resumePlayback() }
     }
 
-    func didEnterForeground() {
+    private func resumePlayback() {
         playerLayer.player?.play()
     }
 
-    func playerItemDidReachEnd() {
+    private func playerItemDidReachEnd() {
         if let view = snapshotView(afterScreenUpdates: false) {
             addSubview(view)
             view.snp.makeConstraints { make in
