@@ -96,18 +96,22 @@ struct MainNavigation: App {
 @MainActor
 @Observable
 class MainNavigationViewModel {
-    var hasLaunchFinished = false
+    var hasLaunchFinished = false {
+        didSet { handlePendingNotification() }
+    }
     @ObservationIgnored private var analyticsService = AnalyticsService()
     var showLaunchScreen = true
     // Observed, so swapping in the fresh store after logout re-renders MainNavigation against it
     var featureFlags = Dependencies.featureFlags()
     @ObservationIgnored lazy var notLoggedInVm = NotLoggedViewModel()
     @ObservationIgnored var loggedInVm = LoggedInNavigationViewModel()
-    @ObservationIgnored private var pushNotificationCancellable: AnyCancellable?
-    @ObservationIgnored private var deepLinkCancellable: AnyCancellable?
+    @ObservationIgnored private var pendingNotification: Notification?
+    @ObservationIgnored private var isHandlingPendingNotification = false
 
     @ObservationIgnored @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-    var stateToShow = ApplicationState.currentState ?? .notLoggedIn
+    var stateToShow = ApplicationState.currentState ?? .notLoggedIn {
+        didSet { handlePendingNotification() }
+    }
     @ObservationIgnored var state: ApplicationState.Screen = ApplicationState.currentState ?? .notLoggedIn {
         didSet {
             Task {
@@ -203,47 +207,38 @@ class MainNavigationViewModel {
     }
 
     @objc func handlePushNotification(notification: Notification) {
-        let timeSinceLaunch = appDelegate.applicationLaunchTimestamp.timeIntervalSinceNow
-        /// If the app was launched less than 1 second ago, it's a cold start (e.g. opened via push or deeplink)
-        let isColdStart = abs(timeSinceLaunch) < 1
-        whenLoggedIn(after: isColdStart ? 2 : 1, storingIn: \.pushNotificationCancellable) { [weak self] in
-            self?.loggedInVm.handle(notification: notification)
-        }
-    }
-
-    // The notification can arrive before the logged-in tree exists, so the handler waits for it
-    // and then for `delay`, which gives that tree time to settle. It runs once: the subscription is
-    // dropped as soon as it fires, and skipped entirely when the app is already logged in.
-    private func whenLoggedIn(
-        after delay: Double,
-        storingIn keyPath: ReferenceWritableKeyPath<MainNavigationViewModel, AnyCancellable?>,
-        perform action: @escaping @MainActor () -> Void
-    ) {
-        func schedule() {
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(delay))
-                action()
-            }
-        }
-        guard stateToShow != .loggedIn else {
-            schedule()
-            return
-        }
-        self[keyPath: keyPath] = publisher(for: \.stateToShow)
-            .first { $0 == .loggedIn }
-            .sink { [weak self] _ in
-                self?[keyPath: keyPath] = nil
-                schedule()
-            }
+        pendingNotification = notification
+        handlePendingNotification()
     }
 
     @objc func handleDeepLink(notification: Notification) {
-        guard let deepLinkUrl = notification.object as? URL else { return }
+        pendingNotification = notification
+        handlePendingNotification()
+    }
 
-        let timeSinceLaunch = appDelegate.applicationLaunchTimestamp.timeIntervalSinceNow
-        let isColdStart = abs(timeSinceLaunch) < 1
-        whenLoggedIn(after: isColdStart ? 2 : 0.2, storingIn: \.deepLinkCancellable) { [weak self] in
-            self?.loggedInVm.handleDeepLink(deepLinkUrl)
+    /// Handled once a request succeeds, or fails with the member still logged in; otherwise kept for the next login.
+    private func handlePendingNotification() {
+        guard !isHandlingPendingNotification, pendingNotification != nil, stateToShow == .loggedIn, hasLaunchFinished
+        else { return }
+        isHandlingPendingNotification = true
+        Task { [weak self] in
+            guard let self else { return }
+            defer { isHandlingPendingNotification = false }
+            do {
+                let client: AnalyticsClient = Dependencies.shared.resolve()
+                _ = try await client.fetchUserId()
+            } catch {
+                log.info("Session check for the pending deep link failed: \(error)")
+                try? await Task.sleep(for: .seconds(1))
+            }
+            // `currentState` flips on a forced logout before `stateToShow` does
+            guard ApplicationState.currentState == .loggedIn else {
+                log.info("Keeping the pending deep link until the next login")
+                return
+            }
+            guard let notification = pendingNotification else { return }
+            pendingNotification = nil
+            loggedInVm.handle(notification: notification)
         }
     }
 
