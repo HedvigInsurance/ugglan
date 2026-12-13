@@ -2,6 +2,7 @@ import Foundation
 import Kingfisher
 import YearInReviewCore
 import hCore
+import hCoreUI
 
 @MainActor
 @Observable
@@ -14,7 +15,7 @@ class StoriesScreenViewModel {
     /// The one player every video story plays in, and each video's size and first frame, loaded up front
     let videoPlayback: StoryVideoPlayback
     /// Fills and animates the progress bars
-    private let animator: StoryAnimator
+    let animator: StoryAnimator
     /// True while a finger is held on the story
     private var isHeld = false {
         didSet { updatePause() }
@@ -23,9 +24,14 @@ class StoriesScreenViewModel {
     private var isPausedForAction = false {
         didSet { updatePause() }
     }
+    /// True while another screen is presented over this one. `.modally` presents over full screen, so this screen
+    /// never disappears meanwhile
+    private var isCovered = false {
+        didSet { updatePause() }
+    }
     /// Freezes progress, GIFs and videos
     var isPaused: Bool {
-        isHeld || isPausedForAction
+        isHeld || isPausedForAction || isCovered
     }
     /// Where the current story's action button was last laid out, in global coordinates. Only counts while the
     /// current story has an action, so it is never reset
@@ -39,15 +45,27 @@ class StoriesScreenViewModel {
     @ObservationIgnored private var isSwitchingStory = false
     /// True while the screen is on screen; playback only runs meanwhile
     @ObservationIgnored private var isActive = false
+    /// Checks while playing whether the screen is still the one on top
+    @ObservationIgnored private var coverCheck: Task<Void, Never>?
+    private let isScreenOnTop: @MainActor () -> Bool
 
     @ObservationIgnored private var touchStartTime: Date?
+    /// False while VoiceOver or Switch Control is on: a full progress bar then stays on its story until the member
+    /// moves on
+    @ObservationIgnored var advancesAutomatically = true {
+        didSet {
+            if advancesAutomatically, !oldValue { moveOnIfFinished() }
+        }
+    }
 
     init(
         stories: [Story],
         loadVideoInfo: @escaping StoryVideoPlayback.InfoLoader = StoryVideoPlayback.loadInfo,
-        videoCache: StoryVideoCache? = .shared
+        videoCache: StoryVideoCache? = .shared,
+        isScreenOnTop: @escaping @MainActor () -> Bool = { VisibleScreenTracker.isVisible(StoriesScreen.self) }
     ) {
         self.stories = stories
+        self.isScreenOnTop = isScreenOnTop
         self.animator = StoryAnimator(storyCount: stories.count)
         self.videoPlayback = StoryVideoPlayback(
             urls: stories.compactMap(\.media?.videoUrl),
@@ -78,6 +96,7 @@ class StoriesScreenViewModel {
     /// Called when the screen appears
     func startPlaying() {
         isActive = true
+        startCoverCheck()
         guard !isShowingContent, let url = currentStory.media?.videoUrl else {
             showCurrentStory()
             return
@@ -94,6 +113,9 @@ class StoriesScreenViewModel {
     /// Called when the screen goes away
     func stopPlaying() {
         isActive = false
+        coverCheck?.cancel()
+        coverCheck = nil
+        isCovered = false
         firstVideoWait?.cancel()
         firstVideoWait = nil
         progress?.cancel()
@@ -110,6 +132,21 @@ class StoriesScreenViewModel {
         }
         updatePause()
         playCurrentStory()
+    }
+
+    /// Polled, as nothing tells the screen when something is presented over it or dismissed again
+    private func startCoverCheck() {
+        coverCheck?.cancel()
+        coverCheck = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(StoryConstants.coverCheckInterval))
+                guard !Task.isCancelled, let self else { return }
+                let isCovered = !isScreenOnTop()
+                if self.isCovered != isCovered {
+                    self.isCovered = isCovered
+                }
+            }
+        }
     }
 
     private func updatePause() {
@@ -131,8 +168,15 @@ class StoriesScreenViewModel {
             }
             guard !Task.isCancelled, let self else { return }
             progress = nil
+            guard advancesAutomatically else { return }
             await goToStory(at: index + 1)
         }
+    }
+
+    /// For a story whose bar filled up while it wasn't allowed to move on
+    private func moveOnIfFinished() {
+        guard isActive, progress == nil, animator.barProgress[currentIndex] >= 1 else { return }
+        Task { await goToStory(at: currentIndex + 1) }
     }
 
     /// Does nothing past either end, or while already switching. A video story is only switched to once its video's
