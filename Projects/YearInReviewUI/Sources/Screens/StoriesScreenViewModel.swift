@@ -15,7 +15,7 @@ class StoriesScreenViewModel {
     /// The one player every video story plays in, and each video's size and first frame, loaded up front
     let videoPlayback: StoryVideoPlayback
     /// Fills and animates the progress bars
-    private let animator: StoryAnimator
+    let animator: StoryAnimator
     /// True while a finger is held on the story
     private var isHeld = false {
         didSet { updatePause() }
@@ -50,6 +50,13 @@ class StoriesScreenViewModel {
     private let isScreenOnTop: @MainActor () -> Bool
 
     @ObservationIgnored private var touchStartTime: Date?
+    /// False while VoiceOver or Switch Control is on: a full progress bar then stays on its story until the member
+    /// moves on
+    @ObservationIgnored var advancesAutomatically = true {
+        didSet {
+            if advancesAutomatically, !oldValue { moveOnIfFinished() }
+        }
+    }
 
     init(
         stories: [Story],
@@ -161,8 +168,15 @@ class StoriesScreenViewModel {
             }
             guard !Task.isCancelled, let self else { return }
             progress = nil
+            guard advancesAutomatically else { return }
             await goToStory(at: index + 1)
         }
+    }
+
+    /// For a story whose bar filled up while it wasn't allowed to move on
+    private func moveOnIfFinished() {
+        guard isActive, progress == nil, animator.barProgress[currentIndex] >= 1 else { return }
+        Task { await goToStory(at: currentIndex + 1) }
     }
 
     /// Does nothing past either end, or while already switching. A video story is only switched to once its video's
