@@ -205,7 +205,7 @@ class StoriesScreenViewModel {
     /// requires one
     func open(_ action: StoryAction) async {
         isPausedForAction = true
-        await Dependencies.urlOpener.open(action.url)
+        await Dependencies.urlOpener.openWithoutMasking(action.url)
         isPausedForAction = false
     }
 
