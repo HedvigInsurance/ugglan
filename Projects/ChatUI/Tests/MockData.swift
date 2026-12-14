@@ -191,6 +191,10 @@ class MockURLOpener: URLOpener {
     var openedURLs = [URL]()
     var systemOpensURLs = true
 
+    func openWithoutMasking(_ url: URL) async -> Bool {
+        await open(url)
+    }
+
     func open(_ url: URL) async -> Bool {
         openedURLs.append(url)
         return systemOpensURLs
