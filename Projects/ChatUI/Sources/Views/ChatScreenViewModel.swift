@@ -64,13 +64,13 @@ public class ChatMessageViewModel {
                     hasAutomation = true
                 }
 
-                withAnimation {
-                    self.messages.append(contentsOf: newMessages)
-                    self.messages.sort(by: { $0.sentAt > $1.sentAt })
-                    self.lastDeliveredMessage = self.messages.first(where: {
-                        $0.sender == .member
-                    })
-                }
+                // Not animated: older messages are added above the visible ones, and animating
+                // that insertion makes the scroll view visibly jump.
+                self.messages.append(contentsOf: newMessages)
+                self.messages.sort(by: { $0.sentAt > $1.sentAt })
+                self.lastDeliveredMessage = self.messages.first(where: {
+                    $0.sender == .member
+                })
                 conversationVm.banner = chatData.banner
                 conversationVm.conversationStatus = chatData.conversationStatus ?? .open
                 addedMessagesIds.append(contentsOf: newMessages.compactMap(\.id))
@@ -95,7 +95,10 @@ public class ChatMessageViewModel {
             do {
                 let store: ChatStore = globalAppStateContainer.get()
                 let chatData = try await chatService.getNewMessages()
-                withAnimation {
+                // The first fetch fills an empty chat: show it in place instead of animating the
+                // insertion, which made the scroll view visibly scroll down to the newest message.
+                let animation: Animation? = hasNext == nil ? nil : .default
+                withAnimation(animation) {
                     responseIsBeingGenerated = chatData.responseIsBeingGenerated
                 }
                 conversationVm.conversationId = chatData.conversationId
@@ -104,7 +107,7 @@ public class ChatMessageViewModel {
                     hasAutomation = true
                 }
 
-                withAnimation {
+                withAnimation(animation) {
                     self.messages.append(contentsOf: newMessages)
 
                     if hasNext == nil {
@@ -182,7 +185,10 @@ public class ChatMessageViewModel {
             messages.insert(message, at: 0)
         }
         addedMessagesIds.append(message.id)
-        scrollToMessage = message
+        Task { [weak self] in
+            await delay(0.1)
+            self?.scrollToMessage = message
+        }
     }
 
     @MainActor
@@ -192,27 +198,13 @@ public class ChatMessageViewModel {
             if file.mimeType.isImage {
                 switch file.source {
                 case let .localFile(results):
-                    if let results {
-                        if let data = try? await results.itemProvider.getData().data, let image = UIImage(data: data) {
-                            let processor = DownsamplingImageProcessor(
-                                size: CGSize(width: 300, height: 300)
-                            )
-                            var options = KingfisherParsedOptionsInfo(nil)
-                            options.processor = processor
-                            try? await ImageCache.default.store(image, forKey: remoteMessage.id, options: options)
-                        }
+                    if let results, let data = try? await results.itemProvider.getData().data {
+                        await storeThumbnail(from: data, forKey: remoteMessage.id)
                     }
                 case .url:
                     break
                 case let .data(data):
-                    if let image = UIImage(data: data) {
-                        let processor = DownsamplingImageProcessor(
-                            size: CGSize(width: 300, height: 300)
-                        )
-                        var options = KingfisherParsedOptionsInfo(nil)
-                        options.processor = processor
-                        try? await ImageCache.default.store(image, forKey: remoteMessage.id, options: options)
-                    }
+                    await storeThumbnail(from: data, forKey: remoteMessage.id)
                 }
             }
         default:
@@ -273,6 +265,22 @@ public class ChatMessageViewModel {
         }
         store.clearFailedMessage(conversationId: conversationVm.conversationId ?? "", message: message)
     }
+
+    /// Caches the sent image's thumbnail for `ChatFileView` (same processor). `ImageCache.store` doesn't downsample.
+    private func storeThumbnail(from data: Data, forKey key: String) async {
+        let thumbnail =
+            await Task.detached(priority: .utility) { () -> UIImage? in
+                let processor = DownsamplingImageProcessor(size: CGSize(width: 300, height: 300))
+                var options = KingfisherParsedOptionsInfo(nil)
+                options.processor = processor
+                return processor.process(item: .data(data), options: options)
+            }
+            .value
+        guard let thumbnail else { return }
+        var options = KingfisherParsedOptionsInfo(nil)
+        options.processor = DownsamplingImageProcessor(size: CGSize(width: 300, height: 300))
+        try? await ImageCache.default.store(thumbnail, forKey: key, options: options)
+    }
 }
 
 @MainActor
@@ -281,19 +289,10 @@ public class ChatScreenViewModel {
     let chatInputVm: ChatInputViewModel = .init()
     let messageVm: ChatMessageViewModel
 
-    @ObservationIgnored var scrollCancellable: AnyCancellable?
-
-    /// Hides the input's bottom menu while the user scrolls. The sink is stored on this object,
-    /// so its closure must not hold `self`: the view model would otherwise retain itself.
-    func observeScrolling(_ isScrolling: some Publisher<Bool, Never>) {
-        scrollCancellable =
-            isScrolling
-            .subscribe(on: RunLoop.main)
-            .sink { [weak self] _ in
-                withAnimation {
-                    self?.chatInputVm.showBottomMenu = false
-                }
-            }
+    func hideBottomMenu() {
+        withAnimation {
+            chatInputVm.showBottomMenu = false
+        }
     }
 
     @ObservationIgnored private var pollTimerCancellable: AnyCancellable?
