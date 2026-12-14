@@ -6,7 +6,7 @@ import hCoreUI
 /// The story's media, title and description, stacked top to bottom. In landscape and on iPad the media sits on the
 /// left, with the title and description next to it. The action button is attached to the bottom of the screen
 struct StoryContentView: View {
-    let vm: StoriesScreenViewModel
+    let vm: YearInReviewScreenViewModel
     let story: Story
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass

@@ -4,7 +4,7 @@ import hCoreUI
 
 /// The current story's action button, if it has one
 struct StoryButtonsView: View {
-    let vm: StoriesScreenViewModel
+    let vm: YearInReviewScreenViewModel
 
     var body: some View {
         if let action = vm.currentStory.action {
@@ -15,7 +15,7 @@ struct StoryButtonsView: View {
 
 private struct StoryActionButton: View {
     @State private var isLoading = false
-    let vm: StoriesScreenViewModel
+    let vm: YearInReviewScreenViewModel
     let action: StoryAction
 
     var body: some View {

@@ -6,7 +6,7 @@ import hCoreUI
 
 @MainActor
 @Observable
-class StoriesScreenViewModel {
+class YearInReviewScreenViewModel {
     let stories: [Story]
     private(set) var currentIndex = 0
     /// False only while the first story is a video whose size and first frame are still loading, so it isn't shown
@@ -62,7 +62,7 @@ class StoriesScreenViewModel {
         stories: [Story],
         loadVideoInfo: @escaping StoryVideoPlayback.InfoLoader = StoryVideoPlayback.loadInfo,
         videoCache: StoryVideoCache? = .shared,
-        isScreenOnTop: @escaping @MainActor () -> Bool = { VisibleScreenTracker.isVisible(StoriesScreen.self) }
+        isScreenOnTop: @escaping @MainActor () -> Bool = { VisibleScreenTracker.isVisible(YearInReviewScreen.self) }
     ) {
         self.stories = stories
         self.isScreenOnTop = isScreenOnTop

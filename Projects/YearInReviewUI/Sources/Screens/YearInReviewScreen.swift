@@ -4,15 +4,15 @@ import hCoreUI
 
 /// Plays the stories it is given. `YearInReviewStore` fetches them, and the screen is only presented when there
 /// is at least one, so it never loads or shows an empty state itself
-public struct StoriesScreen: View {
-    @State private var vm: StoriesScreenViewModel
+public struct YearInReviewScreen: View {
+    @State private var vm: YearInReviewScreenViewModel
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverEnabled
     @Environment(\.accessibilitySwitchControlEnabled) private var isSwitchControlEnabled
 
     public init(stories: [Story]) {
-        self._vm = State(wrappedValue: StoriesScreenViewModel(stories: stories))
+        self._vm = State(wrappedValue: YearInReviewScreenViewModel(stories: stories))
     }
 
     public var body: some View {
@@ -58,7 +58,7 @@ public struct StoriesScreen: View {
                 }
             }
         }
-        .trackVisibility(as: StoriesScreen.self)
+        .trackVisibility(as: YearInReviewScreen.self)
         .onAppear { vm.startPlaying() }
         .onDisappear { vm.stopPlaying() }
         .onChange(of: isVoiceOverEnabled || isSwitchControlEnabled, initial: true) { _, isAssistiveTechOn in
@@ -97,6 +97,6 @@ public struct StoriesScreen: View {
 }
 
 #Preview {
-    StoriesScreen(stories: YearInReviewClientDemo.stories)
+    YearInReviewScreen(stories: YearInReviewClientDemo.stories)
         .embededInNavigation(tracking: "")
 }

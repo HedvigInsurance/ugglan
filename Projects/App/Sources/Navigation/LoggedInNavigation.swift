@@ -911,9 +911,9 @@ struct HomeTab: View {
                 .embededInNavigation(tracking: String(describing: PaymentDetailsView.self))
         }
         .modally(item: $homeNavigationVm.yearInReview) { yearInReview in
-            StoriesScreen(stories: yearInReview.stories)
+            YearInReviewScreen(stories: yearInReview.stories)
                 .withDismissButton()
-                .embededInNavigation(tracking: String(describing: StoriesScreen.self))
+                .embededInNavigation(tracking: String(describing: YearInReviewScreen.self))
         }
         .environment(\.toolbarTransitionNamespace, toolbarTransitionNamespace)
     }
