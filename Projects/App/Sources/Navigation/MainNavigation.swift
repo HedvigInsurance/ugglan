@@ -88,8 +88,19 @@ struct MainNavigation: App {
     }
 
     private func handle(url: URL) {
-        NotificationCenter.default.post(name: .openDeepLink, object: url)
+        // BankID returns to the app through `<scheme>://bankid` (see `BankIDLoginQRView.openBankId()`). It isn't a
+        // deep link: posting it would replace a deep link kept for after login and then run it through
+        // `DeepLinkHandler` once logged in.
+        if !url.isBankIDReturn {
+            NotificationCenter.default.post(name: .openDeepLink, object: url)
+        }
         appDelegate.handleURL(url: url)
+    }
+}
+
+extension URL {
+    fileprivate var isBankIDReturn: Bool {
+        Bundle.main.urlSchemes.contains(scheme ?? "") && host() == "bankid"
     }
 }
 
