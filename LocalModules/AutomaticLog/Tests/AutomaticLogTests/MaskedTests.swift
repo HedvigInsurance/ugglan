@@ -81,6 +81,14 @@ final class MaskedFieldTests {
     }
 
     @Test
+    func urlIsLoggedAsItsAddress() {
+        let url = URL(string: "https://www.hedvig.com/roadtrip?lang=en")
+
+        #expect(logDescription(url as Any) == "https://www.hedvig.com/roadtrip?lang=en")
+        #expect(logDescription([url]) == "[https://www.hedvig.com/roadtrip?lang=en]")
+    }
+
+    @Test
     func maskedOptionalStaysNil() {
         #expect(logDescription(Member(name: "A", email: "a@b.c", phone: nil)).contains("phone: nil"))
     }

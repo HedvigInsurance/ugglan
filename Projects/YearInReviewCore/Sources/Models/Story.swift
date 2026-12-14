@@ -28,7 +28,7 @@ public struct Story: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
-/// The stories handed to `StoriesScreen` when it is presented. An array is not `Identifiable`, which
+/// The stories handed to `YearInReviewScreen` when it is presented. An array is not `Identifiable`, which
 /// `modally(item:)` requires
 public struct YearInReviewStories: Identifiable, Equatable {
     public let id: String

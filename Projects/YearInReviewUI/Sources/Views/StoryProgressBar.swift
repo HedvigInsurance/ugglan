@@ -4,7 +4,7 @@ import hCoreUI
 
 /// One bar per story, shown in the navigation bar; the current one fills up as the story plays
 struct StoryProgressBar: View {
-    let vm: StoriesScreenViewModel
+    let vm: YearInReviewScreenViewModel
 
     var body: some View {
         HStack(spacing: .padding4) {

@@ -17,6 +17,10 @@ class MockURLOpener: URLOpener {
     var suspendsOpening = false
     private var pendingOpening: CheckedContinuation<Void, Never>?
 
+    func openWithoutMasking(_ url: URL) async -> Bool {
+        await open(url)
+    }
+
     func open(_ url: URL) async -> Bool {
         openedURLs.append(url)
         if suspendsOpening {

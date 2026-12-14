@@ -1,3 +1,5 @@
+import Foundation
+
 nonisolated(unsafe) public var loginClosure: @Sendable (String) -> Void = { message in
     print(message)
 }
@@ -58,6 +60,12 @@ private func describe(_ value: Any) -> String {
     // wherever it sits: a property, an array element, a dictionary value.
     if let masked = value as? MaskedValue {
         return masked.maskedDescription
+    }
+
+    // Foundation's URL is backed by a class whose mirror exposes its parse ranges, so reflecting it
+    // logs the internals instead of the address.
+    if let url = value as? URL {
+        return url.absoluteString
     }
 
     let mirror = Mirror(reflecting: value)

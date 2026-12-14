@@ -14,6 +14,13 @@ class DefaultURLOpener: URLOpener {
         return await UIApplication.shared.open(urlToOpen)
     }
 
+    @Log
+    @discardableResult
+    public func openWithoutMasking(_ url: URL) async -> Bool {
+        let urlToOpen = url.requiresAuthorization ? await urlWithAuthorizationCode(url) : url
+        return await UIApplication.shared.open(urlToOpen)
+    }
+
     private func urlWithAuthorizationCode(_ url: URL) async -> URL {
         do {
             let code = try await authorizationCodeClient.getAuthorizationCode().authorizationCode

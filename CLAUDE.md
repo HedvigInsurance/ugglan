@@ -373,7 +373,7 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
 - Home only hosts the Year in review entry point: `HomeVM` calls `YearInReviewStore.fetchStories()` with the Home
   fetches, and `HomeActionChips` shows `YearInReviewChip` only when `stories` isn't empty. The chip and App's
   `year-in-review` deep link set `HomeNavigationViewModel.yearInReview`, which App presents as
-  `StoriesScreen(stories:)`.
+  `YearInReviewScreen(stories:)`.
 
 ### NotificationService
 
@@ -455,7 +455,7 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
 - `stories` is persisted so entry points show on a cold start, which is why `Story` and its nested types are
   `Codable` and `Sendable`. API articles have no id, so `YearInReviewClientOctopus` uses each one's position as
   `Story.id`.
-- `StoriesScreen` has no loading or empty state; present it only with at least one story. Time paused (held, or while
+- `YearInReviewScreen` has no loading or empty state; present it only with at least one story. Time paused (held, or while
   a story's action URL opens) doesn't count towards a story's duration. The view model owns the playback Task:
   `startPlaying()`/`stopPlaying()` run on appear/disappear, a switch cancels it, and it restarts once the next story
   is shown.

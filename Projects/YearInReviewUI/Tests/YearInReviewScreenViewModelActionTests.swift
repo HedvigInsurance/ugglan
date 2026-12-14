@@ -10,8 +10,8 @@ import hCore
 extension YearInReviewUIDependencySuite {
     /// Nested in `YearInReviewUIDependencySuite` because `open(_:)` resolves `URLOpener` from `Dependencies.shared`.
     @MainActor
-    final class StoriesScreenViewModelActionTests {
-        private weak var vm: StoriesScreenViewModel?
+    final class YearInReviewScreenViewModelActionTests {
+        private weak var vm: YearInReviewScreenViewModel?
         private weak var opener: MockURLOpener?
 
         /// The screen counts as on top unless `isScreenOnTop` says otherwise; no screen registers with
@@ -19,11 +19,11 @@ extension YearInReviewUIDependencySuite {
         private func makeViewModel(
             storyCount: Int = 2,
             isScreenOnTop: @escaping @MainActor () -> Bool = { true }
-        ) throws -> StoriesScreenViewModel {
+        ) throws -> YearInReviewScreenViewModel {
             let action = StoryAction(title: "Open", url: try #require(URL(string: "https://hedvig.com/action")))
             let stories = (0..<storyCount)
                 .map { Story(id: "\($0)", title: "title \($0)", description: "text", fileUrl: nil, action: action) }
-            let viewModel = StoriesScreenViewModel(stories: stories, isScreenOnTop: isScreenOnTop)
+            let viewModel = YearInReviewScreenViewModel(stories: stories, isScreenOnTop: isScreenOnTop)
             vm = viewModel
             return viewModel
         }
@@ -297,13 +297,13 @@ extension YearInReviewUIDependencySuite {
 
         /// One story per entry, with a file of that name or none. The videos' sizes and first frames come from
         /// `gate`, and nothing is downloaded to the video cache
-        private func makeViewModel(media: [String?], gate: VideoInfoGate) throws -> StoriesScreenViewModel {
+        private func makeViewModel(media: [String?], gate: VideoInfoGate) throws -> YearInReviewScreenViewModel {
             let stories = try media.enumerated()
                 .map { index, file in
                     let url = try file.map { try #require(URL(string: "https://hedvig.com/\($0)")) }
                     return Story(id: "\(index)", title: "title \(index)", description: "text", fileUrl: url)
                 }
-            let viewModel = StoriesScreenViewModel(
+            let viewModel = YearInReviewScreenViewModel(
                 stories: stories,
                 loadVideoInfo: gate.loader,
                 videoCache: StoryVideoCache(

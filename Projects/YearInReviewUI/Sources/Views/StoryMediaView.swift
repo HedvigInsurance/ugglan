@@ -6,7 +6,7 @@ import hCoreUI
 
 /// The current story's media, if it has any, capped to a size that suits the screen
 struct StoryMediaView: View {
-    let vm: StoriesScreenViewModel
+    let vm: YearInReviewScreenViewModel
     let story: Story
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass

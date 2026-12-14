@@ -61,6 +61,7 @@ private struct YearInReviewChip: View {
             style: .light,
             icon: hCoreUIAssets.star.view
         ) {
+            log.info("home year in review clicked")
             navigationVm.yearInReview = .init(stories: stories)
         }
     }
