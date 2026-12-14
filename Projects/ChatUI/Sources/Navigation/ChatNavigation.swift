@@ -109,7 +109,7 @@ public struct ChatNavigation<Content: View>: View {
     public var body: some View {
         hNavigationStack(
             router: chatNavigationViewModel.router,
-            options: [.navigationType(type: .large), .extendedNavigationWidth],
+            options: [.extendedNavigationWidth],
             tracking: ChatNavigationViewName.chat
         ) { [unowned chatNavigationViewModel] in
             Group {
