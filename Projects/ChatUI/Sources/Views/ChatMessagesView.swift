@@ -40,10 +40,23 @@ struct ChatMessagesView<Row: View, TypingIndicator: View>: UIViewRepresentable {
         }
         let insets = UIEdgeInsets(top: obscuredInsets.top, left: 0, bottom: obscuredInsets.bottom, right: 0)
         if collectionView.obscuredInsets != insets {
-            if context.transaction.animation != nil, !context.transaction.disablesAnimations {
-                UIView.animate(withDuration: 0.35) {
+            // Animated even when SwiftUI's change isn't (e.g. the input growing), so the rows move smoothly. Not while
+            // dragging, where the list follows the finger.
+            if !context.transaction.disablesAnimations, collectionView.window != nil, !collectionView.isDragging {
+                let changes = {
                     collectionView.obscuredInsets = insets
                     collectionView.layoutIfNeeded()
+                }
+                if #available(iOS 18.0, *) {
+                    // The bars' own animation (e.g. the keyboard's), so the rows move together with them.
+                    UIView.animate(context.transaction.animation ?? .smooth, changes: changes)
+                } else {
+                    UIView.animate(
+                        withDuration: 0.35,
+                        delay: 0,
+                        options: [.beginFromCurrentState, .allowUserInteraction],
+                        animations: changes
+                    )
                 }
             } else {
                 collectionView.obscuredInsets = insets
@@ -168,6 +181,7 @@ final class ChatMessagesCollectionView: UICollectionView {
     let layout: ChatMessagesLayout
     private var pendingScrollToBottom = false
     private var lastVisibleHeight: CGFloat = 0
+    private var lastBottomInset: CGFloat = 0
     /// SwiftUI's bars, which UIKit's safe area doesn't include.
     var obscuredInsets: UIEdgeInsets = .zero {
         didSet {
@@ -243,11 +257,17 @@ final class ChatMessagesCollectionView: UICollectionView {
         let visibleHeight = bounds.height - obscuredInsets.top - obscuredInsets.bottom
         let visibleHeightChanged = visibleHeight != lastVisibleHeight
         lastVisibleHeight = visibleHeight
+        let bottomInsetDelta = obscuredInsets.bottom - lastBottomInset
+        lastBottomInset = obscuredInsets.bottom
         if pendingScrollToBottom, bounds.height > 0 {
             pendingScrollToBottom = false
             contentOffset.y = maxOffset
         } else if visibleHeightChanged, isAtBottom {
             contentOffset.y = maxOffset
+        } else if bottomInsetDelta != 0, bounds.height > 0, !isDragging {
+            // The bottom bar changed size (keyboard, input, banners): move the rows by the same amount, so the ones
+            // above the bar stay there instead of being covered or left behind.
+            contentOffset.y = min(max(contentOffset.y + bottomInsetDelta, minOffset), maxOffset)
         }
     }
 
