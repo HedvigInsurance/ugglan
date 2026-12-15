@@ -7,9 +7,7 @@ import hCore
 @MainActor
 @Observable
 public class AudioPlayer: NSObject {
-    public init(
-        url: URL?
-    ) {
+    public init(url: URL?) {
         self.url = url
         sampleHeights = generateGaussianHeights()
     }
@@ -19,35 +17,25 @@ public class AudioPlayer: NSObject {
     @ObservationIgnored public let playbackChanges = PassthroughSubject<AudioPlayer, Never>()
     var audioPlayer: AVPlayer?
     let sampleHeights: [Int]
-    var observerStatus: NSKeyValueObservation?
+    private var itemStatusObservation: NSKeyValueObservation?
     private var timeObserverToken: Any?
     private var isObservingTimeControlStatus = false
+    private var didPlayToEndCancellable: AnyCancellable?
 
     private static weak var activePlayer: AudioPlayer?
 
     public enum PlaybackState: Equatable {
         case idle
         case playing(paused: Bool)
-        case error(message: String)
+        case error
         case loading
         case finished
     }
 
-    public var playbackState: PlaybackState = .idle {
+    public internal(set) var playbackState: PlaybackState = .idle {
         didSet {
-            switch playbackState {
-            case .idle:
-                break
-            case let .playing(paused):
-                if paused, audioPlayer?.rate != 0 {
-                    audioPlayer?.pause()
-                }
-            case .error:
-                break
-            case .loading:
-                break
-            case .finished:
-                break
+            if case .playing(paused: true) = playbackState, audioPlayer?.rate != 0 {
+                audioPlayer?.pause()
             }
             withAnimation {
                 playbackChanges.send(self)
@@ -101,14 +89,11 @@ public class AudioPlayer: NSObject {
         }
     }
 
-    func addAudioPlayerNotificationObserver() {
-        NotificationCenter.default.removeObserver(self, name: .AVPlayerItemDidPlayToEndTime, object: nil)
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(playerDidFinishPlaying),
-            name: .AVPlayerItemDidPlayToEndTime,
-            object: audioPlayer?.currentItem
-        )
+    func observePlayer() {
+        didPlayToEndCancellable = NotificationCenter.default
+            .publisher(for: .AVPlayerItemDidPlayToEndTime, object: audioPlayer?.currentItem)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.playbackState = .finished }
 
         audioPlayer?.addObserver(self, forKeyPath: "timeControlStatus", options: [.old, .new], context: nil)
         isObservingTimeControlStatus = audioPlayer != nil
@@ -134,8 +119,8 @@ public class AudioPlayer: NSObject {
             audioPlayer.removeObserver(self, forKeyPath: "timeControlStatus")
             isObservingTimeControlStatus = false
         }
-        NotificationCenter.default.removeObserver(self, name: .AVPlayerItemDidPlayToEndTime, object: nil)
-        observerStatus = nil
+        didPlayToEndCancellable = nil
+        itemStatusObservation = nil
         self.audioPlayer = nil
     }
 
@@ -155,14 +140,14 @@ public class AudioPlayer: NSObject {
         if let url {
             let playerItem = AVPlayerItem(url: url)
             audioPlayer = AVPlayer(playerItem: playerItem)
-            addAudioPlayerNotificationObserver()
+            observePlayer()
             timeObserverToken = audioPlayer?
                 .addPeriodicTimeObserver(
                     forInterval: CMTime(value: 1, timescale: 50),
                     queue: .main,
                     using: { [weak self] time in
                         Task { @MainActor in
-                            guard let self = self, let item = self.audioPlayer?.currentItem else { return }
+                            guard let self, let item = self.audioPlayer?.currentItem else { return }
                             switch item.status {
                             case .readyToPlay:
                                 let duration = CMTimeGetSeconds(item.duration)
@@ -173,20 +158,18 @@ public class AudioPlayer: NSObject {
                             case .unknown:
                                 break
                             default:
-                                self.playbackState = .error(message: "Unknown playback error")
+                                self.playbackState = .error
                             }
                         }
                     }
                 )
 
-            // in your method where you setup your player item
-            observerStatus = playerItem.observe(
+            itemStatusObservation = playerItem.observe(
                 \.status,
                 changeHandler: { [weak self] item, _ in
-                    debugPrint("status: \(item.status.rawValue)")
                     if item.status == .failed {
                         Task { @MainActor in
-                            self?.playbackState = .error(message: "Unknown playback error")
+                            self?.playbackState = .error
                         }
                     }
                 }
@@ -221,9 +204,5 @@ public class AudioPlayer: NSObject {
                 }
             }
         }
-    }
-
-    @objc func playerDidFinishPlaying() {
-        playbackState = .finished
     }
 }
