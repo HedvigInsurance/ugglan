@@ -362,12 +362,36 @@ extension MessageSender {
 }
 
 extension View {
-    @ViewBuilder
+    /// The bar has its own glass background (a material before iOS 26). Not `safeAreaBar`: its scroll edge effect
+    /// blurred the rows behind the otherwise transparent bar, which showed as a blurred band above the input.
     fileprivate func chatBottomBar(@ViewBuilder content: () -> some View) -> some View {
-        if #available(iOS 26.0, *) {
-            safeAreaBar(edge: .bottom, spacing: 0, content: content)
-        } else {
-            safeAreaInset(edge: .bottom, spacing: 0, content: content)
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            content()
+                .background {
+                    ChatBottomBarBackground()
+                        .ignoresSafeArea()
+                }
+        }
+    }
+}
+
+private struct ChatBottomBarBackground: View {
+    @State var opacity: Double = 0
+    public var body: some View {
+        Group {
+            if #available(iOS 26.0, *) {
+                Color.clear
+                    .glassEffect(.regular, in: .rect)
+            } else {
+                Rectangle()
+                    .fill(.regularMaterial)
+            }
+        }
+        .opacity(opacity)
+        .animation(.easeOut, value: opacity)
+        .task {
+            await delay(0.3)
+            opacity = 1
         }
     }
 }
