@@ -274,13 +274,12 @@ Non-obvious pitfalls per module — read the module's entry before changing its 
 
 ### ChatCore and ChatUI
 
-- The message list is flipped (`.flippedUpsideDown()`) so new messages appear at the bottom. Keep this in mind when
-  reading layout code.
+- `ChatMessageViewModel.messages` is sorted newest first; `ChatScreen` passes it reversed to `ChatMessagesView`, a
+  `UICollectionView` whose layout stacks rows upward from a fixed point, so prepending older messages doesn't move
+  the visible ones. Older pages load when scrolling within a screen of the top (`onApproachingTop`).
 - New messages come from a 5-second polling timer. There is no WebSocket or push-based delivery.
 - ChatCore's `NewConversationService` creates the conversation on the server when the first message is sent, then
   hands off to a `ConversationService`. ChatCore has no test target; its services are tested from ChatUI's tests.
-- `ChatScrollViewDelegate` reads a private `UISheetPresentationController` property through KVC (`_sheetInteraction`)
-  to block sheet dismissal while scrolling. This is fragile across iOS updates.
 - `AskForRating` is triggered 2 seconds after the chat screen opens.
 - `MessageView` renders text with `MarkdownView` (UITextView + MarkdownKit) on purpose: data detectors, partial
   selection and block markdown. Replacing it with `hText` + `AttributedString(markdown:)` was considered and rejected.

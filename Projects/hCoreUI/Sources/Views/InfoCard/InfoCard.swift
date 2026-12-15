@@ -55,6 +55,7 @@ public struct InfoCard: View {
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: buttonsConfig?.count ?? 0 != 1 ? .contain : .combine)
         .hButtonTakeFullWidth(true)
+        .geometryGroup()
     }
 
     private var buttonsView: some View {
