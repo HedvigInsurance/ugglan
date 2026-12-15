@@ -3,6 +3,7 @@ import Combine
 import Foundation
 import SwiftUI
 import hCore
+import hCoreUI
 
 @MainActor
 @Observable
@@ -103,7 +104,7 @@ public final class VoiceRecorder {
         }
 
         do {
-            try await AudioSessionController.activate(forRecording: true)
+            try await AudioSessionController.activate(category: .record, options: [.allowBluetoothHFP])
             recorder = try await AudioSessionController.startRecorder(at: filePath)
             recordingState = .recording
             recordingStartTime = Date()
@@ -171,7 +172,7 @@ public final class VoiceRecorder {
         playbackTask?.cancel()
         playbackTask = Task { [weak self] in
             do {
-                try await AudioSessionController.activate(forRecording: false)
+                try await AudioSessionController.activate(category: .playback, options: [.duckOthers])
             } catch {
                 guard let self, !Task.isCancelled else { return }
                 self.error = .playbackFailed
@@ -393,111 +394,6 @@ public final class VoiceRecorder {
         playbackTask?.cancel()
         if let url = recordedFileURL {
             try? FileManager.default.removeItem(at: url)
-        }
-    }
-}
-
-// MARK: - Audio Session
-/// `AVAudioSession` (de)activation is blocking and must not run on the main thread.
-/// All calls go through one serial queue so activate/deactivate are applied in the order they were issued.
-private enum AudioSessionController {
-    private static let queue = DispatchQueue(label: "com.hedvig.voiceRecorder.audioSession", qos: .userInitiated)
-
-    static func activate(forRecording recording: Bool) async throws {
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            queue.async {
-                do {
-                    let session = AVAudioSession.sharedInstance()
-                    if recording {
-                        try session.setCategory(.record, mode: .default, options: [.allowBluetoothHFP])
-                    } else {
-                        try session.setCategory(.playback, mode: .default, options: [.duckOthers])
-                    }
-                    try session.setActive(true)
-                    continuation.resume()
-                } catch {
-                    continuation.resume(throwing: error)
-                }
-            }
-        }
-    }
-
-    /// `prepareToRecord()` and `record()` implicitly (re)activate the audio session, so they run on the queue too.
-    static func startRecorder(at filePath: URL) async throws -> AVAudioRecorder {
-        let box = try await withCheckedThrowingContinuation {
-            (continuation: CheckedContinuation<UncheckedBox<AVAudioRecorder>, Error>) in
-            queue.async {
-                do {
-                    // Ensure directory exists
-                    let directory = filePath.deletingLastPathComponent()
-                    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-
-                    // Remove existing file
-                    if FileManager.default.fileExists(atPath: filePath.path) {
-                        try FileManager.default.removeItem(at: filePath)
-                    }
-
-                    let settings: [String: Any] = [
-                        AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
-                        AVSampleRateKey: 44100,
-                        AVNumberOfChannelsKey: 1,
-                        AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue,
-                    ]
-
-                    let recorder = try AVAudioRecorder(url: filePath, settings: settings)
-                    recorder.isMeteringEnabled = true
-                    recorder.prepareToRecord()
-                    recorder.record()
-                    continuation.resume(returning: UncheckedBox(value: recorder))
-                } catch {
-                    continuation.resume(throwing: error)
-                }
-            }
-        }
-        return box.value
-    }
-
-    /// `play()` implicitly (re)activates the audio session, so it runs on the queue.
-    /// `pause()`/`stop()` go through the queue too so they can't overtake a pending `play()`.
-    static func play(_ player: AVAudioPlayer) async {
-        let box = UncheckedBox(value: player)
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            queue.async {
-                box.value.play()
-                continuation.resume()
-            }
-        }
-    }
-
-    /// `prepareToPlay()` acquires the audio hardware, which implicitly activates the audio session.
-    static func prepare(_ player: AVAudioPlayer) {
-        let box = UncheckedBox(value: player)
-        queue.async { box.value.prepareToPlay() }
-    }
-
-    static func pause(_ player: AVAudioPlayer) {
-        let box = UncheckedBox(value: player)
-        queue.async { box.value.pause() }
-    }
-
-    static func stop(_ player: AVAudioPlayer) {
-        let box = UncheckedBox(value: player)
-        queue.async { box.value.stop() }
-    }
-
-    /// Hands audio objects between the main actor and the serial audio-session queue; they are only ever touched
-    /// from one of them at a time.
-    private struct UncheckedBox<Value>: @unchecked Sendable {
-        let value: Value
-    }
-
-    static func deactivate() {
-        queue.async {
-            do {
-                try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-            } catch {
-                print("Failed to deactivate audio session: \(error)")
-            }
         }
     }
 }

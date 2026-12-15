@@ -21,6 +21,7 @@ public class AudioPlayer: NSObject {
     private var timeObserverToken: Any?
     private var isObservingTimeControlStatus = false
     private var didPlayToEndCancellable: AnyCancellable?
+    private var activationTask: Task<Void, Never>?
 
     private static weak var activePlayer: AudioPlayer?
 
@@ -127,57 +128,54 @@ public class AudioPlayer: NSObject {
     private func startPlaying() {
         teardownCurrentPlayer()
         becomeActivePlayer()
-        let session = AVAudioSession.sharedInstance()
-
-        do {
-            try session.setCategory(.playback)
-            try session.overrideOutputAudioPort(AVAudioSession.PortOverride.speaker)
-            try session.setActive(true)
-        } catch {
-            try? session.setCategory(.playback)
-            try? session.setActive(true)
+        guard let url else { return }
+        createPlayer(for: url)
+        playbackState = .loading
+        activationTask?.cancel()
+        // setActive blocks, so the session is activated off the main thread. A failed activation still plays,
+        // in whatever session the app already has.
+        activationTask = Task { [weak self] in
+            try? await AudioSessionController.activate(category: .playback, options: [])
+            // A scrub or another player may have paused this player while the session was activating.
+            guard let self, !Task.isCancelled, self.playbackState == .loading else { return }
+            self.audioPlayer?.play()
         }
-        if let url {
-            let playerItem = AVPlayerItem(url: url)
-            audioPlayer = AVPlayer(playerItem: playerItem)
-            observePlayer()
-            timeObserverToken = audioPlayer?
-                .addPeriodicTimeObserver(
-                    forInterval: CMTime(value: 1, timescale: 50),
-                    queue: .main,
-                    using: { [weak self] time in
-                        Task { @MainActor in
-                            guard let self, let item = self.audioPlayer?.currentItem else { return }
-                            switch item.status {
-                            case .readyToPlay:
-                                let duration = CMTimeGetSeconds(item.duration)
-                                let timeInFloat = CMTimeGetSeconds(time)
-                                self.progress = timeInFloat / duration
-                            case .failed:
-                                break
-                            case .unknown:
-                                break
-                            default:
-                                self.playbackState = .error
-                            }
-                        }
-                    }
-                )
+    }
 
-            itemStatusObservation = playerItem.observe(
-                \.status,
-                changeHandler: { [weak self] item, _ in
-                    if item.status == .failed {
-                        Task { @MainActor in
-                            self?.playbackState = .error
+    private func createPlayer(for url: URL) {
+        let playerItem = AVPlayerItem(url: url)
+        audioPlayer = AVPlayer(playerItem: playerItem)
+        observePlayer()
+        timeObserverToken = audioPlayer?
+            .addPeriodicTimeObserver(
+                forInterval: CMTime(value: 1, timescale: 50),
+                queue: .main,
+                using: { [weak self] time in
+                    Task { @MainActor in
+                        guard let self, let item = self.audioPlayer?.currentItem else { return }
+                        switch item.status {
+                        case .readyToPlay:
+                            let duration = CMTimeGetSeconds(item.duration)
+                            let timeInFloat = CMTimeGetSeconds(time)
+                            self.progress = timeInFloat / duration
+                        case .failed: break
+                        case .unknown: break
+                        default: self.playbackState = .error
                         }
                     }
                 }
             )
-        }
+
+        itemStatusObservation = playerItem.observe(
+            \.status,
+            changeHandler: { [weak self] item, _ in
+                if item.status == .failed {
+                    Task { @MainActor in self?.playbackState = .error }
+                }
+            }
+        )
 
         audioPlayer?.actionAtItemEnd = .pause
-        audioPlayer?.play()
     }
 
     override public func observeValue(
