@@ -181,9 +181,11 @@ final class ChatMessagesCollectionView: UICollectionView {
         layout = ChatMessagesLayout()
         super.init(frame: .zero, collectionViewLayout: layout)
         backgroundColor = .clear
-        contentInsetAdjustmentBehavior = .never
+        contentInsetAdjustmentBehavior = .automatic
+        automaticallyAdjustsScrollIndicatorInsets = false
         selfSizingInvalidation = .enabledIncludingConstraints
         alwaysBounceVertical = true
+        keyboardDismissMode = .interactive
     }
 
     @available(*, unavailable)
@@ -251,10 +253,14 @@ final class ChatMessagesCollectionView: UICollectionView {
 
     /// Negative insets clamp the huge content area to the rows.
     private func updateScrollRange() {
+        // UIKit adds the safe area on top of `contentInset` (`contentInsetAdjustmentBehavior`), but `minOffset` and
+        // `maxOffset` already account for it through `obscuredInsets`, so take it back out.
+        let automaticTop = adjustedContentInset.top - contentInset.top
+        let automaticBottom = adjustedContentInset.bottom - contentInset.bottom
         let inset = UIEdgeInsets(
-            top: -minOffset,
+            top: -minOffset - automaticTop,
             left: 0,
-            bottom: maxOffset - contentSize.height + bounds.height,
+            bottom: maxOffset - contentSize.height + bounds.height - automaticBottom,
             right: 0
         )
         if contentInset != inset {
