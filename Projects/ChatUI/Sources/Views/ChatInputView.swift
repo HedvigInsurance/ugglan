@@ -40,8 +40,12 @@ struct ChatInputView: View {
 
     private var addFilesButton: some View {
         Button {
-            withAnimation {
+            if vm.keyboardIsShown {
                 vm.showBottomMenu.toggle()
+            } else {
+                withAnimation {
+                    vm.showBottomMenu.toggle()
+                }
             }
         } label: {
             hCoreUIAssets.plus.view
@@ -54,6 +58,9 @@ struct ChatInputView: View {
         }
         .background(hSurfaceColor.Opaque.primary)
         .clipShape(RoundedRectangle(cornerRadius: .cornerRadiusM))
+        // Resolves the label's geometry together with the button's, so the icon moves with
+        // its background instead of animating to its new position on its own.
+        .geometryGroup()
         .accessibilityValue(
             vm.showBottomMenu ? L10n.generalCloseButton : L10n.ClaimStatus.UploadedFiles.uploadButton
         )
@@ -164,7 +171,11 @@ class ChatInputViewModel: NSObject {
     var keyboardIsShown = false {
         didSet {
             if keyboardIsShown {
-                withAnimation {
+                if showBottomMenu {
+                    // The menu stays until the keyboard has slid up over it; see `observeKeyboardAppearance()`.
+                    keyboardCoversBottomMenu = true
+                    closeBottomMenuIfKeyboardNeverShows()
+                } else {
                     showBottomMenu = false
                 }
             }
@@ -182,10 +193,61 @@ class ChatInputViewModel: NSObject {
 
     @ObservationIgnored var imagesViewModel = ImagesViewModel()
     @ObservationIgnored var sendMessage: (_ message: Message) -> Void = { _ in }
+    /// True while the keyboard slides up over the open bottom menu. The chat screen ignores the keyboard
+    /// meanwhile, so the input bar and the menu stay where they are instead of being pushed up with it.
+    var keyboardCoversBottomMenu = false
+    @ObservationIgnored private var keyboardCancellables = Set<AnyCancellable>()
+
     override init() {
         super.init()
         imagesViewModel.sendMessage = { [weak self] message in
             self?.sendMessage(message)
+        }
+        observeKeyboardAppearance()
+    }
+
+    /// When the bottom menu is open, the keyboard slides up over it and the menu is removed, without
+    /// animation, once the keyboard has finished showing. The input bar then moves onto the keyboard
+    /// in one step.
+    private func observeKeyboardAppearance() {
+        // Usually arrives before the focus change reaches `keyboardIsShown`, so the screen starts
+        // ignoring the keyboard before it lays out for it.
+        NotificationCenter.default
+            .publisher(for: UIResponder.keyboardWillShowNotification)
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, self.showBottomMenu, !self.keyboardCoversBottomMenu else { return }
+                    self.keyboardCoversBottomMenu = true
+                    self.closeBottomMenuIfKeyboardNeverShows()
+                }
+            }
+            .store(in: &keyboardCancellables)
+
+        NotificationCenter.default
+            .publisher(for: UIResponder.keyboardDidShowNotification)
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.closeBottomMenuUnderKeyboard()
+                }
+            }
+            .store(in: &keyboardCancellables)
+    }
+
+    private func closeBottomMenuUnderKeyboard() {
+        guard keyboardCoversBottomMenu else { return }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            showBottomMenu = false
+            keyboardCoversBottomMenu = false
+        }
+    }
+
+    /// A safety net for a keyboard that never reports "did show" (e.g. with a hardware keyboard).
+    private func closeBottomMenuIfKeyboardNeverShows() {
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            self?.closeBottomMenuUnderKeyboard()
         }
     }
 
