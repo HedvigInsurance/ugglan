@@ -39,6 +39,8 @@ public struct ChatScreen: View {
                 .animation(.spring, value: showsCrossSell)
                 .animation(.spring, value: showsClosedInfo)
                 .animation(.spring, value: showsStatusInfo)
+                // While the keyboard slides up over the bottom menu, the bar stays put under it.
+                .ignoresSafeArea(vm.chatInputVm.keyboardCoversBottomMenu ? .keyboard : [], edges: .bottom)
         }
         .modifier(
             ChatScreenModifier(
