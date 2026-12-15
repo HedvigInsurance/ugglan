@@ -63,8 +63,8 @@ struct ChatMessagesView<Row: View, TypingIndicator: View>: UIViewRepresentable {
 final class ChatMessagesCoordinator: NSObject, UICollectionViewDelegate {
     static let typingIndicatorId = "ChatMessagesView.typingIndicator"
 
-    var onWillBeginDragging: () -> Void = {}
-    var onApproachingTop: () -> Void = {}
+    var onWillBeginDragging: () -> Void = { /* replaced by ChatMessagesView */  }
+    var onApproachingTop: () -> Void = { /* replaced by ChatMessagesView */  }
     var makeRow: (String) -> AnyView = { _ in AnyView(EmptyView()) }
     var makeTypingIndicator: () -> AnyView = { AnyView(EmptyView()) }
     var lastScrollToBottomTrigger: String?
@@ -127,11 +127,11 @@ final class ChatMessagesCoordinator: NSObject, UICollectionViewDelegate {
         }
     }
 
-    func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+    func scrollViewWillBeginDragging(_: UIScrollView) {
         onWillBeginDragging()
     }
 
-    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+    func scrollViewDidScroll(_: UIScrollView) {
         checkApproachingTop()
     }
 
@@ -189,7 +189,7 @@ final class ChatMessagesCollectionView: UICollectionView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
