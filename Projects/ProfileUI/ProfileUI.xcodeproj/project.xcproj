@@ -89,14 +89,6 @@
             "ProfileUITests/frameworks",
           ],
         }, {
-          "path": "<PRODUCTS>/Market.framework",
-          "type": "wrapper.framework",
-          "index": false,
-          "target-membership": [
-            "ProfileUI/frameworks",
-            "ProfileUITests/frameworks",
-          ],
-        }, {
           "path": "<PRODUCTS>/ProfileCore.framework",
           "type": "wrapper.framework",
           "index": false,

@@ -2,7 +2,6 @@ import AuthenticationCore
 import AuthenticationUI
 import Combine
 import Environment
-import Market
 import SwiftUI
 import hCore
 import hCoreUI
