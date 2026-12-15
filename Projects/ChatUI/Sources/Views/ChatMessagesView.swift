@@ -334,11 +334,22 @@ final class ChatMessagesLayout: UICollectionViewLayout {
         withOriginalAttributes originalAttributes: UICollectionViewLayoutAttributes
     ) -> UICollectionViewLayoutInvalidationContext {
         heights[identifier(preferredAttributes.indexPath.item)] = preferredAttributes.size.height
-        return super
+        let context = super
             .invalidationContext(
                 forPreferredLayoutAttributes: preferredAttributes,
                 withOriginalAttributes: originalAttributes
             )
+        // A resized row moves every row above it. When the row starts below the top of the visible area (e.g. one
+        // scrolling in at the bottom, or whose image just loaded), move the content with them so the visible rows
+        // stay put. At the bottom, keep the newest row pinned instead.
+        if let collectionView = collectionView as? ChatMessagesCollectionView, !collectionView.isAtBottom {
+            let visibleTop = collectionView.contentOffset.y + collectionView.obscuredInsets.top
+            if originalAttributes.frame.minY >= visibleTop {
+                let delta = preferredAttributes.size.height - originalAttributes.size.height
+                context.contentOffsetAdjustment = CGPoint(x: 0, y: -delta)
+            }
+        }
+        return context
     }
 
     // No insert animation.
