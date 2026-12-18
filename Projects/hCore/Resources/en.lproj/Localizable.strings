@@ -310,8 +310,13 @@ A message is then appended under the image next to the timestamp to indicate tha
 "DOCUMENT_PDF_LABEL" = "PDF";
 "EDIT_COOWNER_SUBTITLE" = "Edit co-owners for your vacation home";
 "EDIT_COOWNER_TITLE" = "Edit co-owners";
+"EMAIL_FIELD_ERROR_LABEL" = "Error in email address";
+"EMAIL_FIELD_SUGGESTION_LABEL" = "Did you mean {{suggestedEmail}}? Change to this address";
+"EMAIL_FIELD_WARNING_LABEL" = "Check email address";
 "EMAIL_PLACEHOLDER" = "email@domain.com";
 "EMAIL_ROW_TITLE" = "Email";
+"EMAIL_VALIDATION_INVALID" = "Enter a valid email address";
+"EMAIL_VALIDATION_SUGGESTION" = "Did you mean <suggestion>{{email}}</suggestion>?";
 "EMBARK_GO_BACK_BUTTON" = "Go back";
 "EMBARK_LOADING" = "Loading...";
 /* Secondary button to re-record audio */
@@ -783,6 +788,8 @@ A message is then appended under the image next to the timestamp to indicate tha
 "TERMINATION_SURVEY_GENERIC_SUBTITLE" = "Before we continue";
 /* https://www.figma.com/file/WlwFCAWywXNcXVgPfYVmWu/Final-Design?type=design&node-id=11701-4382&mode=design&t=L2ZbV2ozR8FTfDu4-0 */
 "TERMINATION_SURVEY_SUBTITLE" = "Why do you want to cancel your insurance?";
+"TEXT_FIELD_ERROR_ICON_LABEL" = "Error";
+"TEXT_FIELD_WARNING_ICON_LABEL" = "Warning";
 "TIER_COMPARISON_SUBTITLE" = "Find the best plan available for you";
 "TIER_COMPARISON_TITLE" = "Compare coverage levels";
 "TIER_FLOW_ADDON_LABEL" = "Extended travel coverage";
