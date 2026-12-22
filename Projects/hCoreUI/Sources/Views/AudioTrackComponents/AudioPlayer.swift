@@ -18,6 +18,7 @@ public class AudioPlayer {
     private var timeObserverToken: Any?
     private var timeControlStatusObservation: NSKeyValueObservation?
     private var didPlayToEndCancellable: AnyCancellable?
+    private var playTask: Task<Void, Never>?
 
     private static weak var activePlayer: AudioPlayer?
 
@@ -35,30 +36,34 @@ public class AudioPlayer {
 
     func togglePlaying() {
         switch playbackState {
-        case .idle, .error, .finished:
-            startPlaying()
-        case let .playing(paused):
-            if paused {
-                becomeActivePlayer()
-                audioPlayer?.play()
-            } else {
-                pause()
-            }
-        case .loading:
-            break
+        case .idle, .error, .finished: startPlaying()
+        case let .playing(paused): if paused { play() } else { pause() }
+        case .loading: break
         }
     }
 
-    private func becomeActivePlayer() {
+    private func play() {
         if let active = Self.activePlayer, active !== self {
             active.pause()
         }
         Self.activePlayer = self
+        playTask?.cancel()
+        playTask = Task { [weak self] in
+            try? await Task.detached(priority: .userInitiated) {
+                let session = AVAudioSession.sharedInstance()
+                try session.setCategory(.playback, mode: .default, options: [])
+                try session.setActive(true)
+            }
+            .value
+            guard !Task.isCancelled else { return }
+            self?.audioPlayer?.play()
+        }
     }
 
     func pause() {
         switch playbackState {
         case .playing, .loading:
+            playTask?.cancel()
             audioPlayer?.pause()
             playbackState = .playing(paused: true)
         case .idle, .error, .finished:
@@ -75,7 +80,7 @@ public class AudioPlayer {
         timeControlStatusObservation = audioPlayer?
             .observe(\.timeControlStatus) { [weak self] _, _ in
                 Task { @MainActor [weak self] in
-                    guard let self else { return }
+                    guard let self, playbackState != .error else { return }
                     switch audioPlayer?.timeControlStatus {
                     case .playing: playbackState = .playing(paused: false)
                     case .waitingToPlayAtSpecifiedRate: playbackState = .loading
@@ -87,6 +92,7 @@ public class AudioPlayer {
 
     func scrub(to progress: Double) {
         if audioPlayer == nil { startPlaying() }
+        playTask?.cancel()
         audioPlayer?.pause()
         playbackState = .playing(paused: true)
         self.progress = progress
@@ -109,14 +115,10 @@ public class AudioPlayer {
 
     private func startPlaying() {
         teardownCurrentPlayer()
-        becomeActivePlayer()
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback)
-        try? session.setActive(true)
-        if let url {
-            createPlayer(for: url)
-            audioPlayer?.play()
-        }
+        guard let url else { return }
+        createPlayer(for: url)
+        playbackState = .loading
+        play()
     }
 
     private func createPlayer(for url: URL) {
