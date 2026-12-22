@@ -124,24 +124,12 @@ public class AudioPlayer: NSObject {
         audioPlayer = AVPlayer(playerItem: playerItem)
         observePlayer()
         timeObserverToken = audioPlayer?
-            .addPeriodicTimeObserver(
-                forInterval: CMTime(value: 1, timescale: 50),
-                queue: .main,
-                using: { [weak self] time in
-                    Task { @MainActor in
-                        guard let self, let item = self.audioPlayer?.currentItem else { return }
-                        switch item.status {
-                        case .readyToPlay:
-                            let duration = CMTimeGetSeconds(item.duration)
-                            let timeInFloat = CMTimeGetSeconds(time)
-                            self.progress = timeInFloat / duration
-                        case .failed: break
-                        case .unknown: break
-                        default: self.playbackState = .error
-                        }
-                    }
+            .addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 50), queue: .main) { [weak self] time in
+                MainActor.assumeIsolated {
+                    guard let item = self?.audioPlayer?.currentItem, item.status == .readyToPlay else { return }
+                    self?.progress = time.seconds / item.duration.seconds
                 }
-            )
+            }
 
         itemStatusObservation = playerItem.observe(
             \.status,
