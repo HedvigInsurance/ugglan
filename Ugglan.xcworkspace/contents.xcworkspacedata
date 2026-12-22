@@ -96,9 +96,6 @@
          location = "group:InsuranceEvidence/InsuranceEvidence.xcodeproj">
       </FileRef>
       <FileRef
-         location = "group:Market/Market.xcodeproj">
-      </FileRef>
-      <FileRef
          location = "group:MoveFlowCore/MoveFlowCore.xcodeproj">
       </FileRef>
       <FileRef

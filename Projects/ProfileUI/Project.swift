@@ -7,7 +7,6 @@ let project = Project.framework(
     projects: [
         "hCore", "hCoreUI", "ProfileCore", "ClaimsCore", "ClaimsUI", "ContractsCore",
         "TravelCertificateUI",
-        "Market",
         "AuthenticationCore",
         "AuthenticationUI", "InsuranceEvidence",
     ],
