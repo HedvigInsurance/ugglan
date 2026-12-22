@@ -172,6 +172,9 @@ A message is then appended under the image next to the timestamp to indicate tha
 "CLAIMS_USE_AUDIO_RECORDING" = "Use voice recording";
 "CLAIMS_VOICE_RECORDING_SENDING" = "Sending...";
 "CLAIMS_YOUR_CLAIM" = "Your claim";
+"CLAIM_CHAT_AGENT_NOTICE_BURGLARY_PRESERVE_ENTRY_POINT" = "You may secure your home temporarily, but photograph the damage and keep any broken locks or parts before anything is repaired, as we may need to inspect them.";
+"CLAIM_CHAT_AGENT_NOTICE_DEVICE_KEEP_ON_ACCOUNT" = "Block the device with your operator, but do not remove it from your account (for example Find My iPhone), as we may need to verify that it is locked.";
+"CLAIM_CHAT_AGENT_NOTICE_THEFT_OUTSIDE_KEEP_LOCK" = "Keep the broken lock or any other parts damaged in the break-in, as we may need to see them.";
 "CLAIM_CHAT_AI_INFO" = "We use AI to support the process of submitting and handling your claim. Our team always reviews your claim before any decision is made.";
 "CLAIM_CHAT_AUDIO_RECORDING_LABEL" = "Voice recording";
 "CLAIM_CHAT_CUSTOM_ITEM_SUBTITLE" = "Other item";
@@ -310,8 +313,13 @@ A message is then appended under the image next to the timestamp to indicate tha
 "DOCUMENT_PDF_LABEL" = "PDF";
 "EDIT_COOWNER_SUBTITLE" = "Edit co-owners for your vacation home";
 "EDIT_COOWNER_TITLE" = "Edit co-owners";
+"EMAIL_FIELD_ERROR_LABEL" = "Error in email address";
+"EMAIL_FIELD_SUGGESTION_LABEL" = "Did you mean {{suggestedEmail}}? Change to this address";
+"EMAIL_FIELD_WARNING_LABEL" = "Check email address";
 "EMAIL_PLACEHOLDER" = "email@domain.com";
 "EMAIL_ROW_TITLE" = "Email";
+"EMAIL_VALIDATION_INVALID" = "Enter a valid email address";
+"EMAIL_VALIDATION_SUGGESTION" = "Did you mean <suggestion>{{email}}</suggestion>?";
 "EMBARK_GO_BACK_BUTTON" = "Go back";
 "EMBARK_LOADING" = "Loading...";
 /* Secondary button to re-record audio */
@@ -783,6 +791,8 @@ A message is then appended under the image next to the timestamp to indicate tha
 "TERMINATION_SURVEY_GENERIC_SUBTITLE" = "Before we continue";
 /* https://www.figma.com/file/WlwFCAWywXNcXVgPfYVmWu/Final-Design?type=design&node-id=11701-4382&mode=design&t=L2ZbV2ozR8FTfDu4-0 */
 "TERMINATION_SURVEY_SUBTITLE" = "Why do you want to cancel your insurance?";
+"TEXT_FIELD_ERROR_ICON_LABEL" = "Error";
+"TEXT_FIELD_WARNING_ICON_LABEL" = "Warning";
 "TIER_COMPARISON_SUBTITLE" = "Find the best plan available for you";
 "TIER_COMPARISON_TITLE" = "Compare coverage levels";
 "TIER_FLOW_ADDON_LABEL" = "Extended travel coverage";

@@ -172,6 +172,9 @@ A message is then appended under the image next to the timestamp to indicate tha
 "CLAIMS_USE_AUDIO_RECORDING" = "Gör röstinspelning";
 "CLAIMS_VOICE_RECORDING_SENDING" = "Skickar...";
 "CLAIMS_YOUR_CLAIM" = "Din skadeanmälan";
+"CLAIM_CHAT_AGENT_NOTICE_BURGLARY_PRESERVE_ENTRY_POINT" = "Du kan säkra bostaden provisoriskt, men fotografera skadorna och spara trasiga lås och delar innan något repareras, eftersom vi kan behöva besiktiga dem.";
+"CLAIM_CHAT_AGENT_NOTICE_DEVICE_KEEP_ON_ACCOUNT" = "Spärra enheten hos din operatör, men ta inte bort den från ditt konto (till exempel Hitta min iPhone), eftersom vi kan behöva verifiera att den är spärrad.";
+"CLAIM_CHAT_AGENT_NOTICE_THEFT_OUTSIDE_KEEP_LOCK" = "Spara det uppbrutna låset eller andra delar som skadades vid inbrottet, eftersom vi kan behöva se dem.";
 "CLAIM_CHAT_AI_INFO" = "Vi använder AI som stöd när du anmäler din skada och när vi hanterar den. Vårt team granskar alltid ärendet innan vi fattar något beslut.";
 "CLAIM_CHAT_AUDIO_RECORDING_LABEL" = "Röstinspelning";
 "CLAIM_CHAT_CUSTOM_ITEM_SUBTITLE" = "Annat föremål";
@@ -310,8 +313,13 @@ A message is then appended under the image next to the timestamp to indicate tha
 "DOCUMENT_PDF_LABEL" = "PDF";
 "EDIT_COOWNER_SUBTITLE" = "Ändra delägare för fritidshus";
 "EDIT_COOWNER_TITLE" = "Ändra delägare";
+"EMAIL_FIELD_ERROR_LABEL" = "Fel i e-postadressen";
+"EMAIL_FIELD_SUGGESTION_LABEL" = "Menade du {{suggestedEmail}}? Byt till den adressen";
+"EMAIL_FIELD_WARNING_LABEL" = "Kontrollera e-postadressen";
 "EMAIL_PLACEHOLDER" = "email@domain.com";
 "EMAIL_ROW_TITLE" = "E-post";
+"EMAIL_VALIDATION_INVALID" = "Fyll i en giltig e-postadress";
+"EMAIL_VALIDATION_SUGGESTION" = "Menade du <suggestion>{{email}}</suggestion>?";
 "EMBARK_GO_BACK_BUTTON" = "Gå tillbaka";
 "EMBARK_LOADING" = "Laddar...";
 /* Secondary button to re-record audio */
@@ -783,6 +791,8 @@ A message is then appended under the image next to the timestamp to indicate tha
 "TERMINATION_SURVEY_GENERIC_SUBTITLE" = "Innan vi fortsätter";
 /* https://www.figma.com/file/WlwFCAWywXNcXVgPfYVmWu/Final-Design?type=design&node-id=11701-4382&mode=design&t=L2ZbV2ozR8FTfDu4-0 */
 "TERMINATION_SURVEY_SUBTITLE" = "Varför vill du säga upp försäkringen?";
+"TEXT_FIELD_ERROR_ICON_LABEL" = "Fel";
+"TEXT_FIELD_WARNING_ICON_LABEL" = "Varning";
 "TIER_COMPARISON_SUBTITLE" = "Hitta den nivå som passar dina behov";
 "TIER_COMPARISON_TITLE" = "Jämför skyddsnivåer";
 "TIER_FLOW_ADDON_LABEL" = "Utökat reseskydd";

@@ -333,6 +333,12 @@ public enum L10n {
   public static var chipIdNoInsurances: String { L10n.tr("Localizable", "CHIP_ID_NO_INSURANCES") }
   /// Update ID-number
   public static var chipIdTopTitle: String { L10n.tr("Localizable", "CHIP_ID_TOP_TITLE") }
+  /// You may secure your home temporarily, but photograph the damage and keep any broken locks or parts before anything is repaired, as we may need to inspect them.
+  public static var claimChatAgentNoticeBurglaryPreserveEntryPoint: String { L10n.tr("Localizable", "CLAIM_CHAT_AGENT_NOTICE_BURGLARY_PRESERVE_ENTRY_POINT") }
+  /// Block the device with your operator, but do not remove it from your account (for example Find My iPhone), as we may need to verify that it is locked.
+  public static var claimChatAgentNoticeDeviceKeepOnAccount: String { L10n.tr("Localizable", "CLAIM_CHAT_AGENT_NOTICE_DEVICE_KEEP_ON_ACCOUNT") }
+  /// Keep the broken lock or any other parts damaged in the break-in, as we may need to see them.
+  public static var claimChatAgentNoticeTheftOutsideKeepLock: String { L10n.tr("Localizable", "CLAIM_CHAT_AGENT_NOTICE_THEFT_OUTSIDE_KEEP_LOCK") }
   /// We use AI to support the process of submitting and handling your claim. Our team always reviews your claim before any decision is made.
   public static var claimChatAiInfo: String { L10n.tr("Localizable", "CLAIM_CHAT_AI_INFO") }
   /// Voice recording
@@ -677,10 +683,20 @@ public enum L10n {
   public static var editCoownerSubtitle: String { L10n.tr("Localizable", "EDIT_COOWNER_SUBTITLE") }
   /// Edit co-owners
   public static var editCoownerTitle: String { L10n.tr("Localizable", "EDIT_COOWNER_TITLE") }
+  /// Error in email address
+  public static var emailFieldErrorLabel: String { L10n.tr("Localizable", "EMAIL_FIELD_ERROR_LABEL") }
+  /// Did you mean {{suggestedEmail}}? Change to this address
+  public static var emailFieldSuggestionLabel: String { L10n.tr("Localizable", "EMAIL_FIELD_SUGGESTION_LABEL") }
+  /// Check email address
+  public static var emailFieldWarningLabel: String { L10n.tr("Localizable", "EMAIL_FIELD_WARNING_LABEL") }
   /// email@domain.com
   public static var emailPlaceholder: String { L10n.tr("Localizable", "EMAIL_PLACEHOLDER") }
   /// Email
   public static var emailRowTitle: String { L10n.tr("Localizable", "EMAIL_ROW_TITLE") }
+  /// Enter a valid email address
+  public static var emailValidationInvalid: String { L10n.tr("Localizable", "EMAIL_VALIDATION_INVALID") }
+  /// Did you mean <suggestion>{{email}}</suggestion>?
+  public static var emailValidationSuggestion: String { L10n.tr("Localizable", "EMAIL_VALIDATION_SUGGESTION") }
   /// Go back
   public static var embarkGoBackButton: String { L10n.tr("Localizable", "EMBARK_GO_BACK_BUTTON") }
   /// Loading...
@@ -1635,6 +1651,10 @@ public enum L10n {
   public static var terminationSurveyGenericSubtitle: String { L10n.tr("Localizable", "TERMINATION_SURVEY_GENERIC_SUBTITLE") }
   /// Why do you want to cancel your insurance?
   public static var terminationSurveySubtitle: String { L10n.tr("Localizable", "TERMINATION_SURVEY_SUBTITLE") }
+  /// Error
+  public static var textFieldErrorIconLabel: String { L10n.tr("Localizable", "TEXT_FIELD_ERROR_ICON_LABEL") }
+  /// Warning
+  public static var textFieldWarningIconLabel: String { L10n.tr("Localizable", "TEXT_FIELD_WARNING_ICON_LABEL") }
   /// Find the best plan available for you
   public static var tierComparisonSubtitle: String { L10n.tr("Localizable", "TIER_COMPARISON_SUBTITLE") }
   /// Compare coverage levels
