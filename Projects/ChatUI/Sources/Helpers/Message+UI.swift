@@ -62,6 +62,6 @@ struct MessageViewBackground: ViewModifier {
             .padding(.vertical, message.verticalPadding)
             .background(message.bgColor(conversationStatus: conversationStatus))
             .foregroundColor(message.textColor)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: .cornerRadiusXXL))
     }
 }

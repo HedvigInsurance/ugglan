@@ -289,12 +289,6 @@ public class ChatScreenViewModel {
     let chatInputVm: ChatInputViewModel = .init()
     let messageVm: ChatMessageViewModel
 
-    func hideBottomMenu() {
-        withAnimation {
-            chatInputVm.showBottomMenu = false
-        }
-    }
-
     @ObservationIgnored private var pollTimerCancellable: AnyCancellable?
     @ObservationIgnored var hideBannerCancellable: AnyCancellable?
     @ObservationIgnored private var openDeepLinkCancellable: AnyCancellable?

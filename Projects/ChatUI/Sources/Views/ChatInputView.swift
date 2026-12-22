@@ -1,5 +1,4 @@
 import ChatCore
-import Combine
 import Photos
 import PhotosUI
 import SwiftUI
@@ -17,47 +16,47 @@ struct ChatInputView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Rectangle().fill(hBorderColor.primary).frame(height: 1)
-            VStack(alignment: .leading, spacing: 8) {
+            // On iOS 26+ the controls float as glass over the messages, with no divider above them.
+            if #unavailable(iOS 26.0) {
+                Rectangle().fill(hBorderColor.primary).frame(height: 1)
+            }
+            controlsContainer {
                 HStack {
                     addFilesButton
                         .frame(maxHeight: .infinity)
                     inputField
                         .frame(maxHeight: .infinity)
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, .padding8)
-                .padding(.horizontal, .padding16)
-                .animation(.easeInOut(duration: 0.2), value: vm.inputText)
-
-                if vm.showBottomMenu {
-                    bottomMenu
-                }
             }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, .padding8)
+            .padding(.horizontal, .padding16)
+            .animation(.easeInOut(duration: 0.2), value: vm.inputText)
         }
         .releasesKeyboardRetentionOnDeinit()
+        .detent(presented: $vm.showBottomMenu) {
+            ChatAttachmentSheet(vm: vm)
+                .navigationTitle(L10n.fileUploadUploadFiles)
+                .embededInNavigation(tracking: String(describing: ChatAttachmentSheet.self))
+        }
     }
 
     private var addFilesButton: some View {
         Button {
-            if vm.keyboardIsShown {
-                vm.showBottomMenu.toggle()
-            } else {
-                withAnimation {
-                    vm.showBottomMenu.toggle()
-                }
-            }
+            vm.showBottomMenu = true
         } label: {
             hCoreUIAssets.plus.view
                 .resizable()
                 .frame(width: 24, height: 24)
                 .frame(maxHeight: .infinity)
                 .rotationEffect(vm.showBottomMenu ? .degrees(45) : .zero)
+                // The sheet sets `showBottomMenu` without animation when it's dismissed (swipe, tap outside,
+                // after picking), so the rotation animates here rather than at the call sites.
+                .animation(.spring(duration: 0.3), value: vm.showBottomMenu)
                 .foregroundColor(hTextColor.Opaque.primary)
                 .padding(.horizontal, .padding10)
         }
-        .background(hSurfaceColor.Opaque.primary)
-        .clipShape(RoundedRectangle(cornerRadius: .cornerRadiusM))
+        .chatInputControlBackground(interactive: true)
         // Resolves the label's geometry together with the button's, so the icon moves with
         // its background instead of animating to its new position on its own.
         .geometryGroup()
@@ -98,11 +97,43 @@ struct ChatInputView: View {
             .accessibilityValue(L10n.voiceoverChatSendMessageButton)
         }
         .padding(.leading, .padding4)
-        .background(hSurfaceColor.Opaque.primary)
-        .clipShape(RoundedRectangle(cornerRadius: .cornerRadiusM))
+        .chatInputControlBackground(interactive: false)
     }
 
-    private var bottomMenu: some View {
+    /// Groups the glass controls on iOS 26+ so they render and blend as one glass layer.
+    @ViewBuilder
+    private func controlsContainer(@ViewBuilder content: () -> some View) -> some View {
+        if #available(iOS 26.0, *) {
+            GlassEffectContainer(spacing: .padding8, content: content)
+        } else {
+            content()
+        }
+    }
+}
+
+extension View {
+    /// Liquid Glass on iOS 26+, an opaque surface before. `interactive` makes the glass react to touches,
+    /// for controls that are buttons themselves.
+    @ViewBuilder
+    fileprivate func chatInputControlBackground(interactive: Bool) -> some View {
+        if #available(iOS 26.0, *) {
+            // Clamped to half the height, so a single-line field is a capsule and a taller one keeps rounded corners.
+            glassEffect(
+                interactive ? .regular.interactive() : .regular,
+                in: .rect(cornerRadius: .cornerRadiusXXL)
+            )
+        } else {
+            background(hSurfaceColor.Opaque.primary)
+                .clipShape(RoundedRectangle(cornerRadius: .cornerRadiusM))
+        }
+    }
+}
+
+/// The attachment menu the + button presents as a bottom sheet: camera, photo library, files and recent images.
+private struct ChatAttachmentSheet: View {
+    let vm: ChatInputViewModel
+
+    var body: some View {
         HStack(spacing: .padding8) {
             VStack(spacing: .padding8) {
                 bottomMenuItem(
@@ -129,8 +160,8 @@ struct ChatInputView: View {
             }
             ImagesView(vm: vm.imagesViewModel)
         }
-        .transition(.move(edge: .bottom).combined(with: .opacity))
-        .padding(.leading, .padding8)
+        .padding(.horizontal, .padding8)
+        .padding(.top, .padding16)
     }
 
     private func bottomMenuItem(with image: Image, action: @escaping () -> Void) -> some View {
@@ -168,86 +199,53 @@ private struct ChatInputViewPreview: View {
 @Observable
 class ChatInputViewModel: NSObject {
     var inputText: String = ""
-    var keyboardIsShown = false {
+    var keyboardIsShown = false
+
+    /// Presents the attachment menu as a bottom sheet. A keyboard that was up comes back once the sheet is closed.
+    var showBottomMenu = false {
         didSet {
-            if keyboardIsShown {
-                if showBottomMenu {
-                    // The menu stays until the keyboard has slid up over it; see `observeKeyboardAppearance()`.
-                    keyboardCoversBottomMenu = true
-                    closeBottomMenuIfKeyboardNeverShows()
-                } else {
-                    showBottomMenu = false
+            guard showBottomMenu != oldValue else { return }
+            if showBottomMenu {
+                // Closed before the sheet is presented, so UIKit has no first responder to restore: it would bring the
+                // keyboard back in the middle of the sheet's dismissal animation, which made the keyboard jump.
+                restoresKeyboardAfterBottomMenu = keyboardIsShown
+                keyboardIsShown = false
+                UIApplication.shared.getWindow()?.endEditing(true)
+            } else if restoresKeyboardAfterBottomMenu {
+                restoresKeyboardAfterBottomMenu = false
+                Task { [weak self] in
+                    // A swipe or tap outside sets this once the sheet is gone; picking an attachment sets it first and
+                    // the sheet then animates away, so wait for that before raising the keyboard.
+                    for _ in 0..<20 where UIApplication.shared.getTopViewController()?.isBeingDismissed == true {
+                        try? await Task.sleep(for: .milliseconds(50))
+                    }
+                    self?.keyboardIsShown = true
                 }
             }
         }
     }
-
-    var showBottomMenu = false {
-        didSet {
-            if showBottomMenu {
-                keyboardIsShown = false
-                UIApplication.dismissKeyboard()
-            }
-        }
-    }
+    @ObservationIgnored private var restoresKeyboardAfterBottomMenu = false
 
     @ObservationIgnored var imagesViewModel = ImagesViewModel()
     @ObservationIgnored var sendMessage: (_ message: Message) -> Void = { _ in }
-    /// True while the keyboard slides up over the open bottom menu. The chat screen ignores the keyboard
-    /// meanwhile, so the input bar and the menu stay where they are instead of being pushed up with it.
-    var keyboardCoversBottomMenu = false
-    @ObservationIgnored private var keyboardCancellables = Set<AnyCancellable>()
 
     override init() {
         super.init()
         imagesViewModel.sendMessage = { [weak self] message in
+            self?.showBottomMenu = false
             self?.sendMessage(message)
         }
-        observeKeyboardAppearance()
     }
 
-    /// When the bottom menu is open, the keyboard slides up over it and the menu is removed, without
-    /// animation, once the keyboard has finished showing. The input bar then moves onto the keyboard
-    /// in one step.
-    private func observeKeyboardAppearance() {
-        // Usually arrives before the focus change reaches `keyboardIsShown`, so the screen starts
-        // ignoring the keyboard before it lays out for it.
-        NotificationCenter.default
-            .publisher(for: UIResponder.keyboardWillShowNotification)
-            .sink { [weak self] _ in
-                MainActor.assumeIsolated {
-                    guard let self, self.showBottomMenu, !self.keyboardCoversBottomMenu else { return }
-                    self.keyboardCoversBottomMenu = true
-                    self.closeBottomMenuIfKeyboardNeverShows()
-                }
-            }
-            .store(in: &keyboardCancellables)
-
-        NotificationCenter.default
-            .publisher(for: UIResponder.keyboardDidShowNotification)
-            .sink { [weak self] _ in
-                MainActor.assumeIsolated {
-                    self?.closeBottomMenuUnderKeyboard()
-                }
-            }
-            .store(in: &keyboardCancellables)
+    /// Presents `picker` on top of the attachment sheet. The sheet closes once something is picked;
+    /// cancelling the picker returns to the sheet.
+    private func presentOverBottomMenu(_ picker: UIViewController) {
+        UIApplication.shared.getTopViewController()?.present(picker, animated: true)
     }
 
-    private func closeBottomMenuUnderKeyboard() {
-        guard keyboardCoversBottomMenu else { return }
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction) {
-            showBottomMenu = false
-            keyboardCoversBottomMenu = false
-        }
-    }
-
-    /// A safety net for a keyboard that never reports "did show" (e.g. with a hardware keyboard).
-    private func closeBottomMenuIfKeyboardNeverShows() {
-        Task { [weak self] in
-            try? await Task.sleep(for: .seconds(1))
-            self?.closeBottomMenuUnderKeyboard()
+    private func dismissPickerAndBottomMenu(_ picker: UIViewController) {
+        picker.dismiss(animated: true) { [weak self] in
+            self?.showBottomMenu = false
         }
     }
 
@@ -264,7 +262,7 @@ class ChatInputViewModel: NSObject {
         picker.sourceType = .camera
         picker.delegate = self
         picker.modalPresentationStyle = .overFullScreen
-        UIApplication.shared.getTopViewController()?.present(picker, animated: true)
+        presentOverBottomMenu(picker)
     }
 
     func openImagePicker() {
@@ -274,7 +272,7 @@ class ChatInputViewModel: NSObject {
         let picker = PHPickerViewController(configuration: config)
         picker.delegate = self
         picker.modalPresentationStyle = .overFullScreen
-        UIApplication.shared.getTopViewController()?.present(picker, animated: true)
+        presentOverBottomMenu(picker)
     }
 
     func openFilePicker() {
@@ -282,7 +280,7 @@ class ChatInputViewModel: NSObject {
         picker.allowsMultipleSelection = true
         picker.delegate = self
         picker.modalPresentationStyle = .overFullScreen
-        UIApplication.shared.getTopViewController()?.present(picker, animated: true)
+        presentOverBottomMenu(picker)
     }
 }
 
@@ -306,7 +304,7 @@ extension ChatInputViewModel: UIImagePickerControllerDelegate, UINavigationContr
             )
             sendMessage(.init(type: .file(file: file)))
         }
-        picker.dismiss(animated: true)
+        dismissPickerAndBottomMenu(picker)
     }
 }
 
@@ -336,7 +334,11 @@ extension ChatInputViewModel: PHPickerViewControllerDelegate {
                 files.append(file)
             }
         }
-        picker.dismiss(animated: true)
+        if results.isEmpty {
+            picker.dismiss(animated: true)
+        } else {
+            dismissPickerAndBottomMenu(picker)
+        }
         for file in files {
             sendMessage(.init(type: .file(file: file)))
         }
@@ -356,6 +358,6 @@ extension ChatInputViewModel: UIDocumentPickerDelegate {
         for file in files {
             sendMessage(.init(type: .file(file: file)))
         }
-        controller.dismiss(animated: true)
+        dismissPickerAndBottomMenu(controller)
     }
 }

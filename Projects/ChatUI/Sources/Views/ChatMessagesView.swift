@@ -12,7 +12,6 @@ struct ChatMessagesView<Row: View, TypingIndicator: View>: UIViewRepresentable {
     let scrollToBottomTrigger: String?
     /// Navigation bar and input bar heights; the list scrolls under them.
     let obscuredInsets: EdgeInsets
-    let onWillBeginDragging: () -> Void
     /// Called when scrolling to within a screen of the oldest loaded message.
     let onApproachingTop: () -> Void
     @ViewBuilder let row: (String) -> Row
@@ -30,7 +29,6 @@ struct ChatMessagesView<Row: View, TypingIndicator: View>: UIViewRepresentable {
 
     func updateUIView(_ collectionView: ChatMessagesCollectionView, context: Context) {
         let coordinator = context.coordinator
-        coordinator.onWillBeginDragging = onWillBeginDragging
         coordinator.onApproachingTop = onApproachingTop
         coordinator.makeRow = { id in AnyView(row(id)) }
         coordinator.makeTypingIndicator = { AnyView(typingIndicator()) }
@@ -47,8 +45,13 @@ struct ChatMessagesView<Row: View, TypingIndicator: View>: UIViewRepresentable {
                     collectionView.obscuredInsets = insets
                     collectionView.layoutIfNeeded()
                 }
-                if #available(iOS 18.0, *) {
-                    // The bars' own animation (e.g. the keyboard's), so the rows move together with them.
+                if context.transaction.animation == nil, UIView.inheritedAnimationDuration > 0 {
+                    // The keyboard: SwiftUI lays out for it inside UIKit's keyboard animation block, with no SwiftUI
+                    // animation. Applied in that block, the rows move on the keyboard's own curve; a separate
+                    // animation here would make them trail behind it.
+                    changes()
+                } else if #available(iOS 18.0, *) {
+                    // The bars' own animation, so the rows move together with them.
                     UIView.animate(context.transaction.animation ?? .smooth, changes: changes)
                 } else {
                     UIView.animate(
@@ -76,7 +79,6 @@ struct ChatMessagesView<Row: View, TypingIndicator: View>: UIViewRepresentable {
 final class ChatMessagesCoordinator: NSObject, UICollectionViewDelegate {
     static let typingIndicatorId = "ChatMessagesView.typingIndicator"
 
-    var onWillBeginDragging: () -> Void = { /* replaced by ChatMessagesView */  }
     var onApproachingTop: () -> Void = { /* replaced by ChatMessagesView */  }
     var makeRow: (String) -> AnyView = { _ in AnyView(EmptyView()) }
     var makeTypingIndicator: () -> AnyView = { AnyView(EmptyView()) }
@@ -96,10 +98,17 @@ final class ChatMessagesCoordinator: NSObject, UICollectionViewDelegate {
         }
         let registration = UICollectionView.CellRegistration<ChatMessageCell, String> { [weak self] cell, _, id in
             guard let self else { return }
-            let content = id == Self.typingIndicatorId ? self.makeTypingIndicator() : self.makeRow(id)
-            cell.contentConfiguration = UIHostingConfiguration { content }
-                .margins(.all, 0)
-                .minSize(height: 0)
+            let isTypingIndicator = id == Self.typingIndicatorId
+            cell.contentConfiguration = UIHostingConfiguration {
+                // Built in a `body`, so the row re-renders when the observable state it reads changes (e.g. which
+                // message shows "Delivered"). Built here, outside any `body`, those reads wouldn't be tracked.
+                ChatHostedRow { [weak self] in
+                    guard let self else { return AnyView(EmptyView()) }
+                    return isTypingIndicator ? self.makeTypingIndicator() : self.makeRow(id)
+                }
+            }
+            .margins(.all, 0)
+            .minSize(height: 0)
         }
         dataSource = UICollectionViewDiffableDataSource(collectionView: collectionView) {
             collectionView,
@@ -140,10 +149,6 @@ final class ChatMessagesCoordinator: NSObject, UICollectionViewDelegate {
         }
     }
 
-    func scrollViewWillBeginDragging(_: UIScrollView) {
-        onWillBeginDragging()
-    }
-
     func scrollViewDidScroll(_: UIScrollView) {
         checkApproachingTop()
     }
@@ -156,6 +161,15 @@ final class ChatMessagesCoordinator: NSObject, UICollectionViewDelegate {
             onApproachingTop()
         }
         wasApproachingTop = isApproachingTop
+    }
+}
+
+/// Calls `content` from its `body`, so SwiftUI tracks the observable properties it reads.
+private struct ChatHostedRow: View {
+    let content: () -> AnyView
+
+    var body: some View {
+        content()
     }
 }
 

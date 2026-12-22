@@ -22,53 +22,49 @@ public struct ChatScreen: View {
     }
 
     public var body: some View {
-        Group {
-            messagesContainer
-                // An overlay so showing it doesn't resize the list.
-                .overlay(alignment: .top) {
-                    loadingPreviousMessages
-                }
-                .chatBottomBar {
-                    VStack(spacing: 0) {
-                        bottomBanner
-                        ChatInputView(vm: vm.chatInputVm, a11yFocus: $isChatInputFocused)
-                            .padding(.bottom, .padding16)
-                    }
-                }
-                // Here rather than on the banners, so the list's inset animates with them.
-                .animation(.spring, value: showsCrossSell)
-                .animation(.spring, value: showsClosedInfo)
-                .animation(.spring, value: showsStatusInfo)
-                // While the keyboard slides up over the bottom menu, the bar stays put under it.
-                .ignoresSafeArea(vm.chatInputVm.keyboardCoversBottomMenu ? .keyboard : [], edges: .bottom)
-        }
-        .modifier(
-            ChatScreenModifier(
-                vm: vm,
-                messageVm: messageVm,
-                conversationVm: conversationVm,
-                isTargetedForDropdown: $isTargetedForDropdown
-            )
-        )
-        .trackVisibility(as: ChatScreen.self)
-        .onChange(of: crossSellVm.recommended?.id) { _, id in
-            // Answering the prompt removes the button that VoiceOver is focused on, which
-            // would otherwise throw focus back to the top of the conversation with no
-            // confirmation that the tap did anything. Guarding on nil keeps the banner
-            // appearing from stealing focus.
-            if id == nil {
-                isChatInputFocused = true
-            } else {
-                // Nothing in the layout moves when a poll inserts the prompt, so VoiceOver
-                // would stay silent on a card the member can act on. The wait lets the
-                // insertion settle -- an announcement posted into it is dropped, not queued.
-                let announcement = crossSellVm.voiceOverAnnouncement
-                Task {
-                    await delay(0.25)
-                    UIAccessibility.post(notification: .announcement, argument: announcement)
+        messagesContainer
+            // An overlay so showing it doesn't resize the list.
+            .overlay(alignment: .top) {
+                loadingPreviousMessages
+            }
+            .chatBottomBar {
+                VStack(spacing: 0) {
+                    bottomBanner
+                    ChatInputView(vm: vm.chatInputVm, a11yFocus: $isChatInputFocused)
+                        .padding(.bottom, .padding16)
                 }
             }
-        }
+            // Here rather than on the banners, so the list's inset animates with them.
+            .animation(.spring, value: showsCrossSell)
+            .animation(.spring, value: showsClosedInfo)
+            .animation(.spring, value: showsStatusInfo)
+            .modifier(
+                ChatScreenModifier(
+                    vm: vm,
+                    messageVm: messageVm,
+                    conversationVm: conversationVm,
+                    isTargetedForDropdown: $isTargetedForDropdown
+                )
+            )
+            .trackVisibility(as: ChatScreen.self)
+            .onChange(of: crossSellVm.recommended?.id) { _, id in
+                // Answering the prompt removes the button that VoiceOver is focused on, which
+                // would otherwise throw focus back to the top of the conversation with no
+                // confirmation that the tap did anything. Guarding on nil keeps the banner
+                // appearing from stealing focus.
+                if id == nil {
+                    isChatInputFocused = true
+                } else {
+                    // Nothing in the layout moves when a poll inserts the prompt, so VoiceOver
+                    // would stay silent on a card the member can act on. The wait lets the
+                    // insertion settle -- an announcement posted into it is dropped, not queued.
+                    let announcement = crossSellVm.voiceOverAnnouncement
+                    Task {
+                        await delay(0.25)
+                        UIAccessibility.post(notification: .announcement, argument: announcement)
+                    }
+                }
+            }
     }
 
     @ViewBuilder
@@ -96,9 +92,6 @@ public struct ChatScreen: View {
             showsTypingIndicator: messageVm.responseIsBeingGenerated,
             scrollToBottomTrigger: messageVm.scrollToMessage?.id,
             obscuredInsets: obscuredInsets,
-            onWillBeginDragging: { [weak vm] in
-                vm?.hideBottomMenu()
-            },
             onApproachingTop: { [weak messageVm] in
                 Task {
                     await messageVm?.fetchPreviousMessages()
@@ -364,36 +357,36 @@ extension MessageSender {
 }
 
 extension View {
-    /// The bar has its own glass background (a material before iOS 26). Not `safeAreaBar`: its scroll edge effect
-    /// blurred the rows behind the otherwise transparent bar, which showed as a blurred band above the input.
+    /// On iOS 26+ a `safeAreaBar`, whose scroll edge effect blurs the rows behind the bar. Before iOS 26 a
+    /// `safeAreaInset` with a material background.
+    @ViewBuilder
     fileprivate func chatBottomBar(@ViewBuilder content: () -> some View) -> some View {
-        safeAreaInset(edge: .bottom, spacing: 0) {
-            content()
-                .background {
-                    ChatBottomBarBackground()
-                        .ignoresSafeArea()
-                }
+        if #available(iOS 26.0, *) {
+            safeAreaBar(edge: .bottom, spacing: 0, content: content)
+        } else {
+            safeAreaInset(edge: .bottom, spacing: 0) {
+                content()
+                    .background {
+                        ChatBottomBarBackground()
+                            .ignoresSafeArea()
+                    }
+            }
         }
     }
 }
 
+/// The bar's background before iOS 26.
 private struct ChatBottomBarBackground: View {
-    @State var opacity: Double = 0
-    public var body: some View {
-        Group {
-            if #available(iOS 26.0, *) {
-                Color.clear
-                    .glassEffect(.regular, in: .rect)
-            } else {
-                Rectangle()
-                    .fill(.regularMaterial)
+    @State private var opacity: Double = 0
+
+    var body: some View {
+        Rectangle()
+            .fill(.regularMaterial)
+            .opacity(opacity)
+            .animation(.easeOut, value: opacity)
+            .task {
+                await delay(0.3)
+                opacity = 1
             }
-        }
-        .opacity(opacity)
-        .animation(.easeOut, value: opacity)
-        .task {
-            await delay(0.3)
-            opacity = 1
-        }
     }
 }
