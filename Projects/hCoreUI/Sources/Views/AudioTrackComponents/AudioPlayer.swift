@@ -6,7 +6,7 @@ import hCore
 
 @MainActor
 @Observable
-public class AudioPlayer: NSObject {
+public class AudioPlayer {
     public init(url: URL?) {
         self.url = url
         sampleHeights = generateGaussianHeights()
@@ -16,7 +16,7 @@ public class AudioPlayer: NSObject {
     let sampleHeights: [Int]
     private var itemStatusObservation: NSKeyValueObservation?
     private var timeObserverToken: Any?
-    private var isObservingTimeControlStatus = false
+    private var timeControlStatusObservation: NSKeyValueObservation?
     private var didPlayToEndCancellable: AnyCancellable?
 
     private static weak var activePlayer: AudioPlayer?
@@ -78,8 +78,17 @@ public class AudioPlayer: NSObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.playbackState = .finished }
 
-        audioPlayer?.addObserver(self, forKeyPath: "timeControlStatus", options: [.old, .new], context: nil)
-        isObservingTimeControlStatus = audioPlayer != nil
+        timeControlStatusObservation = audioPlayer?
+            .observe(\.timeControlStatus) { [weak self] _, _ in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    switch audioPlayer?.timeControlStatus {
+                    case .playing: playbackState = .playing(paused: false)
+                    case .waitingToPlayAtSpecifiedRate: playbackState = .loading
+                    default: if playbackState != .finished { playbackState = .playing(paused: true) }
+                    }
+                }
+            }
     }
 
     func setProgress(to progress: Double) {
@@ -98,10 +107,7 @@ public class AudioPlayer: NSObject {
             audioPlayer.removeTimeObserver(timeObserverToken)
             self.timeObserverToken = nil
         }
-        if isObservingTimeControlStatus {
-            audioPlayer.removeObserver(self, forKeyPath: "timeControlStatus")
-            isObservingTimeControlStatus = false
-        }
+        timeControlStatusObservation = nil
         didPlayToEndCancellable = nil
         itemStatusObservation = nil
         self.audioPlayer = nil
@@ -141,31 +147,5 @@ public class AudioPlayer: NSObject {
         )
 
         audioPlayer?.actionAtItemEnd = .pause
-    }
-
-    override public func observeValue(
-        forKeyPath keyPath: String?,
-        of _: Any?,
-        change: [NSKeyValueChangeKey: Any]?,
-        context _: UnsafeMutableRawPointer?
-    ) {
-        if keyPath == "timeControlStatus",
-            let change = change,
-            let newValue = change[NSKeyValueChangeKey.newKey] as? Int,
-            let oldValue = change[NSKeyValueChangeKey.oldKey] as? Int
-        {
-            let oldStatus = AVPlayer.TimeControlStatus(rawValue: oldValue)
-            let newStatus = AVPlayer.TimeControlStatus(rawValue: newValue)
-            Task { @MainActor in
-                if newStatus == .playing {
-                    self.playbackState = .playing(paused: false)
-                } else if newStatus == .paused, playbackState != .finished {
-                    self.playbackState = .playing(paused: true)
-                }
-                if newStatus != oldStatus, newStatus != .playing, newStatus != .paused {
-                    self.playbackState = .loading
-                }
-            }
-        }
     }
 }
