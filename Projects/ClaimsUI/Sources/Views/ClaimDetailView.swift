@@ -278,7 +278,6 @@ private struct ClaimDetailContentView: View {
                         TrackPlayerView(
                             audioPlayer: player
                         )
-                        .onReceive(player.playbackChanges.filter { $0.playbackState == .finished }) { _ in }
                     }
                 }
                 if let fetchError = vm.fetchFilesError {

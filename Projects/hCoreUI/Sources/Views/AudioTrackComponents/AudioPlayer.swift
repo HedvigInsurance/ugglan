@@ -12,9 +12,6 @@ public class AudioPlayer: NSObject {
         sampleHeights = generateGaussianHeights()
     }
 
-    // Not an ObservableObject publisher: the views read this player's properties directly and
-    // @Observable tracks those. This carries the playback-state edges a caller wants to act on.
-    @ObservationIgnored public let playbackChanges = PassthroughSubject<AudioPlayer, Never>()
     var audioPlayer: AVPlayer?
     let sampleHeights: [Int]
     private var itemStatusObservation: NSKeyValueObservation?
@@ -37,25 +34,11 @@ public class AudioPlayer: NSObject {
             if case .playing(paused: true) = playbackState, audioPlayer?.rate != 0 {
                 audioPlayer?.pause()
             }
-            withAnimation {
-                playbackChanges.send(self)
-            }
         }
     }
 
-    private(set) var progress: Double = 0 {
-        didSet {
-            playbackChanges.send(self)
-        }
-    }
-
-    public var url: URL? {
-        didSet {
-            withAnimation {
-                playbackChanges.send(self)
-            }
-        }
-    }
+    private(set) var progress: Double = 0
+    public var url: URL?
 
     func togglePlaying() {
         switch playbackState {
