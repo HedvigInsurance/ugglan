@@ -32,7 +32,18 @@ public struct ChatScreen: View {
         messagesContainer
             // An overlay so showing it doesn't resize the list.
             .overlay(alignment: .top) {
-                loadingPreviousMessages
+                if let error = vm.messageVm.error {
+                    hText(error, style: .finePrint)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.padding8)
+                        .background(hBackgroundColor.primary)
+                        // Colors extend into the safe area; keep the banner below the navigation bar.
+                        .clipped()
+                        .transition(.opacity.animation(.default))
+                } else {
+                    loadingPreviousMessages
+                }
             }
             .chatBottomBar {
                 VStack(spacing: 0) {

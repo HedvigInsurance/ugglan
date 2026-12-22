@@ -41,6 +41,7 @@ public class ChatMessageViewModel {
     }
     var responseIsBeingGenerated: Bool = false
     var isFetchingPreviousMessages = false
+    var error: String?
     @ObservationIgnored private var hasAutomation: Bool = false
     private(set) var firstHedvigMessageAfterAutomation: Message?
 
@@ -76,8 +77,10 @@ public class ChatMessageViewModel {
                 addedMessagesIds.append(contentsOf: newMessages.compactMap(\.id))
                 self.hasNext = chatData.hasPreviousMessage
                 isFetchingPreviousMessages = false
-            } catch _ {
+                self.error = nil
+            } catch let error {
                 if withAutomaticRetry {
+                    self.error = error.localizedDescription
                     await delay(2)
                     isFetchingPreviousMessages = false
                     await fetchPreviousMessages()
@@ -142,8 +145,12 @@ public class ChatMessageViewModel {
                     showCrossSales: chatData.showCrossSales,
                     conversationId: chatData.conversationId
                 )
-            } catch _ {
+                self.error = nil
+            } catch let error {
                 // We ignore this errors since we will fetch this every 5 seconds
+                if messages.count == 0 {
+                    self.error = error.localizedDescription
+                }
             }
         }
     }
