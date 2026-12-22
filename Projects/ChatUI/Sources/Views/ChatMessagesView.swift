@@ -156,7 +156,7 @@ final class ChatMessagesCoordinator: NSObject, UICollectionViewDelegate {
 
     /// Fires once on crossing into the top screen of content.
     private func checkApproachingTop() {
-        guard let collectionView, !items.isEmpty else { return }
+        guard let collectionView, !items.isEmpty, !collectionView.pendingScrollToBottom else { return }
         let isApproachingTop = collectionView.distanceFromTop < collectionView.bounds.height
         if isApproachingTop && !wasApproachingTop {
             onApproachingTop()
@@ -194,7 +194,8 @@ final class ChatMessageCell: UICollectionViewCell {
 /// Limits scrolling to the rows and stays at the bottom when the visible height changes (keyboard, banners).
 final class ChatMessagesCollectionView: UICollectionView {
     let layout: ChatMessagesLayout
-    private var pendingScrollToBottom = false
+    /// Set until the first rows have been scrolled to; the offset before that is meaningless.
+    private(set) var pendingScrollToBottom = false
     private var lastVisibleHeight: CGFloat = 0
     private var lastBottomInset: CGFloat = 0
     /// SwiftUI's bars, which UIKit's safe area doesn't include.
