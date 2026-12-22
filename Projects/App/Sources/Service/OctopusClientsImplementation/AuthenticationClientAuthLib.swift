@@ -91,7 +91,16 @@ final class AuthenticationClientAuthLib: AuthenticationClient {
         }
     }
 
+    // The auth library reports a failed request as text only: the underlying NSError's description, e.g.
+    // "Error Domain=NSURLErrorDomain Code=-1202 ...". -1202 means TLS rejected the certificate the member's
+    // network presented (a TLS-inspecting firewall or proxy), which the app can't fix, so it's a warning.
+    static func isServerCertificateUntrusted(ioErrorMessage: String) -> Bool {
+        ioErrorMessage.contains("Domain=NSURLErrorDomain Code=\(NSURLErrorServerCertificateUntrusted) ")
+    }
+
     func startSeBankId(updateStatusTo: @escaping (_: ObserveStatusResponseType) -> Void) async throws {
+        // Set when the failure was already logged as a warning, so the catch below doesn't log it again as an error.
+        var loggedAsWarning = false
         do {
             let data = try await asyncFunction(
                 for: networkAuthRepository.startLoginAttempt(
@@ -136,6 +145,7 @@ final class AuthenticationClientAuthLib: AuthenticationClient {
             case let error as AuthAttemptResultError:
                 var localizedMessage = L10n.General.errorBody
                 var logMessage = "Got Error when signing in with BankId"
+                var isServerCertificateUntrusted = false
                 if let result = error as? AuthAttemptResultErrorLocalised {
                     localizedMessage = result.reason
                     logMessage =
@@ -144,6 +154,7 @@ final class AuthenticationClientAuthLib: AuthenticationClient {
                     logMessage =
                         "Got AuthAttemptResultErrorBackendErrorResponse when signing in with BankId. Message:\(result.message)"
                 } else if let result = error as? AuthAttemptResultErrorIOError {
+                    isServerCertificateUntrusted = Self.isServerCertificateUntrusted(ioErrorMessage: result.message)
                     logMessage =
                         "Got AuthAttemptResultErrorIOError when signing in with BankId. Message:\(result.message)"
                 } else if let result = error as? AuthAttemptResultErrorUnknownError {
@@ -151,11 +162,16 @@ final class AuthenticationClientAuthLib: AuthenticationClient {
                         "Got AuthAttemptResultErrorIOError when signing in with BankId. Message:\(result.message)"
                 }
                 let error = NSError(domain: logMessage, code: 1000)
-                log.error(
-                    logMessage,
-                    error: error,
-                    attributes: [:]
-                )
+                if isServerCertificateUntrusted {
+                    log.warn(logMessage, error: error, attributes: [:])
+                    loggedAsWarning = true
+                } else {
+                    log.error(
+                        logMessage,
+                        error: error,
+                        attributes: [:]
+                    )
+                }
                 throw AuthenticationError.loginFailure(message: localizedMessage)
             case _ as AuthAttemptResultOtpProperties:
                 break
@@ -163,11 +179,13 @@ final class AuthenticationClientAuthLib: AuthenticationClient {
                 break
             }
         } catch {
-            log.error(
-                "Got Error when signing in with BankId",
-                error: error,
-                attributes: [:]
-            )
+            if !loggedAsWarning {
+                log.error(
+                    "Got Error when signing in with BankId",
+                    error: error,
+                    attributes: [:]
+                )
+            }
             if let error = error as? AuthenticationError {
                 throw error
             }
