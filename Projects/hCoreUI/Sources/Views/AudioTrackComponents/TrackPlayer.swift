@@ -81,11 +81,6 @@ struct TrackPlayer: View {
                                 }
                         }
                     }
-                    .onDisappear {
-                        if audioPlayer.playbackState == .playing(paused: false) {
-                            audioPlayer.pause()
-                        }
-                    }
                 }
             }
             .padding(.horizontal, .padding16)
@@ -107,6 +102,9 @@ struct TrackPlayer: View {
             .accessibilityAction {
                 audioPlayer.togglePlaying()
             }
+        }
+        .onDisappear {
+            audioPlayer.pause()
         }
     }
 }
