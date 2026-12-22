@@ -21,11 +21,9 @@ struct ChatInputView: View {
                 Rectangle().fill(hBorderColor.primary).frame(height: 1)
             }
             controlsContainer {
-                HStack {
+                HStack(alignment: .bottom) {
                     addFilesButton
-                        .frame(maxHeight: .infinity)
                     inputField
-                        .frame(maxHeight: .infinity)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -48,7 +46,7 @@ struct ChatInputView: View {
             hCoreUIAssets.plus.view
                 .resizable()
                 .frame(width: 24, height: 24)
-                .frame(maxHeight: .infinity)
+                .frame(height: 44)
                 .rotationEffect(vm.showBottomMenu ? .degrees(45) : .zero)
                 // The sheet sets `showBottomMenu` without animation when it's dismissed (swipe, tap outside,
                 // after picking), so the rotation animates here rather than at the call sites.
@@ -75,6 +73,7 @@ struct ChatInputView: View {
                 .focused($isInputFocused)
                 .accessibilityFocused(a11yFocus)
                 .padding(.horizontal, .padding8)
+                .padding(.vertical, .padding8)
                 .frame(minHeight: 40)
                 .onChange(of: isInputFocused) { _, newValue in
                     vm.keyboardIsShown = newValue
