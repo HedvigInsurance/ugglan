@@ -136,6 +136,7 @@ final class ChatMessagesCoordinator: NSObject, UICollectionViewDelegate {
 
         if oldItems.isEmpty {
             collectionView.scrollToBottomOnNextLayout()
+            collectionView.animateFirstRowsIn()
         } else if let anchor {
             collectionView.layoutIfNeeded()
             collectionView.restore(anchor)
@@ -245,6 +246,61 @@ final class ChatMessagesCollectionView: UICollectionView {
         setContentOffset(CGPoint(x: 0, y: maxOffset), animated: animated)
     }
 
+    /// The first messages usually arrive while the screen is still being presented (they're fetched on appear), often
+    /// before the list is even in a window, where an animation would play unseen. So the list stays hidden until it's
+    /// in a window and any present or push has finished, then fades in and moves up into place.
+    func animateFirstRowsIn() {
+        alpha = 0
+        isWaitingToAnimateIn = true
+        animateInWhenVisible()
+    }
+
+    private var isWaitingToAnimateIn = false
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        animateInWhenVisible()
+    }
+
+    private func animateInWhenVisible() {
+        guard isWaitingToAnimateIn, window != nil else { return }
+        isWaitingToAnimateIn = false
+        // On the next turn, so a present or push that is adding this view has started and reports its coordinator.
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            if let transition = owningViewController?.transitionCoordinator,
+                transition.animate(alongsideTransition: nil, completion: { [weak self] _ in self?.animateIn() })
+            {
+                return
+            }
+            animateIn()
+        }
+    }
+
+    /// Core Animation on the layer, so SwiftUI laying out the view (its frame) can't interfere.
+    private func animateIn() {
+        layoutIfNeeded()
+        alpha = 1
+        let opacity = CABasicAnimation(keyPath: "opacity")
+        opacity.fromValue = 0
+        opacity.toValue = 1
+        opacity.duration = 0.35
+        opacity.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        layer.add(opacity, forKey: "animateIn.opacity")
+    }
+
+    /// The view controller showing the list, whose `transitionCoordinator` reports a running present or push.
+    private var owningViewController: UIViewController? {
+        var responder: UIResponder? = next
+        while let current = responder {
+            if let viewController = current as? UIViewController {
+                return viewController
+            }
+            responder = current.next
+        }
+        return nil
+    }
+
     func scrollToBottomOnNextLayout() {
         pendingScrollToBottom = true
         setNeedsLayout()
@@ -337,6 +393,11 @@ final class ChatMessagesLayout: UICollectionViewLayout {
         }
         self.frames = frames
         topY = frames.first?.minY ?? bottomY
+        // Heights of rows that are gone (a sent message gets a new id once the server confirms it).
+        if heights.count > count {
+            let ids = Set((0..<count).map(identifier))
+            heights = heights.filter { ids.contains($0.key) }
+        }
     }
 
     override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]? {
@@ -386,7 +447,7 @@ final class ChatMessagesLayout: UICollectionViewLayout {
         return context
     }
 
-    // No insert animation.
+    // No insert animation; the first rows animate in with the whole list (`animateFirstRowsIn`).
     override func initialLayoutAttributesForAppearingItem(
         at itemIndexPath: IndexPath
     ) -> UICollectionViewLayoutAttributes? {

@@ -39,8 +39,8 @@ SYMBOL_ALLOWLIST = {
     "RouterHost",
     # Xcode MCP / Claude tool names, environment, folders
     "BuildProject", "RunSomeTests", "XcodeGlob", "RenderPreview", "Grep", "PATH", "xcuserdata",
-    # Android counterpart, private UIKit key built at runtime, size suffixes, placeholders
-    "AddonBannerSource", "_sheetInteraction", "XXL", "XXXL", "DependencySuite", "handleX",
+    # Android counterpart, size suffixes, placeholders
+    "AddonBannerSource", "XXL", "XXXL", "DependencySuite", "handleX",
 }
 
 

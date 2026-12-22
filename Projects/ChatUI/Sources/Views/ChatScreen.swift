@@ -11,6 +11,7 @@ public struct ChatScreen: View {
     @Environment(ChatNavigationViewModel.self) var chatNavigationVm
     @State private var isTargetedForDropdown = false
     @State private var isClosedInfoDismissed = false
+    @State private var hasBottomSafeArea = false
     @AccessibilityFocusState private var isChatInputFocused: Bool
     public init(
         vm: ChatScreenViewModel
@@ -19,6 +20,12 @@ public struct ChatScreen: View {
         messageVm = vm.messageVm
         conversationVm = vm.messageVm.conversationVm
         crossSellVm = vm.messageVm.crossSellVm
+    }
+
+    /// Like iMessage: with the keyboard down the field sits right on the home indicator's safe area, with it up
+    /// a small gap separates it from the keyboard. Devices without a home indicator always get the gap.
+    private var inputBottomPadding: CGFloat {
+        vm.chatInputVm.keyboardIsShown || !hasBottomSafeArea ? .padding8 : 0
     }
 
     public var body: some View {
@@ -31,7 +38,12 @@ public struct ChatScreen: View {
                 VStack(spacing: 0) {
                     bottomBanner
                     ChatInputView(vm: vm.chatInputVm, a11yFocus: $isChatInputFocused)
-                        .padding(.bottom, .padding16)
+                        .padding(.bottom, inputBottomPadding)
+                        .onGeometryChange(for: Bool.self) {
+                            $0.safeAreaInsets.bottom > 0
+                        } action: {
+                            hasBottomSafeArea = $0
+                        }
                 }
             }
             // Here rather than on the banners, so the list's inset animates with them.
@@ -228,7 +240,7 @@ public struct ChatScreen: View {
                 .transition(
                     .asymmetric(
                         insertion: .move(edge: .bottom).combined(with: .opacity),
-                        removal: .opacity
+                        removal: .move(edge: .bottom).combined(with: .opacity)
                     )
                 )
             }
@@ -281,7 +293,12 @@ public struct ChatScreen: View {
                 }
             }
             .hInfoCardLayoutStyle(.bannerStyle)
-            .transition(.opacity)
+            .transition(
+                .asymmetric(
+                    insertion: .move(edge: .bottom).combined(with: .opacity),
+                    removal: .move(edge: .bottom).combined(with: .opacity)
+                )
+            )
     }
 
     private func infoCardDismissButton(action: @escaping () -> Void) -> some View {
@@ -316,7 +333,6 @@ struct ChatScreenModifier: ViewModifier {
     @State private var showSubtitle = false
     func body(content: Content) -> some View {
         content
-            .dismissKeyboard()
             .task {
                 messageVm.chatNavigationVm = chatNavigationVm
             }

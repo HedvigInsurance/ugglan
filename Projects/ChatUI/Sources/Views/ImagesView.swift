@@ -44,10 +44,8 @@ struct ImagesView: View {
             }
         }
         .frame(height: 264)
-        .onAppear {
-            Task {
-                await vm.fetchData()
-            }
+        .task {
+            await vm.fetchData()
         }
     }
 }

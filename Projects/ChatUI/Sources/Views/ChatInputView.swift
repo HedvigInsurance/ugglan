@@ -133,34 +133,38 @@ private struct ChatAttachmentSheet: View {
     let vm: ChatInputViewModel
 
     var body: some View {
-        HStack(spacing: .padding8) {
-            VStack(spacing: .padding8) {
-                bottomMenuItem(
-                    with: hCoreUIAssets.camera.view,
-                    action: {
-                        vm.openCamera()
+        hForm {
+            hSection {
+                HStack(spacing: .padding8) {
+                    VStack(spacing: .padding8) {
+                        bottomMenuItem(
+                            with: hCoreUIAssets.camera.view,
+                            action: {
+                                vm.openCamera()
+                            }
+                        )
+                        .accessibilityValue(L10n.voiceoverChatCamera)
+                        bottomMenuItem(
+                            with: hCoreUIAssets.image.view,
+                            action: {
+                                vm.openImagePicker()
+                            }
+                        )
+                        .accessibilityValue(L10n.voiceoverChatCameraroll)
+                        bottomMenuItem(
+                            with: hCoreUIAssets.document.view,
+                            action: {
+                                vm.openFilePicker()
+                            }
+                        )
+                        .accessibilityValue(L10n.voiceoverChatFiles)
                     }
-                )
-                .accessibilityValue(L10n.voiceoverChatCamera)
-                bottomMenuItem(
-                    with: hCoreUIAssets.image.view,
-                    action: {
-                        vm.openImagePicker()
-                    }
-                )
-                .accessibilityValue(L10n.voiceoverChatCameraroll)
-                bottomMenuItem(
-                    with: hCoreUIAssets.document.view,
-                    action: {
-                        vm.openFilePicker()
-                    }
-                )
-                .accessibilityValue(L10n.voiceoverChatFiles)
+                    ImagesView(vm: vm.imagesViewModel)
+                }
             }
-            ImagesView(vm: vm.imagesViewModel)
+            .sectionContainerStyle(.transparent)
         }
-        .padding(.horizontal, .padding8)
-        .padding(.top, .padding16)
+        .hFormContentPosition(.compact)
     }
 
     private func bottomMenuItem(with image: Image, action: @escaping () -> Void) -> some View {

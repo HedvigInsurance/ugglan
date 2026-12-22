@@ -95,8 +95,9 @@ public class ChatMessageViewModel {
             do {
                 let store: ChatStore = globalAppStateContainer.get()
                 let chatData = try await chatService.getNewMessages()
-                // The first fetch fills an empty chat: show it in place instead of animating the
-                // insertion, which made the scroll view visibly scroll down to the newest message.
+                // Not animated on the first fetch, which fills an empty chat. The list applies row changes without
+                // animation either way; this is for the SwiftUI content that reads these properties (the typing
+                // indicator, the "Delivered" line).
                 let animation: Animation? = hasNext == nil ? nil : .default
                 withAnimation(animation) {
                     responseIsBeingGenerated = chatData.responseIsBeingGenerated
@@ -107,21 +108,25 @@ public class ChatMessageViewModel {
                     hasAutomation = true
                 }
 
-                withAnimation(animation) {
-                    self.messages.append(contentsOf: newMessages)
+                // A poll with nothing new must not write to `messages` or `lastDeliveredMessage`: every visible row
+                // observes them and would re-render. The first fetch always runs, to add the stored failed messages.
+                if !newMessages.isEmpty || hasNext == nil {
+                    withAnimation(animation) {
+                        self.messages.append(contentsOf: newMessages)
 
-                    if hasNext == nil {
-                        if let conversationId = conversationVm.conversationId,
-                            let failedMessages = store.failedMessages[conversationId]
-                        {
-                            self.messages.insert(contentsOf: failedMessages.reversed(), at: 0)
-                            addedMessagesIds.append(contentsOf: failedMessages.compactMap(\.id))
+                        if hasNext == nil {
+                            if let conversationId = conversationVm.conversationId,
+                                let failedMessages = store.failedMessages[conversationId]
+                            {
+                                self.messages.insert(contentsOf: failedMessages.reversed(), at: 0)
+                                addedMessagesIds.append(contentsOf: failedMessages.compactMap(\.id))
+                            }
                         }
+                        self.messages.sort(by: { $0.sentAt > $1.sentAt })
+                        self.lastDeliveredMessage = self.messages.first(where: {
+                            $0.sender == .member
+                        })
                     }
-                    self.messages.sort(by: { $0.sentAt > $1.sentAt })
-                    self.lastDeliveredMessage = self.messages.first(where: {
-                        $0.sender == .member
-                    })
                 }
                 conversationVm.banner = chatData.banner
                 conversationVm.conversationStatus = chatData.conversationStatus ?? .open
@@ -193,6 +198,8 @@ public class ChatMessageViewModel {
 
     @MainActor
     private func handleSuccessAdding(for remoteMessage: Message, to localMessage: Message) async {
+        // Before the thumbnail is stored, so a poll that resumes meanwhile doesn't add the remote message as new.
+        addedMessagesIds.append(remoteMessage.id)
         switch localMessage.type {
         case let .file(file):
             if file.mimeType.isImage {
@@ -210,7 +217,11 @@ public class ChatMessageViewModel {
         default:
             break
         }
-        addedMessagesIds.append(remoteMessage.id)
+        // A poll that was in flight when the message was sent may have added the remote message already. Message ids
+        // must stay unique: the message list's data source raises an exception on duplicates.
+        if remoteMessage.id != localMessage.id {
+            messages.removeAll(where: { $0.id == remoteMessage.id })
+        }
 
         // replace local message with remote one
         if let index = messages.firstIndex(where: { $0.id == localMessage.id }) {
