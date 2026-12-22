@@ -61,13 +61,12 @@ struct TrackPlayer: View {
                             .onChanged { gesture in
                                 let gesturePosition = gesture.startLocation.x + gesture.translation.width
                                 let progress = gesturePosition / width
-                                audioPlayer.setProgress(to: min(max(progress, 0), 1))
-                                audioPlayer.playbackState = .playing(paused: true)
+                                audioPlayer.scrub(to: min(max(progress, 0), 1))
                             }
                             .onEnded { gesture in
                                 let gesturePosition = gesture.startLocation.x + gesture.translation.width
                                 let progress = gesturePosition / width
-                                audioPlayer.setProgress(to: min(max(progress, 0), 1))
+                                audioPlayer.scrub(to: min(max(progress, 0), 1))
                                 audioPlayer.togglePlaying()
                             }
                     )
@@ -84,7 +83,7 @@ struct TrackPlayer: View {
                     }
                     .onDisappear {
                         if audioPlayer.playbackState == .playing(paused: false) {
-                            audioPlayer.playbackState = .playing(paused: true)
+                            audioPlayer.pause()
                         }
                     }
                 }

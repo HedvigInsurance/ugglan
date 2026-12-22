@@ -29,14 +29,7 @@ public class AudioPlayer {
         case finished
     }
 
-    public internal(set) var playbackState: PlaybackState = .idle {
-        didSet {
-            if case .playing(paused: true) = playbackState, audioPlayer?.rate != 0 {
-                audioPlayer?.pause()
-            }
-        }
-    }
-
+    public private(set) var playbackState: PlaybackState = .idle
     private(set) var progress: Double = 0
     public var url: URL?
 
@@ -49,7 +42,7 @@ public class AudioPlayer {
                 becomeActivePlayer()
                 audioPlayer?.play()
             } else {
-                audioPlayer?.pause()
+                pause()
             }
         case .loading:
             break
@@ -58,16 +51,17 @@ public class AudioPlayer {
 
     private func becomeActivePlayer() {
         if let active = Self.activePlayer, active !== self {
-            active.pauseForOtherPlayer()
+            active.pause()
         }
         Self.activePlayer = self
     }
 
-    private func pauseForOtherPlayer() {
+    func pause() {
         switch playbackState {
-        case .playing(paused: false), .loading:
+        case .playing, .loading:
+            audioPlayer?.pause()
             playbackState = .playing(paused: true)
-        case .idle, .error, .finished, .playing(paused: true):
+        case .idle, .error, .finished:
             break
         }
     }
@@ -91,14 +85,14 @@ public class AudioPlayer {
             }
     }
 
-    func setProgress(to progress: Double) {
-        if let duration = audioPlayer?.currentItem?.duration {
-            let time = duration.seconds * progress
-            audioPlayer?.seek(to: CMTimeMakeWithSeconds(time, preferredTimescale: 1000))
-            self.progress = progress
-        } else {
-            startPlaying()
-        }
+    func scrub(to progress: Double) {
+        if audioPlayer == nil { startPlaying() }
+        audioPlayer?.pause()
+        playbackState = .playing(paused: true)
+        self.progress = progress
+        // The duration is not a number until the item has loaded; a release before that plays from the start.
+        guard let duration = audioPlayer?.currentItem?.duration, duration.isNumeric else { return }
+        audioPlayer?.seek(to: CMTimeMakeWithSeconds(duration.seconds * progress, preferredTimescale: 1000))
     }
 
     private func teardownCurrentPlayer() {
