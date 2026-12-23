@@ -216,6 +216,11 @@ final class ChatMessagesCollectionView: UICollectionView {
         selfSizingInvalidation = .enabledIncludingConstraints
         alwaysBounceVertical = true
         keyboardDismissMode = .interactive
+        if #available(iOS 26.0, *) {
+            // `.automatic` resolves to `.hard` here, which draws a gray dividing line along the top of the bottom bar.
+            bottomEdgeEffect.style = .soft
+            topEdgeEffect.style = .soft
+        }
     }
 
     @available(*, unavailable)

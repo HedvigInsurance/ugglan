@@ -11,7 +11,6 @@ public struct ChatScreen: View {
     @Environment(ChatNavigationViewModel.self) var chatNavigationVm
     @State private var isTargetedForDropdown = false
     @State private var isClosedInfoDismissed = false
-    @State private var hasBottomSafeArea = false
     @AccessibilityFocusState private var isChatInputFocused: Bool
     public init(
         vm: ChatScreenViewModel
@@ -20,12 +19,6 @@ public struct ChatScreen: View {
         messageVm = vm.messageVm
         conversationVm = vm.messageVm.conversationVm
         crossSellVm = vm.messageVm.crossSellVm
-    }
-
-    /// Like iMessage: with the keyboard down the field sits right on the home indicator's safe area, with it up
-    /// a small gap separates it from the keyboard. Devices without a home indicator always get the gap.
-    private var inputBottomPadding: CGFloat {
-        vm.chatInputVm.keyboardIsShown || !hasBottomSafeArea ? .padding8 : 0
     }
 
     public var body: some View {
@@ -46,15 +39,9 @@ public struct ChatScreen: View {
                 }
             }
             .chatBottomBar {
-                VStack(spacing: 0) {
+                VStack(spacing: .padding12) {
                     bottomBanner
                     ChatInputView(vm: vm.chatInputVm, a11yFocus: $isChatInputFocused)
-                        .padding(.bottom, inputBottomPadding)
-                        .onGeometryChange(for: Bool.self) {
-                            $0.safeAreaInsets.bottom > 0
-                        } action: {
-                            hasBottomSafeArea = $0
-                        }
                 }
             }
             // Here rather than on the banners, so the list's inset animates with them.
@@ -159,37 +146,14 @@ public struct ChatScreen: View {
             }
 
             if let disclaimer = message.disclaimer {
-                automationBanner(disclaimer: disclaimer)
+                switch disclaimer.type {
+                case .information:
+                    DisclaimerInfoView(disclaimer: disclaimer)
+                case .escalation:
+                    DisclaimerEscalatingView(disclaimer: disclaimer)
+                        .padding(.vertical, .padding8)
+                }
             }
-        }
-    }
-
-    private func automationBanner(disclaimer: MessageDisclaimer) -> some View {
-        InfoCard(
-            title: disclaimer.title,
-            text: disclaimer.description,
-            type: disclaimer.type == .information ? .neutral : .escalation
-        )
-        .buttons(
-            buttons(for: disclaimer)
-        )
-    }
-
-    private func buttons(for disclaimer: MessageDisclaimer) -> [InfoCardButtonConfig] {
-        if let detailsDescription = disclaimer.detailsDescription {
-            return [
-                .init(
-                    buttonTitle: L10n.automatedMessageInfoCardButton,
-                    buttonAction: { [weak chatNavigationVm] in
-                        chatNavigationVm?.isAutomationMessagePresented = .init(
-                            title: disclaimer.detailsTitle,
-                            description: detailsDescription
-                        )
-                    }
-                )
-            ]
-        } else {
-            return []
         }
     }
 
@@ -201,11 +165,10 @@ public struct ChatScreen: View {
                 hCoreUIAssets.checkmarkFilled.view
                     .resizable()
                     .frame(width: 16, height: 16)
-                    .foregroundColor(hSignalColor.Blue.element)
+                    .foregroundColor(hFillColor.Opaque.primary)
                     .padding(.leading, .padding2)
             } else if case .failed = message.status {
-                hText(L10n.chatFailedToSend)
-                hText(" ∙ \(message.timeStampString)")
+                hText(L10n.chatFailedToSend).foregroundColor(hSignalColor.Red.text)
             } else {
                 if message.sender == .automation {
                     hText("\(L10n.chatSenderAutomation) ∙ ")
@@ -284,15 +247,15 @@ public struct ChatScreen: View {
     }
 
     private func infoCard(text: Markdown, onDismiss: @escaping () -> Void) -> some View {
-        InfoCard(text: "", type: .info)
+        InfoCard(text: "", type: .neutral)
             .hInfoCardCustomView {
                 HStack(alignment: .top, spacing: .padding8) {
                     MarkdownView(
                         config: .init(
                             text: text,
                             fontStyle: .label,
-                            color: hSignalColor.Blue.text,
-                            linkColor: hSignalColor.Blue.text,
+                            color: hTextColor.Opaque.primary,
+                            linkColor: hTextColor.Opaque.primary,
                             linkUnderlineStyle: .single,
                             isSelectable: false
                         ) { url in
@@ -303,7 +266,7 @@ public struct ChatScreen: View {
                     infoCardDismissButton(action: onDismiss)
                 }
             }
-            .hInfoCardLayoutStyle(.bannerStyle)
+            .padding(.horizontal, .padding16)
             .transition(
                 .asymmetric(
                     insertion: .move(edge: .bottom).combined(with: .opacity),
@@ -324,7 +287,7 @@ public struct ChatScreen: View {
             hCoreUIAssets.closeSmall.view
                 .resizable()
                 .frame(width: 20, height: 20)
-                .foregroundColor(hSignalColor.Blue.text)
+                .foregroundColor(hTextColor.Opaque.secondary)
                 // Keeps a 44pt hit area without growing the banner.
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
@@ -350,6 +313,8 @@ struct ChatScreenModifier: ViewModifier {
             .configureTitleView(
                 title: conversationVm.title,
                 subTitle: showSubtitle ? (conversationVm.subTitle ?? " ") : " ",
+                subtitleStyle: .label,
+                alignment: .center,
                 onTitleTap: { [weak conversationVm, weak chatNavigationVm] in
                     if let claimId = conversationVm?.claimId {
                         chatNavigationVm?.showClaimDetail(claimId: claimId)

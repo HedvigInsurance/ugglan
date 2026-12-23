@@ -27,7 +27,7 @@ struct ChatInputView: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, .padding8)
+            .padding(.bottom, .padding8)
             .padding(.horizontal, .padding16)
             .animation(.easeInOut(duration: 0.2), value: vm.inputText)
         }
@@ -46,14 +46,12 @@ struct ChatInputView: View {
             hCoreUIAssets.plus.view
                 .resizable()
                 .frame(width: 24, height: 24)
-                .frame(height: 44)
                 .rotationEffect(vm.showBottomMenu ? .degrees(45) : .zero)
-                // The sheet sets `showBottomMenu` without animation when it's dismissed (swipe, tap outside,
-                // after picking), so the rotation animates here rather than at the call sites.
                 .animation(.spring(duration: 0.3), value: vm.showBottomMenu)
                 .foregroundColor(hTextColor.Opaque.primary)
                 .padding(.horizontal, .padding10)
         }
+        .frame(width: 48, height: 48)
         .chatInputControlBackground(interactive: true)
         // Resolves the label's geometry together with the button's, so the icon moves with
         // its background instead of animating to its new position on its own.
@@ -64,7 +62,7 @@ struct ChatInputView: View {
     }
 
     private var inputField: some View {
-        HStack(alignment: .bottom, spacing: 0) {
+        HStack(alignment: .center, spacing: 0) {
             TextField(L10n.chatInputPlaceholder, text: $vm.inputText, axis: .vertical)
                 .modifier(hFontModifier(style: .body1))
                 .foregroundColor(hTextColor.Opaque.primary)
@@ -83,17 +81,24 @@ struct ChatInputView: View {
                         isInputFocused = newValue
                     }
                 }
-
-            Button {
-                vm.sendTextMessage()
-            } label: {
-                hCoreUIAssets.sendChat.view
-                    .resizable()
-                    .frame(width: 24, height: 24)
-                    .padding(.padding8)
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                Button {
+                    vm.sendTextMessage()
+                } label: {
+                    hCoreUIAssets.arrowUp.view
+                        .resizable()
+                        .frame(width: 24, height: 24)
+                        .padding(.padding6)
+                        .foregroundColor(hTextColor.Opaque.primary.inverted)
+                }
+                .frame(width: 36, height: 36)
+                .background { hBackgroundColor.primary.inverted }
+                .clipShape(.circle)
+                .geometryGroup()
+                .accessibilityValue(L10n.voiceoverChatSendMessageButton)
+                .padding(.padding6)
             }
-            .frame(width: 44, height: 44)
-            .accessibilityValue(L10n.voiceoverChatSendMessageButton)
         }
         .padding(.leading, .padding4)
         .chatInputControlBackground(interactive: false)

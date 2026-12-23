@@ -70,7 +70,7 @@ public class ChatMessageViewModel {
                 self.messages.append(contentsOf: newMessages)
                 self.messages.sort(by: { $0.sentAt > $1.sentAt })
                 self.lastDeliveredMessage = self.messages.first(where: {
-                    $0.sender == .member
+                    $0.sender == .member && !$0.status.isFailed
                 })
                 conversationVm.banner = chatData.banner
                 conversationVm.conversationStatus = chatData.conversationStatus ?? .open
@@ -127,7 +127,7 @@ public class ChatMessageViewModel {
                         }
                         self.messages.sort(by: { $0.sentAt > $1.sentAt })
                         self.lastDeliveredMessage = self.messages.first(where: {
-                            $0.sender == .member
+                            $0.sender == .member && !$0.status.isFailed
                         })
                     }
                 }
@@ -241,7 +241,8 @@ public class ChatMessageViewModel {
         // add some delay so it looks smoother
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
             withAnimation {
-                self?.lastDeliveredMessage = self?.messages.first(where: { $0.sender == .member })
+                self?.lastDeliveredMessage = self?.messages
+                    .first(where: { $0.sender == .member && !$0.status.isFailed })
             }
         }
     }
@@ -406,5 +407,13 @@ public class ChatScreenViewModel {
                 }
             })
         await messageVm.fetchMessages()
+    }
+}
+
+extension MessageStatus {
+    /// `.failed` carries an error, so it can't be compared with `==`.
+    fileprivate var isFailed: Bool {
+        if case .failed = self { return true }
+        return false
     }
 }
