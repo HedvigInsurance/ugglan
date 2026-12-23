@@ -104,6 +104,7 @@ class CustomTextView: UITextView, UITextViewDelegate {
         accessibilityTraits = .staticText
         updateLinkTextAttributes()
         textContainerInset = .zero
+
         textContainer.lineFragmentPadding = 0
         if let maxLines = config.maxLines {
             textContainer.maximumNumberOfLines = maxLines

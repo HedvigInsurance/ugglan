@@ -297,6 +297,7 @@ extension View {
     @MainActor public func configureTitleView(
         title: String,
         subTitle: String? = nil,
+        subtitleStyle: HFontTextStyle = .heading1,
         titleColor: TitleColor? = nil,
         topPadding: CGFloat = .padding8,
         alignment: HorizontalAlignment = .leading,
@@ -311,6 +312,7 @@ extension View {
                         titleView(
                             title: title,
                             subTitle: subTitle,
+                            subtitleStyle: subtitleStyle,
                             topPadding: topPadding,
                             titleColor: titleColor ?? .default,
                             alignment: alignment
@@ -372,6 +374,7 @@ extension View {
     private func titleView(
         title: String,
         subTitle: String?,
+        subtitleStyle: HFontTextStyle = .heading1,
         topPadding: CGFloat,
         titleColor: TitleColor,
         alignment: HorizontalAlignment = .leading
@@ -383,7 +386,8 @@ extension View {
                         .foregroundColor(titleViewColor(titleColor))
                         .accessibilityAddTraits(.isHeader)
                         .animation(nil, value: true)
-                    hText(subTitle, style: .heading1)
+                    hText(subTitle, style: subtitleStyle)
+                        .hWithoutFontMultiplier
                         .foregroundColor(hTextColor.Opaque.secondary)
                         .animation(.easeInOut(duration: 0.2), value: subTitle)
                 }

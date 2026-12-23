@@ -1,5 +1,4 @@
 import ChatCore
-import Combine
 import SwiftUI
 import hCore
 import hCoreUI
@@ -9,7 +8,6 @@ public struct ChatScreen: View {
     let conversationVm: ChatConversationViewModel
     let messageVm: ChatMessageViewModel
     let crossSellVm: ChatCrossSellViewModel
-    @State var chatScrollViewDelegate = ChatScrollViewDelegate()
     @Environment(ChatNavigationViewModel.self) var chatNavigationVm
     @State private var isTargetedForDropdown = false
     @State private var isClosedInfoDismissed = false
@@ -24,45 +22,59 @@ public struct ChatScreen: View {
     }
 
     public var body: some View {
-        ScrollViewReader { proxy in
-            loadingPreviousMessages
-            messagesContainer(with: proxy)
-                .flippedUpsideDown()
-                .padding(.bottom, -8)
-            bottomBanner
-                .padding(.bottom, -8)
-            ChatInputView(vm: vm.chatInputVm, a11yFocus: $isChatInputFocused)
-                .padding(.bottom, .padding16)
-                .layoutPriority(1)
-        }
-        .modifier(
-            ChatScreenModifier(
-                vm: vm,
-                messageVm: messageVm,
-                conversationVm: conversationVm,
-                chatScrollViewDelegate: chatScrollViewDelegate,
-                isTargetedForDropdown: $isTargetedForDropdown
-            )
-        )
-        .trackVisibility(as: ChatScreen.self)
-        .onChange(of: crossSellVm.recommended?.id) { _, id in
-            // Answering the prompt removes the button that VoiceOver is focused on, which
-            // would otherwise throw focus back to the top of the conversation with no
-            // confirmation that the tap did anything. Guarding on nil keeps the banner
-            // appearing from stealing focus.
-            if id == nil {
-                isChatInputFocused = true
-            } else {
-                // Nothing in the layout moves when a poll inserts the prompt, so VoiceOver
-                // would stay silent on a card the member can act on. The wait lets the
-                // insertion settle -- an announcement posted into it is dropped, not queued.
-                let announcement = crossSellVm.voiceOverAnnouncement
-                Task {
-                    await delay(0.25)
-                    UIAccessibility.post(notification: .announcement, argument: announcement)
+        messagesContainer
+            // An overlay so showing it doesn't resize the list.
+            .overlay(alignment: .top) {
+                if let error = vm.messageVm.error {
+                    hText(error, style: .finePrint)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.padding8)
+                        .background(hBackgroundColor.primary)
+                        // Colors extend into the safe area; keep the banner below the navigation bar.
+                        .clipped()
+                        .transition(.opacity.animation(.default))
+                } else {
+                    loadingPreviousMessages
                 }
             }
-        }
+            .chatBottomBar {
+                VStack(spacing: .padding12) {
+                    bottomBanner
+                    ChatInputView(vm: vm.chatInputVm, a11yFocus: $isChatInputFocused)
+                }
+            }
+            // Here rather than on the banners, so the list's inset animates with them.
+            .animation(.spring, value: showsCrossSell)
+            .animation(.spring, value: showsClosedInfo)
+            .animation(.spring, value: showsStatusInfo)
+            .modifier(
+                ChatScreenModifier(
+                    vm: vm,
+                    messageVm: messageVm,
+                    conversationVm: conversationVm,
+                    isTargetedForDropdown: $isTargetedForDropdown
+                )
+            )
+            .trackVisibility(as: ChatScreen.self)
+            .onChange(of: crossSellVm.recommended?.id) { _, id in
+                // Answering the prompt removes the button that VoiceOver is focused on, which
+                // would otherwise throw focus back to the top of the conversation with no
+                // confirmation that the tap did anything. Guarding on nil keeps the banner
+                // appearing from stealing focus.
+                if id == nil {
+                    isChatInputFocused = true
+                } else {
+                    // Nothing in the layout moves when a poll inserts the prompt, so VoiceOver
+                    // would stay silent on a card the member can act on. The wait lets the
+                    // insertion settle -- an announcement posted into it is dropped, not queued.
+                    let announcement = crossSellVm.voiceOverAnnouncement
+                    Task {
+                        await delay(0.25)
+                        UIAccessibility.post(notification: .announcement, argument: announcement)
+                    }
+                }
+            }
     }
 
     @ViewBuilder
@@ -76,40 +88,44 @@ public struct ChatScreen: View {
         }
     }
 
-    @ViewBuilder
-    private func messagesContainer(with proxy: ScrollViewProxy?) -> some View {
-        ScrollView {
-            LazyVStack(spacing: .padding16) {
-                if messageVm.responseIsBeingGenerated {
-                    HStack {
-                        DotsActivityIndicator(.standard)
-                            .colorScheme(.dark)
-                            .padding(.padding10)
-                            .background(hSurfaceColor.Opaque.primary)
-                            .clipShape(Capsule())
-                        Spacer()
-                    }
-                }
-                let messages = messageVm.messages
-                ForEach(messages) { message in
-                    messageView(for: message, conversationStatus: conversationVm.conversationStatus)
-                        .flippedUpsideDown()
-                        .onAppear {
-                            if message.id == messageVm.messages.last?.id {
-                                Task {
-                                    await messageVm.fetchPreviousMessages()
-                                }
-                            }
-                        }
-                }
-            }
-            .padding([.horizontal, .vertical], .padding16)
-            .onChange(of: messageVm.scrollToMessage?.id) { _, id in
-                withAnimation {
-                    proxy?.scrollTo(id, anchor: .bottom)
-                }
-            }
+    private var messagesContainer: some View {
+        // The safe area insets are the bars; the list extends under them.
+        GeometryReader { geometry in
+            messagesList(obscuredInsets: geometry.safeAreaInsets)
+                .ignoresSafeArea()
         }
+    }
+
+    private func messagesList(obscuredInsets: EdgeInsets) -> some View {
+        ChatMessagesView(
+            messageIds: messageVm.messages.reversed().map(\.id),
+            showsTypingIndicator: messageVm.responseIsBeingGenerated,
+            scrollToBottomTrigger: messageVm.scrollToMessage?.id,
+            obscuredInsets: obscuredInsets,
+            onApproachingTop: { [weak messageVm] in
+                Task {
+                    await messageVm?.fetchPreviousMessages()
+                }
+            },
+            row: { id in
+                // Looked up here so the row observes changes to its message.
+                if let message = messageVm.messages.first(where: { $0.id == id }) {
+                    messageView(for: message, conversationStatus: conversationVm.conversationStatus)
+                        // Hosted cells don't inherit the environment.
+                        .environment(chatNavigationVm)
+                }
+            },
+            typingIndicator: {
+                HStack {
+                    DotsActivityIndicator(.standard)
+                        .colorScheme(.dark)
+                        .padding(.padding10)
+                        .background(hSurfaceColor.Opaque.primary)
+                        .clipShape(Capsule())
+                    Spacer()
+                }
+            }
+        )
     }
 
     private func messageView(for message: Message, conversationStatus: ConversationStatus) -> some View {
@@ -128,40 +144,16 @@ public struct ChatScreen: View {
                     Spacer()
                 }
             }
-            .id(message.id)
 
             if let disclaimer = message.disclaimer {
-                automationBanner(disclaimer: disclaimer)
+                switch disclaimer.type {
+                case .information:
+                    DisclaimerInfoView(disclaimer: disclaimer)
+                case .escalation:
+                    DisclaimerEscalatingView(disclaimer: disclaimer)
+                        .padding(.vertical, .padding8)
+                }
             }
-        }
-    }
-
-    private func automationBanner(disclaimer: MessageDisclaimer) -> some View {
-        InfoCard(
-            title: disclaimer.title,
-            text: disclaimer.description,
-            type: disclaimer.type == .information ? .neutral : .escalation
-        )
-        .buttons(
-            buttons(for: disclaimer)
-        )
-    }
-
-    private func buttons(for disclaimer: MessageDisclaimer) -> [InfoCardButtonConfig] {
-        if let detailsDescription = disclaimer.detailsDescription {
-            return [
-                .init(
-                    buttonTitle: L10n.automatedMessageInfoCardButton,
-                    buttonAction: { [weak chatNavigationVm] in
-                        chatNavigationVm?.isAutomationMessagePresented = .init(
-                            title: disclaimer.detailsTitle,
-                            description: detailsDescription
-                        )
-                    }
-                )
-            ]
-        } else {
-            return []
         }
     }
 
@@ -173,11 +165,10 @@ public struct ChatScreen: View {
                 hCoreUIAssets.checkmarkFilled.view
                     .resizable()
                     .frame(width: 16, height: 16)
-                    .foregroundColor(hSignalColor.Blue.element)
+                    .foregroundColor(hFillColor.Opaque.primary)
                     .padding(.leading, .padding2)
             } else if case .failed = message.status {
-                hText(L10n.chatFailedToSend)
-                hText(" ∙ \(message.timeStampString)")
+                hText(L10n.chatFailedToSend).foregroundColor(hSignalColor.Red.text)
             } else {
                 if message.sender == .automation {
                     hText("\(L10n.chatSenderAutomation) ∙ ")
@@ -220,7 +211,12 @@ public struct ChatScreen: View {
                 }
                 .sectionContainerStyle(.transparent)
                 .padding(.bottom, .padding16)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .transition(
+                    .asymmetric(
+                        insertion: .move(edge: .bottom).combined(with: .opacity),
+                        removal: .move(edge: .bottom).combined(with: .opacity)
+                    )
+                )
             }
             if showsClosedInfo {
                 infoCard(text: L10n.chatConversationClosedInfo) {
@@ -233,10 +229,6 @@ public struct ChatScreen: View {
                 }
             }
         }
-        .animation(.spring, value: showsCrossSell)
-        .animation(.spring, value: showsClosedInfo)
-        .animation(.spring, value: showsStatusInfo)
-
         .frame(maxWidth: .infinity)
     }
 
@@ -255,15 +247,15 @@ public struct ChatScreen: View {
     }
 
     private func infoCard(text: Markdown, onDismiss: @escaping () -> Void) -> some View {
-        InfoCard(text: "", type: .info)
+        InfoCard(text: "", type: .neutral)
             .hInfoCardCustomView {
                 HStack(alignment: .top, spacing: .padding8) {
                     MarkdownView(
                         config: .init(
                             text: text,
                             fontStyle: .label,
-                            color: hSignalColor.Blue.text,
-                            linkColor: hSignalColor.Blue.text,
+                            color: hTextColor.Opaque.primary,
+                            linkColor: hTextColor.Opaque.primary,
                             linkUnderlineStyle: .single,
                             isSelectable: false
                         ) { url in
@@ -274,8 +266,13 @@ public struct ChatScreen: View {
                     infoCardDismissButton(action: onDismiss)
                 }
             }
-            .hInfoCardLayoutStyle(.bannerStyle)
-            .transition(.opacity)
+            .padding(.horizontal, .padding16)
+            .transition(
+                .asymmetric(
+                    insertion: .move(edge: .bottom).combined(with: .opacity),
+                    removal: .move(edge: .bottom).combined(with: .opacity)
+                )
+            )
     }
 
     private func infoCardDismissButton(action: @escaping () -> Void) -> some View {
@@ -290,7 +287,7 @@ public struct ChatScreen: View {
             hCoreUIAssets.closeSmall.view
                 .resizable()
                 .frame(width: 20, height: 20)
-                .foregroundColor(hSignalColor.Blue.text)
+                .foregroundColor(hTextColor.Opaque.secondary)
                 // Keeps a 44pt hit area without growing the banner.
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
@@ -305,25 +302,19 @@ struct ChatScreenModifier: ViewModifier {
     let vm: ChatScreenViewModel
     let messageVm: ChatMessageViewModel
     let conversationVm: ChatConversationViewModel
-    let chatScrollViewDelegate: ChatScrollViewDelegate
     @Environment(ChatNavigationViewModel.self) var chatNavigationVm
     @Binding var isTargetedForDropdown: Bool
     @State private var showSubtitle = false
     func body(content: Content) -> some View {
         content
-            .dismissKeyboard()
-            .findScrollView { sv in
-                sv.delegate = chatScrollViewDelegate
-                if #available(iOS 26.0, *) {
-                    sv.topEdgeEffect.isHidden = true
-                }
-            }
             .task {
                 messageVm.chatNavigationVm = chatNavigationVm
             }
             .configureTitleView(
                 title: conversationVm.title,
-                subTitle: showSubtitle ? conversationVm.subTitle : " ",
+                subTitle: showSubtitle ? (conversationVm.subTitle ?? " ") : " ",
+                subtitleStyle: .label,
+                alignment: .center,
                 onTitleTap: { [weak conversationVm, weak chatNavigationVm] in
                     if let claimId = conversationVm?.claimId {
                         chatNavigationVm?.showClaimDetail(claimId: claimId)
@@ -331,7 +322,6 @@ struct ChatScreenModifier: ViewModifier {
                 }
             )
             .onAppear {
-                vm.observeScrolling(chatScrollViewDelegate.isScrolling)
                 Task {
                     await vm.startFetchingNewMessages()
                 }
@@ -349,63 +339,46 @@ struct ChatScreenModifier: ViewModifier {
     }
 }
 
-@Observable
-class ChatScrollViewDelegate: NSObject, UIScrollViewDelegate {
-    let isScrolling = PassthroughSubject<Bool, Never>()
-
-    func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
-        isScrolling.send(true)
-        let vc = findProverVC(from: scrollView.viewController)
-        vc?.isModalInPresentation = true
-        vc?.navigationController?.isModalInPresentation = true
-        setSheetInteractionState(vc: vc, to: false)
-    }
-
-    func scrollViewWillEndDragging(
-        _ scrollView: UIScrollView,
-        withVelocity _: CGPoint,
-        targetContentOffset _: UnsafeMutablePointer<CGPoint>
-    ) {
-        isScrolling.send(false)
-        let vc = findProverVC(from: scrollView.viewController)
-        vc?.isModalInPresentation = false
-        vc?.navigationController?.isModalInPresentation = false
-        setSheetInteractionState(vc: vc, to: true)
-    }
-
-    private func setSheetInteractionState(vc: UIViewController?, to: Bool) {
-        if let presentationController = vc?.presentationController as? UISheetPresentationController {
-            let key = [
-                "_sheet", "Interaction",
-            ]
-            let sheetInteraction = presentationController.value(forKey: key.joined()) as? NSObject
-            sheetInteraction?.setValue(to, forKey: "enabled")
-        }
-    }
-
-    private func findProverVC(from vc: UIViewController?) -> UIViewController? {
-        if let vc {
-            if let navigation = vc.navigationController {
-                return findProverVC(from: navigation)
-            } else {
-                if vc.presentationController is BlurredSheetPresentationController {
-                    return vc
-                } else if let superviewVc = vc.view.superview?.viewController {
-                    return findProverVC(from: superviewVc)
-                } else if let parent = vc.parent {
-                    return findProverVC(from: parent)
-                }
-            }
-        }
-        return nil
-    }
-}
-
 extension MessageSender {
     var alignment: Alignment {
         switch self {
         case .member: return .trailing
         case .hedvig, .automation: return .leading
         }
+    }
+}
+
+extension View {
+    /// On iOS 26+ a `safeAreaBar`, whose scroll edge effect blurs the rows behind the bar. Before iOS 26 a
+    /// `safeAreaInset` with a material background.
+    @ViewBuilder
+    fileprivate func chatBottomBar(@ViewBuilder content: () -> some View) -> some View {
+        if #available(iOS 26.0, *) {
+            safeAreaBar(edge: .bottom, spacing: 0, content: content)
+        } else {
+            safeAreaInset(edge: .bottom, spacing: 0) {
+                content()
+                    .background {
+                        ChatBottomBarBackground()
+                            .ignoresSafeArea()
+                    }
+            }
+        }
+    }
+}
+
+/// The bar's background before iOS 26.
+private struct ChatBottomBarBackground: View {
+    @State private var opacity: Double = 0
+
+    var body: some View {
+        Rectangle()
+            .fill(.regularMaterial)
+            .opacity(opacity)
+            .animation(.easeOut, value: opacity)
+            .task {
+                await delay(0.3)
+                opacity = 1
+            }
     }
 }

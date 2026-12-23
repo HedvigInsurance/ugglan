@@ -34,11 +34,11 @@ struct LinkView: View {
                 VStack(spacing: .padding8) {
                     hText(model.title)
                         .foregroundColor(hTextColor.Opaque.primary)
-                        .multilineTextAlignment(.leading)
+                        .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                     hButton(
                         .medium,
-                        .primaryAlt,
+                        .secondary,
                         content: .init(title: L10n.ImportantMessage.readMore)
                     ) {
                         NotificationCenter.default.post(name: .openDeepLink, object: vm.url)

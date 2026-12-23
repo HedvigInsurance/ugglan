@@ -10,14 +10,28 @@ struct MessageView: View {
     let message: Message
     let conversationStatus: ConversationStatus
     let vm: ChatScreenViewModel
-    @State var showRetryOptions = false
 
     var body: some View {
         VStack(alignment: message.sender.alignment.horizontal, spacing: .padding4) {
             HStack(spacing: 0) {
                 if case .failed = message.status {
-                    messageFailContent
-                        .modifier(MessageViewBackground(message: message, conversationStatus: conversationStatus))
+                    HStack(spacing: .padding4) {
+                        hCoreUIAssets.infoFilled.view
+                            .resizable()
+                            .frame(width: 24, height: 24)
+                            .foregroundColor(hSignalColor.Red.element)
+                            .onTapGesture {
+                                Task {
+                                    await vm.messageVm.retrySending(message: message)
+                                }
+                            }
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityLabel(L10n.voiceoverMoreInfo)
+                        messageContent
+                            .modifier(MessageViewBackground(message: message, conversationStatus: conversationStatus))
+                    }
+                    .onTapGesture {
+                    }
                 } else {
                     messageContent
                         .modifier(MessageViewBackground(message: message, conversationStatus: conversationStatus))
@@ -53,7 +67,6 @@ struct MessageView: View {
             }()
         )
         .id("MessageView_\(message.id)")
-        .modifier(MessageViewConfirmationDialog(message: message, showRetryOptions: $showRetryOptions, vm: vm))
     }
 
     @ViewBuilder
@@ -160,49 +173,6 @@ struct MessageView: View {
         }
         return message.timeStampString + " " + displayString
     }
-
-    @ViewBuilder
-    private var messageFailContent: some View {
-        HStack(spacing: 0) {
-            hCoreUIAssets.refresh.view
-                .resizable()
-                .frame(width: 24, height: 24)
-                .foregroundColor(hSignalColor.Red.element)
-            messageContent
-                .environment(\.colorScheme, .light)
-            hCoreUIAssets.infoFilled.view
-                .resizable()
-                .frame(width: 24, height: 24)
-                .foregroundColor(hSignalColor.Red.element)
-                .padding(.leading, .padding8)
-                .onTapGesture {
-                    showRetryOptions = true
-                }
-                .accessibilityAddTraits(.isButton)
-                .accessibilityLabel(L10n.voiceoverMoreInfo)
-        }
-    }
-}
-
-struct MessageViewConfirmationDialog: ViewModifier {
-    let message: Message
-    @Binding var showRetryOptions: Bool
-    let vm: ChatScreenViewModel
-
-    func body(content: Content) -> some View {
-        content
-            .confirmationDialog("", isPresented: $showRetryOptions, titleVisibility: .hidden) { [weak vm] in
-                Button(L10n.generalRetry) {
-                    Task {
-                        await vm?.messageVm.retrySending(message: message)
-                    }
-                }
-                Button(L10n.General.remove, role: .destructive) {
-                    vm?.messageVm.deleteFailed(message: message)
-                }
-                Button(L10n.generalCancelButton, role: .cancel) {}
-            }
-    }
 }
 
 @MainActor
@@ -236,8 +206,7 @@ extension URL {
                 status: .received
             ),
             conversationStatus: .open,
-            vm: .init(chatService: service),
-            showRetryOptions: false
+            vm: .init(chatService: service)
         )
         MessageView(
             message: .init(
@@ -261,8 +230,7 @@ extension URL {
                 status: .sent
             ),
             conversationStatus: .open,
-            vm: .init(chatService: service),
-            showRetryOptions: false
+            vm: .init(chatService: service)
         )
     }
     .environment(ChatNavigationViewModel(chatType: .inbox))

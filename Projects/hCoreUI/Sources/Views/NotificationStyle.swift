@@ -95,6 +95,7 @@ public enum NotificationType {
 struct NotificationStyle: ViewModifier {
     let type: NotificationType
     @Environment(\.hInfoCardLayoutStyle) var layoutStyle
+    @Environment(\.hInfoCardTransparentBackground) var transparentBackground
 
     func body(content: Content) -> some View {
         switch layoutStyle {
@@ -132,6 +133,15 @@ struct NotificationStyle: ViewModifier {
 
     @hColorBuilder
     var backgroundColor: some hColor {
+        if transparentBackground {
+            hBackgroundColor.clear
+        } else {
+            typeBackgroundColor
+        }
+    }
+
+    @hColorBuilder
+    private var typeBackgroundColor: some hColor {
         switch type {
         case .info:
             hSignalColor.Blue.fill

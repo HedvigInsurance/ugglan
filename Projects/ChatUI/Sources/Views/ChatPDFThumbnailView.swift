@@ -19,9 +19,9 @@ struct ChatPDFThumbnailView<Placeholder: View>: View {
                     .aspectRatio(contentMode: .fill)
                     .frame(width: size.width, height: size.height, alignment: .top)
                     .background(Color.white)
-                    .clipShape(RoundedRectangle(cornerRadius: .cornerRadiusL))
+                    .clipShape(RoundedRectangle(cornerRadius: .cornerRadiusXXL))
                     .overlay {
-                        RoundedRectangle(cornerRadius: .cornerRadiusL).stroke(hBorderColor.primary, lineWidth: 1)
+                        RoundedRectangle(cornerRadius: .cornerRadiusXXL).stroke(hBorderColor.primary, lineWidth: 1)
                     }
                     .contentShape(Rectangle())
             } else {

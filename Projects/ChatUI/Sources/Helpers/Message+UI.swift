@@ -7,15 +7,17 @@ import hCoreUI
 extension Message {
     @hColorBuilder
     func bgColor(conversationStatus: ConversationStatus) -> some hColor {
-        if case .failed = status {
-            hSignalColor.Red.highlight
+        if case .deepLink(_) = type {
+            hBackgroundColor.clear
         } else {
             switch sender {
-            case .hedvig, .automation:
+            case .hedvig:
                 hSurfaceColor.Opaque.primary
+            case .automation:
+                hBackgroundColor.clear
             case .member:
                 if conversationStatus == .open {
-                    hSignalColor.Blue.fill
+                    hColorScheme(light: hBlueColor.blue100, dark: hBlueColor.blue900)
                 } else {
                     hFillColor.Opaque.disabled
                 }
@@ -29,13 +31,15 @@ extension Message {
         case .hedvig, .automation:
             hTextColor.Opaque.primary
         case .member:
-            hTextColor.Opaque.primary.colorFor(.light, .elevated)
+            hColorScheme(light: hTextColor.Opaque.primary, dark: hBlueColor.blue200)
         }
     }
 
     var horizontalPadding: CGFloat {
+        // Automated messages have no bubble, so their text lines up with the label below it.
+        if sender == .automation { return 0 }
         switch type {
-        case .text, .deepLink:
+        case .text:
             return .padding16
         default:
             return 0
@@ -43,9 +47,20 @@ extension Message {
     }
 
     var verticalPadding: CGFloat {
+        if sender == .automation { return 0 }
         switch type {
-        case .text, .deepLink:
-            return .padding12
+        case .text:
+            return .padding8
+        default:
+            return 0
+        }
+    }
+
+    var clippingShapeRadius: CGFloat {
+        if sender == .automation { return 0 }
+        switch type {
+        case .text, .otherLink, .file, .crossSell, .unknown:
+            return .cornerRadiusXXL
         default:
             return 0
         }
@@ -62,6 +77,6 @@ struct MessageViewBackground: ViewModifier {
             .padding(.vertical, message.verticalPadding)
             .background(message.bgColor(conversationStatus: conversationStatus))
             .foregroundColor(message.textColor)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: message.clippingShapeRadius))
     }
 }

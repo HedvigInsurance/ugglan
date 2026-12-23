@@ -55,6 +55,7 @@ public struct InfoCard: View {
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: buttonsConfig?.count ?? 0 != 1 ? .contain : .combine)
         .hButtonTakeFullWidth(true)
+        .geometryGroup()
     }
 
     private var buttonsView: some View {
@@ -152,6 +153,8 @@ public struct InfoCard: View {
 
                 InfoCard(title: "Title", text: "text", type: .info)
                 InfoCard(title: "Title", text: "text", type: .escalation)
+                InfoCard(title: "Title", text: "text", type: .neutral)
+                    .hInfoCardTransparentBackground()
             }
         }
     }
@@ -177,6 +180,7 @@ extension EnvironmentValues {
     @Entry public var hInfoCardButtonConfig: [InfoCardButtonConfig]? = nil
     @Entry public var hInfoCardCustomView: AnyView? = nil
     @Entry public var hInfoCardLayoutStyle: InfoCardLayoutStyle = .defaultStyle
+    @Entry public var hInfoCardTransparentBackground: Bool = false
 }
 
 extension InfoCard {
@@ -194,5 +198,12 @@ extension View {
 extension View {
     public func hInfoCardLayoutStyle(_ style: InfoCardLayoutStyle) -> some View {
         environment(\.hInfoCardLayoutStyle, style)
+    }
+}
+
+extension View {
+    /// Draws the info card without its fill color, keeping its shape and border.
+    public func hInfoCardTransparentBackground(_ isTransparent: Bool = true) -> some View {
+        environment(\.hInfoCardTransparentBackground, isTransparent)
     }
 }
