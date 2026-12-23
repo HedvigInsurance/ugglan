@@ -87,6 +87,8 @@ extension ApolloClient {
                     graphQlLogger.debug("graphQL cancelled \(operation)", error: error, attributes: [:])
                 } else if error.isUnreachableNetwork {
                     graphQlLogger.warn("graphQL network issue \(operation)", error: error, attributes: [:])
+                } else if error.isServerCertificateUntrusted {
+                    graphQlLogger.warn("graphQL untrusted certificate \(operation)", error: error, attributes: [:])
                 } else {
                     graphQlLogger.error("graphQL error \(operation)", error: error, attributes: [:])
                 }
@@ -121,5 +123,13 @@ extension Swift.Error {
             NSURLErrorCallIsActive,
         ]
         .contains(nsError.code)
+    }
+
+    // -1202: TLS rejected the server's certificate. It is logged as a warning on its own, not as an
+    // unreachable network, because in practice it comes from the member's network (captive portals,
+    // TLS-intercepting proxies, a wrong device clock) rather than from the app or the backend.
+    var isServerCertificateUntrusted: Bool {
+        let nsError = self as NSError
+        return nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorServerCertificateUntrusted
     }
 }

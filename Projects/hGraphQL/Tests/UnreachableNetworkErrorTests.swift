@@ -42,7 +42,8 @@ final class UnreachableNetworkErrorTests {
     }
 
     // -1001 and -1004 mean the host answered or was found but the exchange failed, -1200/-1202 mean TLS
-    // rejected it. All four are deliberately excluded so backend and certificate problems stay errors.
+    // rejected it. All four reached a server, so none of them counts as offline (-1202 is downgraded to a
+    // warning separately, by isServerCertificateUntrusted).
     @Test(
         arguments: [
             NSURLErrorTimedOut,
@@ -65,6 +66,20 @@ final class UnreachableNetworkErrorTests {
     )
     func isUnreachableNetworkFalseForURLErrorsThatReachedTheServer(code: URLError.Code) {
         #expect(URLError(code).isUnreachableNetwork == false)
+    }
+
+    @Test
+    func isServerCertificateUntrustedTrueOnlyForMinus1202() {
+        #expect(URLError(.serverCertificateUntrusted).isServerCertificateUntrusted)
+        #expect(
+            NSError(domain: NSURLErrorDomain, code: NSURLErrorServerCertificateUntrusted, userInfo: nil)
+                .isServerCertificateUntrusted
+        )
+        #expect(URLError(.secureConnectionFailed).isServerCertificateUntrusted == false)
+        #expect(
+            NSError(domain: NSCocoaErrorDomain, code: NSURLErrorServerCertificateUntrusted, userInfo: nil)
+                .isServerCertificateUntrusted == false
+        )
     }
 
     // Pins the numbers the exclusion is argued about in review, so a renamed constant can't change the set.

@@ -119,6 +119,22 @@ final class GraphQLExceptionLoggingTests {
         await restoreLoggerAndExpectClientReleased()
     }
 
+    @Test
+    func logGraphQLExceptionUntrustedCertificateLogsWarn() async {
+        do {
+            let client = makeClient(.failure(URLError(.serverCertificateUntrusted)))
+
+            await #expect(throws: hGraphQL.GraphQLError.self) {
+                try await self.fetchCurrentMemberId(with: client)
+            }
+
+            #expect(logger.entries.map(\.level) == [.warn])
+            #expect(logger.entries.first?.message.contains("untrusted certificate") == true)
+        }
+
+        await restoreLoggerAndExpectClientReleased()
+    }
+
     @Test(arguments: [URLError.Code.timedOut, .cannotConnectToHost, .secureConnectionFailed])
     func logGraphQLExceptionReachedTheServerLogsError(code: URLError.Code) async {
         do {
