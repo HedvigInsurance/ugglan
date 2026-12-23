@@ -34,7 +34,8 @@ SYMBOL = re.compile(r"[@.]?[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*(?:\([^`]*\))?")
 NAME = re.compile(r"[A-Za-z_]\w*")
 SYMBOL_ALLOWLIST = {
     # Apple APIs the docs mention but the code doesn't (or shouldn't) use
-    "AttributedString", "LongPressGesture", "NavigationLink", "ObservationRegistrar", "Picker", "didFinishLaunching",
+    "AttributedString", "LongPressGesture", "NavigationLink", "ObservableObject", "ObservationRegistrar", "Picker",
+    "didFinishLaunching",
     # Removed types the docs warn against reintroducing
     "RouterHost",
     # Xcode MCP / Claude tool names, environment, folders

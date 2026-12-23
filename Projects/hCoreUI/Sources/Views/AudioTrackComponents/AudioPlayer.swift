@@ -6,21 +6,19 @@ import hCore
 
 @MainActor
 @Observable
-public class AudioPlayer: NSObject {
+public class AudioPlayer {
     public init(url: URL?) {
         self.url = url
         sampleHeights = generateGaussianHeights()
     }
 
-    // Not an ObservableObject publisher: the views read this player's properties directly and
-    // @Observable tracks those. This carries the playback-state edges a caller wants to act on.
-    @ObservationIgnored public let playbackChanges = PassthroughSubject<AudioPlayer, Never>()
     var audioPlayer: AVPlayer?
     let sampleHeights: [Int]
     private var itemStatusObservation: NSKeyValueObservation?
     private var timeObserverToken: Any?
-    private var isObservingTimeControlStatus = false
+    private var timeControlStatusObservation: NSKeyValueObservation?
     private var didPlayToEndCancellable: AnyCancellable?
+    private var playTask: Task<Void, Never>?
 
     private static weak var activePlayer: AudioPlayer?
 
@@ -32,59 +30,43 @@ public class AudioPlayer: NSObject {
         case finished
     }
 
-    public internal(set) var playbackState: PlaybackState = .idle {
-        didSet {
-            if case .playing(paused: true) = playbackState, audioPlayer?.rate != 0 {
-                audioPlayer?.pause()
-            }
-            withAnimation {
-                playbackChanges.send(self)
-            }
-        }
-    }
-
-    private(set) var progress: Double = 0 {
-        didSet {
-            playbackChanges.send(self)
-        }
-    }
-
-    public var url: URL? {
-        didSet {
-            withAnimation {
-                playbackChanges.send(self)
-            }
-        }
-    }
+    public private(set) var playbackState: PlaybackState = .idle
+    private(set) var progress: Double = 0
+    public var url: URL?
 
     func togglePlaying() {
         switch playbackState {
-        case .idle, .error, .finished:
-            startPlaying()
-        case let .playing(paused):
-            if paused {
-                becomeActivePlayer()
-                audioPlayer?.play()
-            } else {
-                audioPlayer?.pause()
-            }
-        case .loading:
-            break
+        case .idle, .error, .finished: startPlaying()
+        case let .playing(paused): if paused { play() } else { pause() }
+        case .loading: break
         }
     }
 
-    private func becomeActivePlayer() {
+    private func play() {
         if let active = Self.activePlayer, active !== self {
-            active.pauseForOtherPlayer()
+            active.pause()
         }
         Self.activePlayer = self
+        playTask?.cancel()
+        playTask = Task { [weak self] in
+            try? await Task.detached(priority: .userInitiated) {
+                let session = AVAudioSession.sharedInstance()
+                try session.setCategory(.playback, mode: .default, options: [])
+                try session.setActive(true)
+            }
+            .value
+            guard !Task.isCancelled else { return }
+            self?.audioPlayer?.play()
+        }
     }
 
-    private func pauseForOtherPlayer() {
+    func pause() {
         switch playbackState {
-        case .playing(paused: false), .loading:
+        case .playing, .loading:
+            playTask?.cancel()
+            audioPlayer?.pause()
             playbackState = .playing(paused: true)
-        case .idle, .error, .finished, .playing(paused: true):
+        case .idle, .error, .finished:
             break
         }
     }
@@ -95,18 +77,28 @@ public class AudioPlayer: NSObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.playbackState = .finished }
 
-        audioPlayer?.addObserver(self, forKeyPath: "timeControlStatus", options: [.old, .new], context: nil)
-        isObservingTimeControlStatus = audioPlayer != nil
+        timeControlStatusObservation = audioPlayer?
+            .observe(\.timeControlStatus) { [weak self] _, _ in
+                Task { @MainActor [weak self] in
+                    guard let self, playbackState != .error else { return }
+                    switch audioPlayer?.timeControlStatus {
+                    case .playing: playbackState = .playing(paused: false)
+                    case .waitingToPlayAtSpecifiedRate: playbackState = .loading
+                    default: if playbackState != .finished { playbackState = .playing(paused: true) }
+                    }
+                }
+            }
     }
 
-    func setProgress(to progress: Double) {
-        if let duration = audioPlayer?.currentItem?.duration {
-            let time = duration.seconds * progress
-            audioPlayer?.seek(to: CMTimeMakeWithSeconds(time, preferredTimescale: 1000))
-            self.progress = progress
-        } else {
-            startPlaying()
-        }
+    func scrub(to progress: Double) {
+        if audioPlayer == nil { startPlaying() }
+        playTask?.cancel()
+        audioPlayer?.pause()
+        playbackState = .playing(paused: true)
+        self.progress = progress
+        // The duration is not a number until the item has loaded; a release before that plays from the start.
+        guard let duration = audioPlayer?.currentItem?.duration, duration.isNumeric else { return }
+        audioPlayer?.seek(to: CMTimeMakeWithSeconds(duration.seconds * progress, preferredTimescale: 1000))
     }
 
     private func teardownCurrentPlayer() {
@@ -115,10 +107,7 @@ public class AudioPlayer: NSObject {
             audioPlayer.removeTimeObserver(timeObserverToken)
             self.timeObserverToken = nil
         }
-        if isObservingTimeControlStatus {
-            audioPlayer.removeObserver(self, forKeyPath: "timeControlStatus")
-            isObservingTimeControlStatus = false
-        }
+        timeControlStatusObservation = nil
         didPlayToEndCancellable = nil
         itemStatusObservation = nil
         self.audioPlayer = nil
@@ -126,83 +115,33 @@ public class AudioPlayer: NSObject {
 
     private func startPlaying() {
         teardownCurrentPlayer()
-        becomeActivePlayer()
-        let session = AVAudioSession.sharedInstance()
-
-        do {
-            try session.setCategory(.playback)
-            try session.overrideOutputAudioPort(AVAudioSession.PortOverride.speaker)
-            try session.setActive(true)
-        } catch {
-            try? session.setCategory(.playback)
-            try? session.setActive(true)
-        }
-        if let url {
-            let playerItem = AVPlayerItem(url: url)
-            audioPlayer = AVPlayer(playerItem: playerItem)
-            observePlayer()
-            timeObserverToken = audioPlayer?
-                .addPeriodicTimeObserver(
-                    forInterval: CMTime(value: 1, timescale: 50),
-                    queue: .main,
-                    using: { [weak self] time in
-                        Task { @MainActor in
-                            guard let self, let item = self.audioPlayer?.currentItem else { return }
-                            switch item.status {
-                            case .readyToPlay:
-                                let duration = CMTimeGetSeconds(item.duration)
-                                let timeInFloat = CMTimeGetSeconds(time)
-                                self.progress = timeInFloat / duration
-                            case .failed:
-                                break
-                            case .unknown:
-                                break
-                            default:
-                                self.playbackState = .error
-                            }
-                        }
-                    }
-                )
-
-            itemStatusObservation = playerItem.observe(
-                \.status,
-                changeHandler: { [weak self] item, _ in
-                    if item.status == .failed {
-                        Task { @MainActor in
-                            self?.playbackState = .error
-                        }
-                    }
-                }
-            )
-        }
-
-        audioPlayer?.actionAtItemEnd = .pause
-        audioPlayer?.play()
+        guard let url else { return }
+        createPlayer(for: url)
+        playbackState = .loading
+        play()
     }
 
-    override public func observeValue(
-        forKeyPath keyPath: String?,
-        of _: Any?,
-        change: [NSKeyValueChangeKey: Any]?,
-        context _: UnsafeMutableRawPointer?
-    ) {
-        if keyPath == "timeControlStatus",
-            let change = change,
-            let newValue = change[NSKeyValueChangeKey.newKey] as? Int,
-            let oldValue = change[NSKeyValueChangeKey.oldKey] as? Int
-        {
-            let oldStatus = AVPlayer.TimeControlStatus(rawValue: oldValue)
-            let newStatus = AVPlayer.TimeControlStatus(rawValue: newValue)
-            Task { @MainActor in
-                if newStatus == .playing {
-                    self.playbackState = .playing(paused: false)
-                } else if newStatus == .paused, playbackState != .finished {
-                    self.playbackState = .playing(paused: true)
-                }
-                if newStatus != oldStatus, newStatus != .playing, newStatus != .paused {
-                    self.playbackState = .loading
+    private func createPlayer(for url: URL) {
+        let playerItem = AVPlayerItem(url: url)
+        audioPlayer = AVPlayer(playerItem: playerItem)
+        observePlayer()
+        timeObserverToken = audioPlayer?
+            .addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 50), queue: .main) { [weak self] time in
+                MainActor.assumeIsolated {
+                    guard let item = self?.audioPlayer?.currentItem, item.status == .readyToPlay else { return }
+                    self?.progress = time.seconds / item.duration.seconds
                 }
             }
-        }
+
+        itemStatusObservation = playerItem.observe(
+            \.status,
+            changeHandler: { [weak self] item, _ in
+                if item.status == .failed {
+                    Task { @MainActor in self?.playbackState = .error }
+                }
+            }
+        )
+
+        audioPlayer?.actionAtItemEnd = .pause
     }
 }

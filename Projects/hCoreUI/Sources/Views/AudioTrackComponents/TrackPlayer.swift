@@ -61,13 +61,12 @@ struct TrackPlayer: View {
                             .onChanged { gesture in
                                 let gesturePosition = gesture.startLocation.x + gesture.translation.width
                                 let progress = gesturePosition / width
-                                audioPlayer.setProgress(to: min(max(progress, 0), 1))
-                                audioPlayer.playbackState = .playing(paused: true)
+                                audioPlayer.scrub(to: min(max(progress, 0), 1))
                             }
                             .onEnded { gesture in
                                 let gesturePosition = gesture.startLocation.x + gesture.translation.width
                                 let progress = gesturePosition / width
-                                audioPlayer.setProgress(to: min(max(progress, 0), 1))
+                                audioPlayer.scrub(to: min(max(progress, 0), 1))
                                 audioPlayer.togglePlaying()
                             }
                     )
@@ -80,11 +79,6 @@ struct TrackPlayer: View {
                                 .onChange(of: geo.size) { _, size in
                                     width = size.width
                                 }
-                        }
-                    }
-                    .onDisappear {
-                        if audioPlayer.playbackState == .playing(paused: false) {
-                            audioPlayer.playbackState = .playing(paused: true)
                         }
                     }
                 }
@@ -108,6 +102,9 @@ struct TrackPlayer: View {
             .accessibilityAction {
                 audioPlayer.togglePlaying()
             }
+        }
+        .onDisappear {
+            audioPlayer.pause()
         }
     }
 }
